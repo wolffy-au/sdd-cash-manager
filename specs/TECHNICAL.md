@@ -389,7 +389,7 @@ You can also query the SonarCloud public API for the current issues list. The pr
 is public, so no token is needed (see `RELEASE.md` § 2):
 
 ```
-https://sonarcloud.io/api/issues/search?componentKeys=wolffy-au_sdd-cash-manager&severities=CRITICAL,MAJOR&statuses=OPEN,CONFIRMED
+https://sonarcloud.io/api/issues/search?projectKeys=wolffy-au_sdd-cash-manager&severities=BLOCKER,CRITICAL,MAJOR,MINOR&statuses=OPEN,CONFIRMED
 ```
 
 ### SonarCloud Remediation Workflow
