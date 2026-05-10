@@ -12,3 +12,6 @@ git branch -a
 
 echo "Updating Python dependencies..."
 poetry update
+
+echo "Updating frontend dependencies..."
+cd frontend && npm update --legacy-peer-deps --no-bin-links && cd ..
