@@ -49,13 +49,13 @@ Thumbs.db
 .aider.model.settings.yml
 
 # MyPy cache
+.mypy_cache/
 
 # Frontend artifacts
 frontend/node_modules/
 frontend/dist/
 frontend/.cache
 frontend/test-results/
-.mypy_cache/
 
 # Frontend artifacts
 frontend/node_modules/
