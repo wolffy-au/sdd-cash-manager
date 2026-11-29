@@ -1,0 +1,51 @@
+@startuml
+!include <archimate/Archimate>
+
+title Layered Overview
+
+Motivation_Goal(e_id8f430bddc6e95c, "Accurate, Reconciled Personal Books")
+Motivation_Outcome(e_id1b17fe07fd4154, "Accounts Reconcile at Zero Difference")
+Strategy_Capability(e_id80db8c3ae47c5c, "Account Management")
+Strategy_Capability(e_id8e3e76e142905c, "Transaction Recording")
+Strategy_Capability(e_id5880a866d6c054, "Balance Adjustment")
+Strategy_Capability(e_ida57400e3117150, "Statement Reconciliation")
+Business_Actor(e_iddbdb6ec905c05e, "Account Holder") {
+  Business_Process(e_id4b0befe2db4452, "Manage Accounts")
+  Business_Process(e_id975ce15c98485c, "Record Transaction")
+  Business_Process(e_id5f59183ff59654, "Adjust Balance")
+  Business_Process(e_idfd75c613b70257, "Reconcile Account")
+}
+Grouping(e_id82c847aab2d75f, "SDD Cash Manager") {
+  Application_Component(e_idf085f4607c745f, "Cash Manager API")
+}
+Application_Service(e_id14835e094bac52, "Account Management Service")
+Application_Service(e_idc7da9543adcc54, "Transaction Entry Service")
+Application_Service(e_id4bf5c804e42c50, "Balance Adjustment Service")
+Application_Service(e_ide8c879bb172f5c, "Reconciliation Service")
+Technology_Node(e_idd408f612b03558, "Local Host") {
+  Technology_SystemSoftware(e_id13d2cd4d316453, "Uvicorn (Python 3.12)") {
+    Technology_Artifact(e_ida97271d074415c, "sdd_cash_manager package")
+  }
+  Technology_SystemSoftware(e_idf399da5234de5a, "SQLite / PostgreSQL")
+}
+Technology_Artifact(e_id94ce0e784eea52, "Ledger Database")
+
+Rel_Realization_Up(e_id1b17fe07fd4154, e_id8f430bddc6e95c, "")
+Rel_Serving_Up(e_id80db8c3ae47c5c, e_id8e3e76e142905c, "")
+Rel_Serving_Up(e_id8e3e76e142905c, e_ida57400e3117150, "")
+Rel_Realization_Up(e_id4b0befe2db4452, e_id80db8c3ae47c5c, "")
+Rel_Realization_Up(e_id975ce15c98485c, e_id8e3e76e142905c, "")
+Rel_Realization_Up(e_id5f59183ff59654, e_id5880a866d6c054, "")
+Rel_Realization_Up(e_idfd75c613b70257, e_ida57400e3117150, "")
+Rel_Triggering_Right(e_id975ce15c98485c, e_idfd75c613b70257, "")
+Rel_Aggregation(e_id82c847aab2d75f, e_id94ce0e784eea52, "")
+Rel_Serving_Up(e_idf085f4607c745f, e_iddbdb6ec905c05e, "manages accounts and reconciles through")
+Rel_Access_rw(e_idf085f4607c745f, e_id94ce0e784eea52, "reads from and writes to")
+Rel_Serving_Up(e_id14835e094bac52, e_id4b0befe2db4452, "")
+Rel_Serving_Up(e_idc7da9543adcc54, e_id975ce15c98485c, "")
+Rel_Serving_Up(e_id4bf5c804e42c50, e_id5f59183ff59654, "")
+Rel_Serving_Up(e_ide8c879bb172f5c, e_idfd75c613b70257, "")
+Rel_Assignment(e_idf399da5234de5a, e_id94ce0e784eea52, "")
+Rel_Realization_Up(e_ida97271d074415c, e_idf085f4607c745f, "")
+
+@enduml

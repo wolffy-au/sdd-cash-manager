@@ -1,0 +1,30 @@
+@startuml
+!include <archimate/Archimate>
+
+title Value Stream: Keep Books Reconciled
+
+Motivation_Stakeholder(e_idd202a43649845b, "Account Holder")
+Motivation_Outcome(e_id1b17fe07fd4154, "Accounts Reconcile at Zero Difference")
+Strategy_Capability(e_id80db8c3ae47c5c, "Account Management")
+Strategy_Capability(e_id8e3e76e142905c, "Transaction Recording")
+Strategy_Capability(e_id5880a866d6c054, "Balance Adjustment")
+Strategy_Capability(e_ida57400e3117150, "Statement Reconciliation")
+Strategy_Capability(e_idbfe8686aed4c50, "Financial Reporting")
+Strategy_ValueStream(e_iddafb635f0ba056, "Keep Books Reconciled") {
+  Strategy_ValueStream(e_idac7cf026f9485a, "Record Activity")
+  Strategy_ValueStream(e_ide84b3e8abc6f50, "Correct Balances")
+  Strategy_ValueStream(e_idc7e28d0d3d2457, "Reconcile to Statement")
+}
+
+Rel_Serving_Up(e_id80db8c3ae47c5c, e_id8e3e76e142905c, "")
+Rel_Serving_Up(e_id8e3e76e142905c, e_ida57400e3117150, "")
+Rel_Serving_Up(e_id8e3e76e142905c, e_idbfe8686aed4c50, "")
+Rel_Triggering_Right(e_idac7cf026f9485a, e_ide84b3e8abc6f50, "")
+Rel_Triggering_Right(e_ide84b3e8abc6f50, e_idc7e28d0d3d2457, "")
+Rel_Realization_Up(e_iddafb635f0ba056, e_id1b17fe07fd4154, "")
+Rel_Association(e_iddafb635f0ba056, e_idd202a43649845b, "value for")
+Rel_Serving_Up(e_id8e3e76e142905c, e_idac7cf026f9485a, "")
+Rel_Serving_Up(e_id5880a866d6c054, e_ide84b3e8abc6f50, "")
+Rel_Serving_Up(e_ida57400e3117150, e_idc7e28d0d3d2457, "")
+
+@enduml

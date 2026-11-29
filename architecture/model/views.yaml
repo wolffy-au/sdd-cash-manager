@@ -1,0 +1,189 @@
+# sdd-cash-manager — ArchiMate views
+#
+# Each view: id / name / (members: [element ids] and/or include_types: [types])
+#            / viewpoint? / diagram? / exclude_elements? / max_width?
+#
+# `viewpoint:` holds the view to that standard ArchiMate 3.2 viewpoint's
+# allowed concepts; a stray concept fails the build. List the slugs with
+#   scripts/model.sh viewpoints list
+# `custom` is a deliberate cross-layer escape hatch, not the default.
+#
+# `diagram:` is the output path (no extension) under diagrams/. The C4
+# context/container diagrams are not views: render projects them around the
+# `SDD Cash Manager` grouping (FRICTIONLESS_C4_SYSTEM in scripts/model.sh).
+
+# =====================================================================
+# Vision — why
+# =====================================================================
+
+- id: view-stakeholder
+  name: Stakeholders & Drivers
+  viewpoint: stakeholder
+  diagram: vision/stakeholder
+  include_types: [Stakeholder, Driver, Assessment, Goal, Outcome]
+
+- id: view-motivation
+  name: Motivation
+  viewpoint: motivation
+  diagram: vision/motivation
+  include_types: [Stakeholder, Driver, Assessment, Goal, Outcome, Principle, Requirement, Constraint]
+
+- id: view-requirements-realization
+  name: Requirements Realization
+  viewpoint: requirements_realization
+  diagram: vision/requirements-realization
+  include_types: [Requirement, Constraint, Capability]
+  members: [ac-shared-lib, tp-ci-quality-gates]
+
+# =====================================================================
+# Strategy
+# =====================================================================
+
+- id: view-value-stream
+  name: "Value Stream: Keep Books Reconciled"
+  viewpoint: value_stream
+  diagram: strategy/value-stream
+  include_types: [ValueStream, Capability]
+  members: [out-zero-difference-reconciliation, stk-account-holder]
+
+# =====================================================================
+# Business
+# =====================================================================
+
+- id: view-business-process-cooperation
+  name: Business Process Cooperation
+  viewpoint: business_process_cooperation
+  diagram: business/process-cooperation
+  include_types: [BusinessActor, BusinessProcess, BusinessObject, ApplicationService]
+
+# =====================================================================
+# Application
+# =====================================================================
+
+- id: view-information-structure
+  name: Information Structure
+  viewpoint: information_structure
+  diagram: application/information-structure
+  include_types: [BusinessObject, DataObject]
+
+- id: view-application-structure
+  name: Application Structure
+  viewpoint: application_structure
+  diagram: application/structure
+  members:
+    - ac-api
+    - ai-rest-api
+    - ac-api-routers
+    - ac-account-service
+    - ac-transaction-service
+    - ac-adjustment-service
+    - ac-reconciliation-service
+    - ac-shared-lib
+  include_types: [DataObject]
+
+- id: view-application-usage
+  name: Application Usage
+  viewpoint: application_usage
+  diagram: application/usage
+  include_types: [BusinessActor, BusinessProcess, ApplicationService]
+  members:
+    - ac-account-service
+    - ac-transaction-service
+    - ac-adjustment-service
+    - ac-reconciliation-service
+
+# =====================================================================
+# Technology
+# =====================================================================
+
+- id: view-implementation-deployment
+  name: Implementation & Deployment
+  viewpoint: implementation_deployment
+  diagram: technology/deployment
+  members:
+    - ac-api
+    - sw-uvicorn
+    - sw-sql-database
+    - art-api-package
+    - art-ledger-database
+    - do-account
+    - do-transaction
+    - do-adjustment
+    - do-reconciliation-session
+    - do-quickfill-template
+    - do-consolidation-candidate
+
+- id: view-technology-runtime
+  name: Runtime Technology
+  viewpoint: technology
+  diagram: technology/runtime
+  members:
+    - node-local-host
+    - sw-uvicorn
+    - sw-sql-database
+    - art-api-package
+    - art-ledger-database
+
+- id: view-ci-quality-gates
+  name: CI Quality Gates
+  viewpoint: technology
+  diagram: technology/ci-quality-gates
+  members:
+    - node-ci-runner
+    - tp-ci-quality-gates
+    - art-api-package
+    - art-architecture-model
+
+# =====================================================================
+# Implementation & Migration
+# =====================================================================
+
+- id: view-migration
+  name: Migration Roadmap
+  viewpoint: implementation_migration
+  diagram: migration/roadmap
+  include_types: [Plateau, Gap, WorkPackage, Deliverable]
+  members: [ac-api, ac-web-frontend, art-architecture-model]
+
+# =====================================================================
+# Overview
+# =====================================================================
+
+- id: view-context-map
+  name: Context Map
+  viewpoint: custom
+  diagram: overview/context-map
+  # Generated: one Grouping per bounded context (each element's `context:`)
+  # plus a Serving edge wherever element relationships cross contexts.
+  # sys-cash-manager (the C4 system box) is the one hand-authored Grouping.
+  include_types: [Grouping]
+  exclude_elements:
+    - {id_prefix: "sys-"}
+
+- id: view-layered
+  name: Layered Overview
+  viewpoint: layered
+  diagram: overview/layered
+  members:
+    - goal-accurate-books
+    - out-zero-difference-reconciliation
+    - cap-account-management
+    - cap-transaction-recording
+    - cap-balance-adjustment
+    - cap-reconciliation
+    - act-account-holder
+    - bp-manage-accounts
+    - bp-record-transaction
+    - bp-adjust-balance
+    - bp-reconcile-account
+    - as-account-management
+    - as-transaction-entry
+    - as-balance-adjustment
+    - as-reconciliation
+    - sys-cash-manager
+    - ac-api
+    - art-ledger-database
+    - art-api-package
+    - sw-uvicorn
+    - sw-sql-database
+    - node-local-host

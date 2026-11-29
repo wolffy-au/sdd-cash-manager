@@ -1,0 +1,14 @@
+@startuml
+!include <archimate/Archimate>
+
+title Context Map
+
+Grouping(e_idc5ac45b7c80451, "Accounts")
+Grouping(e_id7e7a83d06d5258, "Reconciliation")
+Grouping(e_id12cf4b23fbf856, "Transactions")
+
+Rel_Serving_Up(e_idc5ac45b7c80451, e_id12cf4b23fbf856, "")
+Rel_Serving_Up(e_id7e7a83d06d5258, e_id12cf4b23fbf856, "")
+Rel_Serving_Up(e_id12cf4b23fbf856, e_idc5ac45b7c80451, "")
+
+@enduml

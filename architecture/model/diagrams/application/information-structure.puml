@@ -1,0 +1,27 @@
+@startuml
+!include <archimate/Archimate>
+
+title Information Structure
+
+Business_Object(e_idb733a6972bd55c, "Account")
+Business_Object(e_idf75056a9661050, "Bank Statement")
+Business_Object(e_idf518e8450e9951, "Reconciliation Record") {
+  Business_Object(e_id13350d69d47e52, "Transaction")
+}
+Application_DataObject(e_id6eb0e9f06d4953, "Account")
+Application_DataObject(e_idec4145c29ae955, "Transaction & Entries")
+Application_DataObject(e_idc430d78913045f, "Manual Balance Adjustment")
+Application_DataObject(e_id33f512fdd8065d, "Reconciliation Session")
+Application_DataObject(e_idfeffb2aab9445b, "QuickFill Template")
+Application_DataObject(e_id6b5464b75cc351, "Consolidation Candidates")
+Application_DataObject(e_id7d8a3c62f11552, "Security Event Log")
+
+Rel_Association(e_id13350d69d47e52, e_idb733a6972bd55c, "debits / credits")
+Rel_Realization_Up(e_id6eb0e9f06d4953, e_idb733a6972bd55c, "")
+Rel_Realization_Up(e_idec4145c29ae955, e_id13350d69d47e52, "")
+Rel_Realization_Up(e_id33f512fdd8065d, e_idf518e8450e9951, "")
+Rel_Realization_Up(e_id33f512fdd8065d, e_idf75056a9661050, "")
+Rel_Association(e_idec4145c29ae955, e_id6eb0e9f06d4953, "entries post to")
+Rel_Association(e_idc430d78913045f, e_idec4145c29ae955, "books")
+
+@enduml

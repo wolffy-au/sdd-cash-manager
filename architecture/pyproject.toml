@@ -1,0 +1,30 @@
+# Architecture-model tooling for sdd-cash-manager.
+#
+# Kept as its own Poetry project (own lock + venv) so the application's
+# dependencies and Python range stay untouched: frictionless-architect's
+# modelling-specification package needs Python >=3.11 and pulls in litellm,
+# presidio, neo4j and a pinned FastAPI that the cash manager must not inherit.
+#
+# The package and its three sibling path-dependencies are not on PyPI, so all
+# four come from the frictionless-architect repo as git dependencies, tracking
+# `main` (poetry.lock still pins the resolved commit; `poetry update` moves it).
+# See frictionless-architect's
+# platform/packages/modelling-specification/README.md, "Using this package
+# against a different model".
+#
+# Usage (from the repo root): scripts/model.sh build|render|validate ...
+
+[project]
+name = "sdd-cash-manager-architecture"
+version = "0.0.0"
+description = "ArchiMate model tooling for sdd-cash-manager (frictionless-architect)."
+requires-python = ">=3.11,<3.14"
+
+[tool.poetry]
+package-mode = false
+
+[tool.poetry.dependencies]
+modelling-specification = { git = "https://github.com/wolffy-au/frictionless-architect.git", branch = "main", subdirectory = "platform/packages/modelling-specification" }
+llm-provider-config = { git = "https://github.com/wolffy-au/frictionless-architect.git", branch = "main", subdirectory = "platform/packages/llm-provider-config" }
+digital-twin-knowledge-graph = { git = "https://github.com/wolffy-au/frictionless-architect.git", branch = "main", subdirectory = "platform/packages/digital-twin-knowledge-graph" }
+pii-gateway = { git = "https://github.com/wolffy-au/frictionless-architect.git", branch = "main", subdirectory = "platform/packages/pii-gateway" }
