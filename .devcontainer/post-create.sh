@@ -56,10 +56,6 @@ echo -e "\n🤖 Installing Copilot CLI..."
 run_command "npm install -g @github/copilot@latest"
 echo "✅ Done"
 
-# echo -e "\n🤖 Installing Codex CLI..."
-# run_command "npm install -g @openai/codex@latest"
-# echo "✅ Done"
-
 echo -e "\n🤖 Installing Claude CLI..."
 run_command "curl -fsSL https://claude.ai/install.sh | bash"
 echo "✅ Done"
