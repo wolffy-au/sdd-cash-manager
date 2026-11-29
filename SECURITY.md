@@ -45,7 +45,8 @@ public disclosure.
 ## Dependency Vulnerabilities
 
 Dependency vulnerabilities are also monitored automatically via Dependabot
-(`.github/dependabot.yml`), Snyk, CodeQL and SonarCloud in CI, and the
+(`.github/dependabot.yml`), CodeQL and SonarCloud in CI, Snyk in the local
+`scripts/pre_push_checks.sh` gate, and the
 `vulnerability-remediator` agent. If you notice a Dependabot alert or a
 `pip-audit`/Snyk/SonarCloud security finding that
 hasn't been addressed, reporting it through the process above still applies

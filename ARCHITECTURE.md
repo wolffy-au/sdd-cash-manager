@@ -129,7 +129,7 @@ alongside it.
 ![Implementation and deployment](architecture/model/diagrams/technology/deployment.svg)
 
 CI (`.github/workflows/ci.yml`) is the other technology node: pre-commit hooks, pyright and mypy, behave, pytest
-against the 90% coverage gate, the architecture-model check, SonarQube, Snyk and CodeQL.
+against the 90% coverage gate, the architecture-model check, SonarQube and CodeQL. Snyk runs locally in `scripts/pre_push_checks.sh`, not in CI.
 
 ![CI quality gates](architecture/model/diagrams/technology/ci-quality-gates.svg)
 
@@ -182,9 +182,11 @@ lands, its model elements lose `status: planned` and join the C4 container view.
 ## 10. Supporting quality infrastructure
 
 - **Local gates:** pre-commit hooks (`.pre-commit-config.yaml`) lint and fix on commit and run type checks and tests
-  on push; `scripts/pre_commit_checks.sh` and `scripts/pre_push_checks.sh` run everything by hand.
+  on push; `scripts/pre_commit_checks.sh` and `scripts/pre_push_checks.sh` run everything by hand, and the
+  pre-push script adds the Snyk open-source scans (root and `architecture/` locks) and Snyk Code.
 - **CI:** pre-commit over all files, pyright, mypy, behave, pytest with `--cov-fail-under=90`, the architecture
-  model build and stale-diagram check, SonarQube quality gate, Snyk dependency and code scans, and CodeQL.
+  model build and stale-diagram check, SonarQube quality gate, and CodeQL. Snyk is local-only: CI scans used up
+  the account's test quota.
 - **Agents:** the maintenance agents in `.claude/agents/` (quality, coverage, docs, vulnerabilities, spec
   alignment, refactoring, commits, wiki, releases) run weekly via `scripts/*_weekly.sh` and before PRs via the
   `pr-preflight` skill.

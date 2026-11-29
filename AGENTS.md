@@ -46,11 +46,16 @@ poetry install --all-groups          # project + every dependency group
 poetry run pytest                    # full suite (unit, api, integration, security), 90% gate in CI
 poetry run uvicorn src.main:app --reload
 bash scripts/pre_commit_checks.sh    # fast gate: lock sync, pymarkdown, ruff, pyright, mypy, tests/unit/
-bash scripts/pre_push_checks.sh      # full gate: + layer boundaries, API suite, behave, pytest >= 90%, model check
+bash scripts/pre_push_checks.sh      # full gate: + layer boundaries, API suite, Snyk, behave, pytest >= 90%, model check
 scripts/model.sh all                 # architecture model: build + validate + render diagrams
 scripts/model.sh render --check      # fail if committed diagrams are stale (CI runs this)
 pre-commit run --all-files           # the hook-level checks CI runs
 ```
+
+**Snyk runs locally only.** CI doesn't run it (scans there exhausted the account's test
+quota), but `pre_push_checks.sh` does: open-source scans of the root and `architecture/`
+locks plus Snyk Code. It needs a `SNYK_TOKEN`, read from the environment or the gitignored
+`.env`, and fails without one.
 
 `scripts/pre_commit_checks.sh` never updates `poetry.lock`; it fails if the lock is out of
 sync with `pyproject.toml`. Run `poetry lock` (or `poetry update <pkg>`) deliberately.

@@ -771,7 +771,7 @@
     </element>
     <element identifier="id-a2b7d0719304539bb72707d42d0b075a" xsi:type="Node">
       <name>GitHub Actions Runner</name>
-      <documentation>Runs .github/workflows/ci.yml — pre-commit, tests with the coverage gate, SonarQube, Snyk and the architecture-model check.</documentation>
+      <documentation>Runs .github/workflows/ci.yml — pre-commit, tests with the coverage gate, SonarQube, CodeQL and the architecture-model check. Snyk runs locally.</documentation>
       <properties>
         <property propertyDefinitionRef="propid-1">
           <value>platform</value>
@@ -780,7 +780,7 @@
     </element>
     <element identifier="id-2f87eec5410c5be68bf49495578e2b0f" xsi:type="TechnologyProcess">
       <name>CI Quality Gates</name>
-      <documentation>Lint, type-check, behave + pytest (90% coverage), SonarQube quality gate, Snyk scan and `scripts/model.sh render --check`.</documentation>
+      <documentation>Lint, type-check, behave + pytest (90% coverage), SonarQube quality gate, CodeQL and `scripts/model.sh render --check`.</documentation>
       <properties>
         <property propertyDefinitionRef="propid-1">
           <value>platform</value>

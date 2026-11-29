@@ -84,7 +84,8 @@ both remediators go out in parallel.
 ### 3. Security — no unresolved high/critical vulnerabilities
 
 ```bash
-snyk test --package-manager=poetry --severity-threshold=high
+snyk test --package-manager=poetry --severity-threshold=high --org=wolffy-au
+(cd architecture && snyk test --package-manager=poetry --severity-threshold=high --org=wolffy-au --file=poetry.lock)
 gh api repos/wolffy-au/sdd-cash-manager/dependabot/alerts --paginate -X GET -f state=open
 gh api repos/wolffy-au/sdd-cash-manager/code-scanning/alerts --paginate -X GET -f state=open
 ```
@@ -137,9 +138,13 @@ gh pr create --base main --head develop    # or update the existing PR
 ```
 
 Wait until every check is resolved and green (test matrix, architecture model, CodeQL,
-SonarCloud quality gate, Snyk), then **stop**. A human reviews the PR and merges it
+SonarCloud quality gate), then **stop**. A human reviews the PR and merges it
 using a merge commit (not squash or rebase, so the bump commit stays reachable from
 `main`). Never `gh pr merge`, merge locally, or push to `main`.
+
+Snyk is not a PR check; it runs locally in §3 and §6 (`pre_push_checks.sh`). If those
+scans fail on account quota ("Code test limit reached", "used your limit of private
+tests") rather than on findings, the human decides whether to accept that.
 
 ### 8. Tag `main` after the merge
 

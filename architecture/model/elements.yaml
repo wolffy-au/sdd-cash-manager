@@ -617,7 +617,7 @@
   name: GitHub Actions Runner
   desc: >-
     Runs .github/workflows/ci.yml — pre-commit, tests with the coverage gate,
-    SonarQube, Snyk and the architecture-model check.
+    SonarQube, CodeQL and the architecture-model check. Snyk runs locally.
 
 - type: TechnologyProcess
   id: tp-ci-quality-gates
@@ -625,7 +625,7 @@
   name: CI Quality Gates
   desc: >-
     Lint, type-check, behave + pytest (90% coverage), SonarQube quality gate,
-    Snyk scan and `scripts/model.sh render --check`.
+    CodeQL and `scripts/model.sh render --check`.
 
 - type: Artifact
   id: art-architecture-model

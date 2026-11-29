@@ -228,7 +228,11 @@ echo "✅ Done"
 
 # Installing Snyk CLI
 echo -e "\n🔒 Installing Snyk CLI..."
-run_command "npm install -g snyk@latest"
+# --allow-scripts: npm >= 11 skips install scripts by default, and Snyk's
+# postinstall fetches the CLI binary. --bin-links=true: a user-level
+# `bin-links=false` (set for the drvfs frontend install) would otherwise
+# leave no `snyk` on PATH.
+run_command "npm install -g --bin-links=true --allow-scripts=snyk snyk@latest"
 echo "✅ Done"
 
 # Installing Claude Code Skills

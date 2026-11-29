@@ -23,7 +23,40 @@ run_quiet "api tests" poetry run scripts/run_api_tests.sh
 # poetry run pysonar --sonar-token=<token> --exclude .git || true
 
 # --- Security Checks ---
-# poetry run snyk test --package-manager=poetry || true
+# Snyk runs here, not in CI: CI scans exhaust the account's test quota.
+# SNYK_TOKEN lives in the gitignored .env; load it if not already exported.
+echo "."
+if [ -z "${SNYK_TOKEN:-}" ] && [ -f .env ]; then
+    SNYK_TOKEN="$(grep -m1 '^SNYK_TOKEN=' .env | cut -d= -f2- | tr -d "\"'")"
+    export SNYK_TOKEN
+fi
+: "${SNYK_TOKEN:?SNYK_TOKEN must be set (environment or .env) to run the Snyk scans}"
+run_quiet "snyk auth" snyk auth "$SNYK_TOKEN"
+
+# The three scans are independent, so run them in parallel; snyk code test is
+# the long pole. architecture/ has its own lock, and `snyk test` scans one
+# project per directory (Snyk Code already walks the whole repo).
+mkdir -p build
+SNYK_ARGS=(--package-manager=poetry --severity-threshold=high --org=wolffy-au)
+pids=(); logs=(); labels=()
+snyk test "${SNYK_ARGS[@]}" > build/snyk-test-root.log 2>&1 &
+pids+=("$!"); logs+=("build/snyk-test-root.log"); labels+=("snyk open-source (root)")
+(cd architecture && snyk test "${SNYK_ARGS[@]}" --file=poetry.lock) > build/snyk-test-architecture.log 2>&1 &
+pids+=("$!"); logs+=("build/snyk-test-architecture.log"); labels+=("snyk open-source (architecture/)")
+snyk code test "${SNYK_ARGS[@]}" --include-ignores > build/snyk-code-test.log 2>&1 &
+pids+=("$!"); logs+=("build/snyk-code-test.log"); labels+=("snyk code")
+
+snyk_status=0
+for i in "${!pids[@]}"; do
+    if ! wait "${pids[$i]}"; then
+        echo "❌ ${labels[$i]} failed:"
+        cat "${logs[$i]}"
+        snyk_status=1
+    fi
+done
+if [[ $snyk_status -ne 0 ]]; then
+    exit 1
+fi
 
 run_quiet "behave"                  poetry run behave
 

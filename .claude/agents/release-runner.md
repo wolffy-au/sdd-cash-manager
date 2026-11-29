@@ -46,7 +46,8 @@ results. Never do an agent's work yourself, and never pass a step without its re
    - §1 branch sync; the `develop` → `main` merge is made via a PR that a **human** merges
      (see step 4, the human merge gate) — never merge into `main` yourself
    - §2 SonarCloud: no `OPEN` issues — hard gate
-   - §3 Snyk + Dependabot: no open high/critical — hard gate
+   - §3 Snyk (run locally; CI doesn't) + Dependabot: no open high/critical — hard gate.
+     A scan that fails on account quota rather than findings goes to the human
    - §4 doc/spec refresh: hand back for `docs-uplift` and `spec-alignment`;
      once their results are in, commit regenerated artefacts
    - §5 `poetry run cz bump` on `develop` (`--increment MINOR` for the first release);
@@ -69,7 +70,7 @@ results. Never do an agent's work yourself, and never pass a step without its re
 4. **Human merge gate — mandatory, never skipped.** The merge into `main` is always
    reviewed and performed manually by a human. Open (or update) the `develop` → `main`
    PR, then wait until every check on it is resolved and **green** (CI, CodeQL, SonarCloud
-   quality gate, Snyk). Then **STOP right before the merge** and report to the user:
+   quality gate; Snyk isn't a PR check). Then **STOP right before the merge** and report to the user:
    - the PR URL and a table of each check and its result;
    - the `cz bump --dry-run` version and the `CHANGELOG.md` diff;
    - the exact commands you would run after the merge (§8–§10).

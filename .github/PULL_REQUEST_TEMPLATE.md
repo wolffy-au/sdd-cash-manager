@@ -18,7 +18,8 @@ Ex.
 - [ ] `bash scripts/pre_push_checks.sh` passes (full suite, 90% coverage gate)
 - [ ] `scripts/model.sh render --check` passes (if the change touches what the model depicts)
 - [ ] New/changed behaviour has test coverage
-- [ ] CI green (pre-commit/pyright/mypy/pytest, architecture model, CodeQL, Sonar, Snyk)
+- [ ] CI green (pre-commit/pyright/mypy/pytest, architecture model, CodeQL, Sonar)
+- [ ] `scripts/pre_push_checks.sh` passed locally, including the Snyk scans
 -->
 
 - [ ]

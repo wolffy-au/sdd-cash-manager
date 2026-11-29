@@ -45,7 +45,7 @@ inherited from a template and are not used by this repo, according to `AGENTS.md
 | `poetry run pytest` | Full suite: unit, API, integration, security; 90% coverage gate in CI |
 | `poetry run uvicorn src.main:app --reload` | Run the API on `http://127.0.0.1:8000` |
 | `bash scripts/pre_commit_checks.sh` | Fast gate: lock sync, pymarkdown, ruff, pyright, mypy, unit tests |
-| `bash scripts/pre_push_checks.sh` | Full gate: adds layer boundaries, API suite, behave, pytest at ≥90%, model check |
+| `bash scripts/pre_push_checks.sh` | Full gate: adds layer boundaries, API suite, Snyk, behave, pytest at ≥90%, model check |
 | `scripts/model.sh all` | Build, validate and render the architecture model |
 | `pre-commit run --all-files` | The hook-level checks CI runs |
 
@@ -111,6 +111,11 @@ docs/spec/model refresh, `cz bump` (which owns the `pyproject.toml` version, `CH
 full gate; the tag is created on `main` after the merge, followed by a GitHub release (`RELEASE.md` §Steps). The
 maintenance agents should run weekly so release day only verifies (`RELEASE.md` §Keeping releases fast). There is
 no package publishing (`RELEASE.md` §Not yet configured).
+
+Snyk runs only locally: CI scans used up the account's test quota, so `pre_push_checks.sh` runs the open-source
+scans of the root and `architecture/` locks plus Snyk Code, and needs a `SNYK_TOKEN` from the environment or `.env`
+(`AGENTS.md` §Commands). A Snyk scan that fails on quota rather than findings is left to the human releasing
+(`RELEASE.md` §Steps).
 
 ## Security reporting
 

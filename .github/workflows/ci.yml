@@ -167,17 +167,8 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-      - name: Install Snyk CLI
-        run: npm install -g snyk
-
-      - name: Authenticate Snyk
-        run: snyk auth ${{ secrets.SNYK_TOKEN }}
-
-      - name: Snyk dependency scan
-        run: snyk test --package-manager=poetry --severity-threshold=high --org=wolffy-au
-
-      - name: Snyk code scan
-        run: snyk code test --package-manager=poetry --severity-threshold=high --org=wolffy-au --include-ignores
+      # Snyk runs locally in scripts/pre_push_checks.sh, not here: CI scans
+      # exhaust the account's test quota quickly and then fail on the quota.
 
   codeql:
     runs-on: ubuntu-latest

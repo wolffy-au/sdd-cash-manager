@@ -9,8 +9,8 @@ topics:
     sources:
       files:
         ARCHITECTURE.md:
-          sha256: 3ab179a0d0d51eff89dce6e15f58a8cf90c90e5e45e2722267a6bd98add7b525
-          lines: 190
+          sha256: e1f90524ddb6f6a6a4e5a0a40be6812b515633ca8ac544104017f4d9ff64efb6
+          lines: 192
         architecture/model/README.md:
           sha256: f88245700e2d590e68175e4902cabdb948fdb75b069a8ab361dc22b67ea2cdfe
           lines: 128
@@ -167,8 +167,8 @@ topics:
     sources:
       files:
         AGENTS.md:
-          sha256: fceb5c9334c6c10753b76a066413685bb88869c8731a0f3c64fa5287fbddb544
-          lines: 124
+          sha256: 7b9daa1aabe259122958da2dcaf37142b63134168314f786c0726aa18c79aabe
+          lines: 129
         CONTRIBUTING.md:
           sha256: 28601e9776b1d6dd1a31ac6eccc1715b506d0ee4aff02cadf690b51575a433fa
           lines: 107
@@ -176,11 +176,11 @@ topics:
           sha256: af8da4b839d5dfa7af868f40d0f56a9291f0499d6479ad9494644d23312a6753
           lines: 153
         RELEASE.md:
-          sha256: 3709d517f468e8b2d81659fedde242883a1ba856034202ba9241b12b2edc6874
-          lines: 177
+          sha256: 1777f02e93737295791f6fb26d1de783b97f632d8554024ec9b11ae6338babb3
+          lines: 182
         SECURITY.md:
-          sha256: 15a3dd02faac14963250d06e9cd47b8c22be8ffe80b0cfbb52d0bf23aab16bf7
-          lines: 53
+          sha256: 6a33736281a8065d7559e324cfa9f6bf3f42e5fb79433b36fc4df7c5c987bac6
+          lines: 54
         specs/002-add-api-pytests/checklists/requirements.md:
           sha256: d98db68fcaa753ae7f12819312c5405950929e4937012a66996f8d145f453e82
           lines: 34

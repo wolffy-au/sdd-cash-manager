@@ -144,7 +144,8 @@ gh pr checks --watch
 ```
 
 CI (`.github/workflows/ci.yml`) re-runs the same suite `pre_push_checks.sh` just ran
-locally, plus pre-commit, the architecture-model check, SonarQube, Snyk and CodeQL. Don't re-run
+locally, plus pre-commit, the architecture-model check, SonarQube and CodeQL. Snyk is not in CI;
+`pre_push_checks.sh` already ran it. Don't re-run
 `pre_push_checks.sh` (or `pre_commit_checks.sh`) again in this loop — it's slow (behave,
 coverage pytest) and CI is about to tell you the same thing. For any failing check:
 

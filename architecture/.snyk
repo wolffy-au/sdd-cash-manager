@@ -1,0 +1,40 @@
+# Snyk policy for architecture/ (scanned by scripts/pre_push_checks.sh via
+# `snyk test --file=poetry.lock`).
+#
+# litellm reaches this lock only through frictionless-architect's
+# modelling-specification / llm-provider-config packages. This repo uses that
+# tooling solely to build, validate and render the architecture model
+# (scripts/model.sh); none of its LLM features run here, and the litellm proxy
+# server is never started. The ignores mirror frictionless-architect's reviewed
+# platform/.snyk (decided there 2026-10-31), adopted here 2026-11-29.
+version: v1.25.0
+ignore:
+  SNYK-PYTHON-LITELLM-17391451:
+    - '*':
+        reason: >-
+          Permanent. Researcher report and GitHub advisory (GHSA-mf52-j94g-746m)
+          give the affected range as litellm <= 1.82.2; Snyk's [0,] range is
+          overbroad. Flaw is in the proxy server (proxy/auth/login_utils.py),
+          never run here. Mirrors frictionless-architect platform/.snyk.
+        created: 2026-11-29T00:00:00.000Z
+  SNYK-PYTHON-LITELLM-20257373:
+    - '*':
+        reason: >-
+          litellm is installed only as a transitive dependency of the
+          architecture-model tooling; no LLM call is made and the litellm proxy
+          server these advisories concern is never run. No fixed release
+          exists. Mirrors frictionless-architect platform/.snyk. Re-review on
+          expiry.
+        expires: 2026-12-29T00:00:00.000Z
+        created: 2026-11-29T00:00:00.000Z
+  SNYK-PYTHON-LITELLM-20840174:
+    - '*':
+        reason: >-
+          CVE-2026-108575: improper authorization via the api_key argument to
+          litellm's get_secret (os.environ/NAME references), no vendor fix
+          known. This repo never calls litellm or configures an LLM provider,
+          so no input reaches get_secret; upstream llm-provider-config also
+          refuses os.environ/... values as API keys. Mirrors
+          frictionless-architect platform/.snyk. Re-review on expiry.
+        expires: 2026-12-29T00:00:00.000Z
+        created: 2026-11-29T00:00:00.000Z
