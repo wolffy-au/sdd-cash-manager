@@ -3,12 +3,20 @@
 
 title Layered Overview
 
+Motivation_Stakeholder(e_idd202a43649845b, "Account Holder")
+Motivation_Driver(e_id9e3fb1c762e05c, "Trust in Financial Figures")
+Motivation_Assessment(e_id5ff53393393e5e, "Books Drift from Statements")
 Motivation_Goal(e_id8f430bddc6e95c, "Accurate, Reconciled Personal Books")
 Motivation_Outcome(e_id1b17fe07fd4154, "Accounts Reconcile at Zero Difference")
 Strategy_Capability(e_id80db8c3ae47c5c, "Account Management")
 Strategy_Capability(e_id8e3e76e142905c, "Transaction Recording")
 Strategy_Capability(e_id5880a866d6c054, "Balance Adjustment")
 Strategy_Capability(e_ida57400e3117150, "Statement Reconciliation")
+Strategy_ValueStream(e_iddafb635f0ba056, "Keep Books Reconciled") {
+  Strategy_ValueStream(e_idac7cf026f9485a, "Record Activity")
+  Strategy_ValueStream(e_ide84b3e8abc6f50, "Correct Balances")
+  Strategy_ValueStream(e_idc7e28d0d3d2457, "Reconcile to Statement")
+}
 Business_Actor(e_iddbdb6ec905c05e, "Account Holder") {
   Business_Process(e_id4b0befe2db4452, "Manage Accounts")
   Business_Process(e_id975ce15c98485c, "Record Transaction")
@@ -30,9 +38,20 @@ Technology_Node(e_idd408f612b03558, "Local Host") {
 }
 Technology_Artifact(e_id94ce0e784eea52, "Ledger Database")
 
+Rel_Association(e_idd202a43649845b, e_id9e3fb1c762e05c, "")
+Rel_Association(e_id9e3fb1c762e05c, e_id5ff53393393e5e, "")
+Rel_Association(e_id5ff53393393e5e, e_id8f430bddc6e95c, "")
 Rel_Realization_Up(e_id1b17fe07fd4154, e_id8f430bddc6e95c, "")
 Rel_Serving_Up(e_id80db8c3ae47c5c, e_id8e3e76e142905c, "")
 Rel_Serving_Up(e_id8e3e76e142905c, e_ida57400e3117150, "")
+Rel_Triggering_Right(e_idac7cf026f9485a, e_ide84b3e8abc6f50, "")
+Rel_Triggering_Right(e_ide84b3e8abc6f50, e_idc7e28d0d3d2457, "")
+Rel_Realization_Up(e_iddafb635f0ba056, e_id1b17fe07fd4154, "")
+Rel_Association(e_idd202a43649845b, e_iddafb635f0ba056, "receives value from")
+Rel_Serving_Up(e_id8e3e76e142905c, e_idac7cf026f9485a, "")
+Rel_Serving_Up(e_id5880a866d6c054, e_ide84b3e8abc6f50, "")
+Rel_Serving_Up(e_ida57400e3117150, e_idc7e28d0d3d2457, "")
+Rel_Association(e_idd202a43649845b, e_iddbdb6ec905c05e, "")
 Rel_Realization_Up(e_id4b0befe2db4452, e_id80db8c3ae47c5c, "")
 Rel_Realization_Up(e_id975ce15c98485c, e_id8e3e76e142905c, "")
 Rel_Realization_Up(e_id5f59183ff59654, e_id5880a866d6c054, "")

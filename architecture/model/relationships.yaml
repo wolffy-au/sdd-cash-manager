@@ -11,52 +11,65 @@
 # relationships", and its scripts/check_derived.py.
 
 # =====================================================================
-# A. Motivation spine: stakeholder -> driver -> assessment -> outcome -> goal
+# A. Motivation spine, read top-down:
+#    stakeholder -> driver -> assessment -> goal <- outcome <- principle
+#    <- requirement / constraint
+#
+#    The renderer draws Realization and Influence upwards (target above
+#    source) and Association in source -> target order, so every edge here
+#    points from the more abstract element to the more concrete one
+#    (Association) or from the concrete one up to what it realizes. That
+#    keeps one direction of flow from stakeholders down to technology.
 # =====================================================================
 
+# Stakeholders hold drivers; drivers are analysed into assessments; each
+# assessment is answered by the goal.
 - {type: Association, source: stk-account-holder, target: drv-trust-in-figures}
 - {type: Association, source: stk-account-holder, target: drv-preserved-history}
 - {type: Association, source: stk-maintainer, target: drv-sustainable-maintenance}
 
-- {type: Influence, source: drv-trust-in-figures, target: asm-books-drift}
-- {type: Influence, source: drv-sustainable-maintenance, target: asm-manual-quality-effort}
-- {type: Influence, source: drv-trust-in-figures, target: prn-financial-accuracy}
-- {type: Influence, source: drv-preserved-history, target: prn-data-longevity}
+- {type: Association, source: drv-trust-in-figures, target: asm-books-drift}
+- {type: Association, source: drv-preserved-history, target: asm-history-in-other-tools}
+- {type: Association, source: drv-sustainable-maintenance, target: asm-manual-quality-effort}
 
-- {type: Influence, source: asm-books-drift, target: out-zero-difference-reconciliation}
-- {type: Influence, source: asm-manual-quality-effort, target: out-verified-delivery}
+- {type: Association, source: asm-books-drift, target: goal-accurate-books}
+- {type: Association, source: asm-history-in-other-tools, target: goal-accurate-books}
+- {type: Association, source: asm-manual-quality-effort, target: goal-accurate-books}
 
+# Outcomes realize the goal (verified delivery contributes rather than
+# realizes it).
 - {type: Realization, source: out-zero-difference-reconciliation, target: goal-accurate-books}
+- {type: Realization, source: out-portable-history, target: goal-accurate-books}
 - {type: Influence, source: out-verified-delivery, target: goal-accurate-books, label: "+"}
 
-# Each requirement / constraint realizes one outcome.
+# Principles realize the outcome they protect. Proactive Security guards
+# the books as a whole, so it realizes the goal directly.
+- {type: Realization, source: prn-financial-accuracy, target: out-zero-difference-reconciliation}
+- {type: Realization, source: prn-state-integrity, target: out-zero-difference-reconciliation}
+- {type: Realization, source: prn-data-longevity, target: out-portable-history}
+- {type: Realization, source: prn-test-first, target: out-verified-delivery}
+- {type: Realization, source: prn-security, target: goal-accurate-books}
+
+# Requirements and constraints realize the principle they operationalise;
+# those no principle covers realize their outcome directly. A requirement
+# never also realizes the outcome above its principle (that edge would be
+# derived).
+- {type: Realization, source: req-double-entry, target: prn-financial-accuracy}
+- {type: Realization, source: req-multiple-balances, target: prn-financial-accuracy}
+- {type: Realization, source: req-statement-reconciliation, target: prn-financial-accuracy}
+- {type: Realization, source: req-statement-reconciliation, target: prn-state-integrity}
+- {type: Realization, source: req-balance-adjustment, target: prn-state-integrity}
+- {type: Realization, source: req-authenticated-api, target: prn-security}
+- {type: Realization, source: req-audit-trail, target: prn-security}
+- {type: Realization, source: req-qif-import, target: prn-data-longevity}
+- {type: Realization, source: con-coverage-gate, target: prn-test-first}
+
 - {type: Realization, source: req-account-hierarchy, target: out-zero-difference-reconciliation}
-- {type: Realization, source: req-multiple-balances, target: out-zero-difference-reconciliation}
-- {type: Realization, source: req-double-entry, target: out-zero-difference-reconciliation}
 - {type: Realization, source: req-quickfill, target: out-zero-difference-reconciliation}
 - {type: Realization, source: req-duplicate-consolidation, target: out-zero-difference-reconciliation}
-- {type: Realization, source: req-balance-adjustment, target: out-zero-difference-reconciliation}
-- {type: Realization, source: req-statement-reconciliation, target: out-zero-difference-reconciliation}
 - {type: Realization, source: req-standard-reports, target: out-zero-difference-reconciliation}
-- {type: Realization, source: req-qif-import, target: out-zero-difference-reconciliation}
-- {type: Realization, source: req-authenticated-api, target: out-zero-difference-reconciliation}
-- {type: Realization, source: req-audit-trail, target: out-zero-difference-reconciliation}
-- {type: Realization, source: con-coverage-gate, target: out-verified-delivery}
-- {type: Realization, source: con-response-time, target: out-verified-delivery}
 - {type: Realization, source: con-single-user-local, target: out-zero-difference-reconciliation}
-
-# Principles and constraints shape the requirements.
-- {type: Influence, source: prn-financial-accuracy, target: req-double-entry}
-- {type: Influence, source: prn-financial-accuracy, target: req-multiple-balances}
-- {type: Influence, source: prn-financial-accuracy, target: req-statement-reconciliation}
-- {type: Influence, source: prn-state-integrity, target: req-statement-reconciliation}
-- {type: Influence, source: prn-state-integrity, target: req-balance-adjustment}
-- {type: Influence, source: prn-security, target: req-authenticated-api}
-- {type: Influence, source: prn-security, target: req-audit-trail}
-- {type: Influence, source: prn-data-longevity, target: req-qif-import}
-- {type: Influence, source: prn-test-first, target: con-coverage-gate}
-- {type: Influence, source: con-single-user-local, target: req-authenticated-api}
-- {type: Influence, source: con-response-time, target: req-account-hierarchy}
+- {type: Realization, source: con-response-time, target: out-verified-delivery}
 
 # =====================================================================
 # B. Strategy: capabilities realize requirements and serve the value stream
@@ -81,7 +94,7 @@
 - {type: Triggering, source: vs-stage-record, target: vs-stage-correct}
 - {type: Triggering, source: vs-stage-correct, target: vs-stage-reconcile}
 - {type: Realization, source: vs-keep-books-reconciled, target: out-zero-difference-reconciliation}
-- {type: Association, source: vs-keep-books-reconciled, target: stk-account-holder, label: value for}
+- {type: Association, source: stk-account-holder, target: vs-keep-books-reconciled, label: receives value from}
 
 - {type: Serving, source: cap-transaction-recording, target: vs-stage-record}
 - {type: Serving, source: cap-balance-adjustment, target: vs-stage-correct}
@@ -91,7 +104,7 @@
 # C. Business
 # =====================================================================
 
-- {type: Association, source: act-account-holder, target: stk-account-holder}
+- {type: Association, source: stk-account-holder, target: act-account-holder}
 
 - {type: Assignment, source: act-account-holder, target: bp-manage-accounts}
 - {type: Assignment, source: act-account-holder, target: bp-record-transaction}

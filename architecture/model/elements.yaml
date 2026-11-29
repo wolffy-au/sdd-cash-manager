@@ -72,6 +72,14 @@
     Linting, coverage, vulnerability and documentation upkeep cost
     maintainer time unless they are automated and enforced.
 
+- type: Assessment
+  id: asm-history-in-other-tools
+  name: Existing History Lives in Other Tools
+  desc: >-
+    The account holder's past records sit in other finance software (e.g.
+    Quicken QIF files); without a faithful import that history is lost or
+    re-keyed by hand (constitution VIII, PROJECT_SPECIFICATION.md QIF import).
+
 - type: Goal
   id: goal-accurate-books
   name: Accurate, Reconciled Personal Books
@@ -92,6 +100,15 @@
   desc: >-
     Every change is specified, tested to the coverage gate and passes lint,
     type, security and architecture checks before it merges.
+
+- type: Outcome
+  id: out-portable-history
+  name: Financial History Stays Portable
+  desc: >-
+    Records imported from other tools keep their meaning, and stored data
+    stays readable across format versions (constitution VIII).
+  props:
+    status: planned
 
 - type: Principle
   id: prn-financial-accuracy

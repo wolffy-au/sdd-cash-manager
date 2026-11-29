@@ -38,7 +38,10 @@ the model (`architecture/model/README.md` intro, §Regenerate).
   (`architecture/model/README.md` §Schema).
 
 The model is organised into six sections: motivation, strategy, business, application, technology, and
-implementation & migration (`architecture/model/README.md` §Model contents).
+implementation & migration (`architecture/model/README.md` §Model contents). Every diagram reads top-down from
+stakeholders through drivers, assessments, the goal, outcomes, principles and requirements to capabilities,
+processes, applications and technology. Edges are written so the renderer's direction hints keep that flow
+(`architecture/model/README.md` §Reading direction).
 
 ## Capabilities and the value stream
 

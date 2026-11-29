@@ -87,6 +87,35 @@ and commit the diagrams with it.
 
 The `overview/` views show the layered picture and the context map.
 
+## Reading direction
+
+Every diagram reads top-down, from stakeholders to technology:
+
+```text
+stakeholder -> driver -> assessment -> goal <- outcome <- principle <- requirement
+  <- capability / value stream <- business process <- application service
+  <- application component <- artifact / node
+```
+
+The renderer draws Realization, Influence and Serving with the target above
+the source, and Association with the source above the target. So:
+
+- **Motivation spine**: Stakeholder -> Driver -> Assessment -> Goal are
+  Associations, written from the more abstract element to the more concrete
+  one.
+- **Below the goal**: write edges from the concrete element up to what it
+  realizes. Outcomes realize the goal, principles realize their outcome, and
+  requirements and constraints realize their principle, or their outcome when
+  no principle covers them. Don't add a requirement -> outcome edge when the
+  requirement already realizes a principle above that outcome; it would be
+  derived.
+- **Avoid sideways Influence** (driver -> principle, principle -> requirement,
+  constraint -> requirement). It is drawn upwards, which puts the more
+  concrete element above the abstract one and breaks the flow.
+- The layered overview includes the *Keep Books Reconciled* value stream
+  because it is the strategy-layer bridge: it realizes the outcome, and the
+  capabilities serve its stages.
+
 Requirements and capabilities marked `status: planned` (reports, QIF import)
 come from `specs/PROJECT_SPECIFICATION.md` and are not realized by any
 component yet. That gap is deliberate and visible in the requirements view.

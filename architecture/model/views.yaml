@@ -165,8 +165,15 @@
   viewpoint: layered
   diagram: overview/layered
   members:
+    - stk-account-holder
+    - drv-trust-in-figures
+    - asm-books-drift
     - goal-accurate-books
     - out-zero-difference-reconciliation
+    - vs-keep-books-reconciled
+    - vs-stage-record
+    - vs-stage-correct
+    - vs-stage-reconcile
     - cap-account-management
     - cap-transaction-recording
     - cap-balance-adjustment
