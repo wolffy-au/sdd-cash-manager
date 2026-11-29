@@ -37,7 +37,7 @@
   target: plat-engineering-quality-3
 - type: Triggering
   source: wp-feat-gnucash-xml-import-export-for-gh-48
-  target: wp-user-story-ai-assisted-import-of-bank-gh-50
+  target: wp-user-story-flag-categorization-anomalies-gh-51
 - type: Triggering
   source: wp-merge-006-ui-makeover-web-ui-into-gh-52
   target: wp-add-real-behave-scenarios-and-make-the-gh-46
@@ -45,5 +45,5 @@
   source: wp-research-survey-reusable-gnucash-related-gh-49
   target: wp-feat-gnucash-xml-import-export-for-gh-48
 - type: Triggering
-  source: wp-user-story-ai-assisted-import-of-bank-gh-50
-  target: wp-user-story-flag-categorization-anomalies-gh-51
+  source: wp-user-story-flag-categorization-anomalies-gh-51
+  target: wp-user-story-ai-assisted-import-of-bank-gh-50

@@ -15,8 +15,8 @@ Rel_Realization_Up(e_id1d6d9a567bc754, e_id8bb2cb5fefe15c, "")
 Rel_Realization_Up(e_id8d09ddcd6d495a, e_id8bb2cb5fefe15c, "")
 Rel_Realization_Up(e_ide58d84b8691c53, e_id8bb2cb5fefe15c, "")
 Rel_Realization_Up(e_id2a3e0fa4325652, e_id8bb2cb5fefe15c, "")
-Rel_Triggering_Right(e_id1d6d9a567bc754, e_ide58d84b8691c53, "")
+Rel_Triggering_Right(e_id1d6d9a567bc754, e_id2a3e0fa4325652, "")
 Rel_Triggering_Right(e_id8d09ddcd6d495a, e_id1d6d9a567bc754, "")
-Rel_Triggering_Right(e_ide58d84b8691c53, e_id2a3e0fa4325652, "")
+Rel_Triggering_Right(e_id2a3e0fa4325652, e_ide58d84b8691c53, "")
 
 @enduml
