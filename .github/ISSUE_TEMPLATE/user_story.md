@@ -43,6 +43,14 @@ Fill in once done: which of the above commands/checks were actually run, and the
 
 Delete this section while still in progress.
 
+## Roadmap
+
+The architecture model's roadmap is imported from GitHub (`scripts/refresh_gh_roadmap.sh`). It only picks up an issue with a milestone, and reads its parent and "blocked by" links. Set these in the issue's sidebar:
+
+- [ ] Milestone set (without one, the issue isn't on the roadmap)
+- [ ] Parent issue linked, if this is part of a larger issue (shown as a sub-issue)
+- [ ] "Blocked by" links added for any issue that must land first
+
 ## Follow-ups (not in this branch)
 
 Anything explicitly deferred, so it isn't silently dropped. Ex. The web workspace doesn't show the explanation yet. Delete if none.
