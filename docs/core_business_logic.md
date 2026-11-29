@@ -26,14 +26,14 @@ These hierarchy checks also keep the reconciliation process honest, ensuring the
 
 - Input validation lives at multiple layers: FastAPI/Pydantic models guard shapes and character sets, while services re-validate enums and numeric precision through `AccountService._quantize_value`.
 - Observability now includes structured logging from `lib/logging_config.py`, which reads `SDD_CASH_MANAGER_LOG_LEVEL` and is used across API handlers and database session scaffolding (`src/sdd_cash_manager/database.py`) to record lifecycle events.
- - `lib/security_events.py` emits audit-friendly entries for critical flows (balance adjustments, reconciliations, duplicate detections) and cooperates with the structured logger to scrub sensitive input so SonarCloud rules (pythonsecurity:S5145) remain satisfied.
+- `lib/security_events.py` emits audit-friendly entries for critical flows (balance adjustments, reconciliations, duplicate detections) and cooperates with the structured logger to scrub sensitive input so SonarCloud rules (pythonsecurity:S5145) remain satisfied.
 
 ## Testing & Coverage
 
 - Unit tests such as `tests/unit/test_account_model.py`, `tests/unit/test_account_service.py`, `tests/unit/test_transaction_model.py`, and `tests/unit/test_transaction_service.py` exercise entity invariants and service behaviors.
 - Integration tests (`tests/integration/test_account_api.py`) exercise the FastAPI router, verifying the JSON contract, filtering, and balance adjustment endpoint semantics.
 - Running `pytest --cov=sdd_cash_manager --cov-report=term-missing` (already used in `scripts/pre_commit_checks.sh`) produces coverage reports in `build/coverage-reports` and ensures that the above flows remain covered. The current report (91.94%) is tracked as the baseline; the goal is to drive it toward 100% by adding guards/tests in the remaining Phase 6 tasks.
- - `tests/api` (e.g., `test_transactions.py`, `test_quickfill.py`, `test_reconciliation.py`) exercises the FastAPI contract end-to-end, including JWT auth, quick-fill payloads, reconciliation statuses, and validation error paths described in `specs/002-add-api-pytests`.
+- `tests/api` (e.g., `test_transactions.py`, `test_quickfill.py`, `test_reconciliation.py`) exercises the FastAPI contract end-to-end, including JWT auth, quick-fill payloads, reconciliation statuses, and validation error paths described in `specs/002-add-api-pytests`.
 
 ## Next Steps
 

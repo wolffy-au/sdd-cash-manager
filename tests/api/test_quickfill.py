@@ -199,4 +199,3 @@ async def test_quickfill_submission_updates_balances(
     assert new_transaction["action"] == transaction_payload["action"]
     assert new_transaction["transfer_from_account_id"] == transaction_payload["transfer_from"]
     assert new_transaction["transfer_to_account_id"] == transaction_payload["transfer_to"]
-
