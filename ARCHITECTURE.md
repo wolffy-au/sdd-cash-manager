@@ -140,6 +140,15 @@ lands, its model elements lose `status: planned` and join the C4 container view.
 
 ![Migration roadmap](architecture/model/diagrams/migration/roadmap.svg)
 
+The delivery roadmap comes from GitHub: each milestone is imported as a plateau with its issues as work packages
+(`scripts/refresh_gh_roadmap.sh`, see [`architecture/model/README.md`](architecture/model/README.md)).
+
+![Roadmap: Web workspace (006)](architecture/model/diagrams/migration/plat-web-workspace-006-1.svg)
+
+![Roadmap: GnuCash interoperability](architecture/model/diagrams/migration/plat-gnucash-interoperability-2.svg)
+
+![Roadmap: Engineering quality](architecture/model/diagrams/migration/plat-engineering-quality-3.svg)
+
 ## 8. Patterns in use
 
 | Pattern | Where | What it gives us |

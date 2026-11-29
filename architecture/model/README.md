@@ -45,6 +45,28 @@ and commit the diagrams with it.
 | `views.yaml` | View scoping: `id` / `name` / `members` and/or `include_types` / `viewpoint?` / `diagram` / `exclude_elements?` |
 | `sdd-cash-manager.xml` | **Generated** Open Group exchange format. Committed, never hand-edited |
 | `diagrams/` | **Generated** `.puml` / `.svg`, one subdirectory per layer, plus `c4/` |
+| `gh-roadmap/` | **Generated** from GitHub by `import_gh_roadmap.py`: milestones, releases and milestoned issues as an implementation & migration layer. Never hand-edited |
+| `import_gh_roadmap.py` | The GitHub importer, ported from frictionless-architect. Run it through `scripts/refresh_gh_roadmap.sh` |
+
+## GitHub roadmap layer
+
+`scripts/refresh_gh_roadmap.sh` reads GitHub through `gh` and regenerates
+`gh-roadmap/{elements,relationships,views}.yaml`, then rebuilds and re-renders.
+The build merges that directory automatically. It sits alongside the
+hand-authored section F; nothing links the two.
+
+| GitHub | ArchiMate |
+|---|---|
+| Milestone | Plateau (`plat-<title>-<n>`), plus one `migration/plat-…` view each |
+| Release | Deliverable (`del-release-<tag>`), realizing the plateaus whose work it shipped |
+| Open or unreleased work in a milestone | Deliverable `del-<milestone>-<n>-unreleased` |
+| Issue with a milestone | WorkPackage (`wp-<title>-gh-<n>`), realizing its deliverable |
+| Sub-issue | Aggregation from the parent work package |
+| Blocked by | Triggering from the blocker (lifted to plateaus across milestones) |
+
+Issues without a milestone aren't imported, so put roadmap work in a
+milestone. `scripts/refresh_gh_roadmap.sh --check` (run by
+`pre_push_checks.sh`) fails when GitHub has moved on since the last import.
 
 ## Schema
 
@@ -83,7 +105,7 @@ and commit the diagrams with it.
 | **C. Business** | The account holder, their four processes, and the business objects those processes touch | `business/process-cooperation` |
 | **D. Application** | The `SDD Cash Manager` system grouping (C4 system), the FastAPI container and its routers, services and shared library, the application services, and the data objects in `models/` | `application/`: structure, usage, information structure; `c4/` |
 | **E. Technology** | The local host, Uvicorn, the SQL database and its artifact, and the CI quality gates | `technology/`: runtime, deployment, CI quality gates |
-| **F. Implementation & Migration** | Baseline (API only) and target (API plus web workspace) plateaus, the UI gap, and the 006 UI makeover and tooling-migration work packages | `migration/roadmap` |
+| **F. Implementation & Migration** | Baseline (API only) and target (API plus web workspace) plateaus, the UI gap, and the 006 UI makeover and tooling-migration work packages; plus the generated GitHub roadmap layer | `migration/roadmap`; `migration/plat-*` (generated) |
 
 The `overview/` views show the layered picture and the context map.
 

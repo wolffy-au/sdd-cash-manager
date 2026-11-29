@@ -1,0 +1,22 @@
+@startuml
+!include <archimate/Archimate>
+
+title Roadmap: GnuCash interoperability
+
+Implementation_Deliverable(e_id8bb2cb5fefe15c, "GnuCash interoperability (unreleased)")
+Implementation_Plateau(e_id1b85436b5fcc5f, "GnuCash interoperability")
+Implementation_WorkPackage(e_id1d6d9a567bc754, "GH-48 feat: GnuCash XML import/export for accounts and transactions")
+Implementation_WorkPackage(e_id8d09ddcd6d495a, "GH-49 research: survey reusable GnuCash-related Python libraries (piecash, gnucash-web, pygnucash, etc.)")
+Implementation_WorkPackage(e_ide58d84b8691c53, "GH-50 User Story: AI-assisted import of bank transaction exports into my GnuCash XML file")
+Implementation_WorkPackage(e_id2a3e0fa4325652, "GH-51 User Story: flag categorization anomalies for recurring vendors/descriptions and let the user recategorize")
+
+Rel_Realization_Up(e_id8bb2cb5fefe15c, e_id1b85436b5fcc5f, "")
+Rel_Realization_Up(e_id1d6d9a567bc754, e_id8bb2cb5fefe15c, "")
+Rel_Realization_Up(e_id8d09ddcd6d495a, e_id8bb2cb5fefe15c, "")
+Rel_Realization_Up(e_ide58d84b8691c53, e_id8bb2cb5fefe15c, "")
+Rel_Realization_Up(e_id2a3e0fa4325652, e_id8bb2cb5fefe15c, "")
+Rel_Triggering_Right(e_id1d6d9a567bc754, e_ide58d84b8691c53, "")
+Rel_Triggering_Right(e_id8d09ddcd6d495a, e_id1d6d9a567bc754, "")
+Rel_Triggering_Right(e_ide58d84b8691c53, e_id2a3e0fa4325652, "")
+
+@enduml

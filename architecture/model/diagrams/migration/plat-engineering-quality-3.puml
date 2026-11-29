@@ -1,0 +1,17 @@
+@startuml
+!include <archimate/Archimate>
+
+title Roadmap: Engineering quality
+
+Implementation_Deliverable(e_id3b85549518ce54, "Engineering quality (unreleased)")
+Implementation_Plateau(e_id8d6e684dea9a53, "Engineering quality")
+Implementation_WorkPackage(e_id9786bcea3b545f, "GH-46 Add real behave scenarios and make the CI behave step blocking")
+Implementation_WorkPackage(e_ide0fd6e8220db58, "GH-45 Enable ruff format pre-commit hook and reformat the codebase")
+Implementation_WorkPackage(e_id3c47acff5dd15b, "GH-47 Remove template leftovers from specs/TECHNICAL.md")
+
+Rel_Realization_Up(e_id3b85549518ce54, e_id8d6e684dea9a53, "")
+Rel_Realization_Up(e_id9786bcea3b545f, e_id3b85549518ce54, "")
+Rel_Realization_Up(e_ide0fd6e8220db58, e_id3b85549518ce54, "")
+Rel_Realization_Up(e_id3c47acff5dd15b, e_id3b85549518ce54, "")
+
+@enduml

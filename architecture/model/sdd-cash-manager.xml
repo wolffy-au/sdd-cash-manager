@@ -862,11 +862,234 @@
         </property>
       </properties>
     </element>
+    <element identifier="id-3b85549518ce5440b26e1472b57be466" xsi:type="Deliverable">
+      <name>Engineering quality (unreleased)</name>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>3</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-8bb2cb5fefe15ca3a43e2998ec22af44" xsi:type="Deliverable">
+      <name>GnuCash interoperability (unreleased)</name>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>2</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-99267113e238531290c5853ac67ef749" xsi:type="Deliverable">
+      <name>Web workspace (006) (unreleased)</name>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>1</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-8d6e684dea9a5379a2246e589a154355" xsi:type="Plateau">
+      <name>Engineering quality</name>
+      <documentation>Tooling and gate follow-ups from the frictionless-architect migration (#44): formatting, BDD scenarios, technical docs.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>3</value>
+        </property>
+        <property propertyDefinitionRef="propid-5">
+          <value>open</value>
+        </property>
+        <property propertyDefinitionRef="propid-6">
+          <value>https://github.com/wolffy-au/sdd-cash-manager/milestone/3</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-1b85436b5fcc5f5aa8490e6362cd2171" xsi:type="Plateau">
+      <name>GnuCash interoperability</name>
+      <documentation>Read and write GnuCash XML, import bank exports into it, and flag categorisation anomalies.</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>2</value>
+        </property>
+        <property propertyDefinitionRef="propid-5">
+          <value>open</value>
+        </property>
+        <property propertyDefinitionRef="propid-6">
+          <value>https://github.com/wolffy-au/sdd-cash-manager/milestone/2</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-3a98a1e9ac825f9c9f4a162ae4a82b27" xsi:type="Plateau">
+      <name>Web workspace (006)</name>
+      <documentation>Land the 006 UI makeover: the browser-based workspace over the REST API (specs/006-ui-makeover).</documentation>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>1</value>
+        </property>
+        <property propertyDefinitionRef="propid-5">
+          <value>open</value>
+        </property>
+        <property propertyDefinitionRef="propid-6">
+          <value>https://github.com/wolffy-au/sdd-cash-manager/milestone/1</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-9786bcea3b545f9d92bba293044479e5" xsi:type="WorkPackage">
+      <name>GH-46 Add real behave scenarios and make the CI behave step blocking</name>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>46</value>
+        </property>
+        <property propertyDefinitionRef="propid-5">
+          <value>open</value>
+        </property>
+        <property propertyDefinitionRef="propid-6">
+          <value>https://github.com/wolffy-au/sdd-cash-manager/issues/46</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-e0fd6e8220db5850b85ee027095ff396" xsi:type="WorkPackage">
+      <name>GH-45 Enable ruff format pre-commit hook and reformat the codebase</name>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>45</value>
+        </property>
+        <property propertyDefinitionRef="propid-5">
+          <value>open</value>
+        </property>
+        <property propertyDefinitionRef="propid-6">
+          <value>https://github.com/wolffy-au/sdd-cash-manager/issues/45</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-1d6d9a567bc754d393e8af4fc0687ced" xsi:type="WorkPackage">
+      <name>GH-48 feat: GnuCash XML import/export for accounts and transactions</name>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>48</value>
+        </property>
+        <property propertyDefinitionRef="propid-5">
+          <value>open</value>
+        </property>
+        <property propertyDefinitionRef="propid-6">
+          <value>https://github.com/wolffy-au/sdd-cash-manager/issues/48</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-b1b8e65cb047530382e5be8c40b9b357" xsi:type="WorkPackage">
+      <name>GH-52 Merge 006-ui-makeover (web UI) into develop</name>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>52</value>
+        </property>
+        <property propertyDefinitionRef="propid-5">
+          <value>open</value>
+        </property>
+        <property propertyDefinitionRef="propid-6">
+          <value>https://github.com/wolffy-au/sdd-cash-manager/issues/52</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-3c47acff5dd15b5d95913a116313eab6" xsi:type="WorkPackage">
+      <name>GH-47 Remove template leftovers from specs/TECHNICAL.md</name>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>47</value>
+        </property>
+        <property propertyDefinitionRef="propid-5">
+          <value>open</value>
+        </property>
+        <property propertyDefinitionRef="propid-6">
+          <value>https://github.com/wolffy-au/sdd-cash-manager/issues/47</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-8d09ddcd6d495a42bb34e4c025057ad1" xsi:type="WorkPackage">
+      <name>GH-49 research: survey reusable GnuCash-related Python libraries (piecash, gnucash-web, pygnucash, etc.)</name>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>49</value>
+        </property>
+        <property propertyDefinitionRef="propid-5">
+          <value>open</value>
+        </property>
+        <property propertyDefinitionRef="propid-6">
+          <value>https://github.com/wolffy-au/sdd-cash-manager/issues/49</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-e58d84b8691c532eb6a44547d4fdd918" xsi:type="WorkPackage">
+      <name>GH-50 User Story: AI-assisted import of bank transaction exports into my GnuCash XML file</name>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>50</value>
+        </property>
+        <property propertyDefinitionRef="propid-5">
+          <value>open</value>
+        </property>
+        <property propertyDefinitionRef="propid-6">
+          <value>https://github.com/wolffy-au/sdd-cash-manager/issues/50</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
+    <element identifier="id-2a3e0fa43256522c956279a4e707c3cb" xsi:type="WorkPackage">
+      <name>GH-51 User Story: flag categorization anomalies for recurring vendors/descriptions and let the user recategorize</name>
+      <properties>
+        <property propertyDefinitionRef="propid-4">
+          <value>51</value>
+        </property>
+        <property propertyDefinitionRef="propid-5">
+          <value>open</value>
+        </property>
+        <property propertyDefinitionRef="propid-6">
+          <value>https://github.com/wolffy-au/sdd-cash-manager/issues/51</value>
+        </property>
+        <property propertyDefinitionRef="propid-1">
+          <value>gh-roadmap</value>
+        </property>
+      </properties>
+    </element>
     <element identifier="id-c5ac45b7c80451bfa487d999d0c7e5b3" xsi:type="Grouping">
       <name>Accounts</name>
       <documentation>Generated bounded-context boundary for every element tagged `context: accounts` (GH #129) -- not hand-authored.</documentation>
       <properties>
-        <property propertyDefinitionRef="propid-4">
+        <property propertyDefinitionRef="propid-7">
           <value>true</value>
         </property>
         <property propertyDefinitionRef="propid-1">
@@ -878,7 +1101,7 @@
       <name>Reconciliation</name>
       <documentation>Generated bounded-context boundary for every element tagged `context: reconciliation` (GH #129) -- not hand-authored.</documentation>
       <properties>
-        <property propertyDefinitionRef="propid-4">
+        <property propertyDefinitionRef="propid-7">
           <value>true</value>
         </property>
         <property propertyDefinitionRef="propid-1">
@@ -890,7 +1113,7 @@
       <name>Transactions</name>
       <documentation>Generated bounded-context boundary for every element tagged `context: transactions` (GH #129) -- not hand-authored.</documentation>
       <properties>
-        <property propertyDefinitionRef="propid-4">
+        <property propertyDefinitionRef="propid-7">
           <value>true</value>
         </property>
         <property propertyDefinitionRef="propid-1">
@@ -991,7 +1214,7 @@
     <relationship identifier="id-352c1b3017915a8a9b7c9ed8f99fc688" source="id-0003863e8c87574c847638cb403593de" target="id-dbdb6ec905c05e21a4d05555a1fb0241" xsi:type="Serving">
       <name>manages accounts and reconciles through</name>
       <properties>
-        <property propertyDefinitionRef="propid-5">
+        <property propertyDefinitionRef="propid-8">
           <value>HTTPS / JSON</value>
         </property>
       </properties>
@@ -999,7 +1222,7 @@
     <relationship identifier="id-a99708b775c05325b43d0514c04d5256" source="id-f085f4607c745fa0833064cedc4d4bd8" target="id-dbdb6ec905c05e21a4d05555a1fb0241" xsi:type="Serving">
       <name>manages accounts and reconciles through</name>
       <properties>
-        <property propertyDefinitionRef="propid-5">
+        <property propertyDefinitionRef="propid-8">
           <value>HTTPS / JSON</value>
         </property>
       </properties>
@@ -1007,7 +1230,7 @@
     <relationship identifier="id-8a4ebd7f34f7594f908305f3101a3c6a" source="id-f085f4607c745fa0833064cedc4d4bd8" target="id-94ce0e784eea526db5bf2607037c4bb7" xsi:type="Access" accessType="ReadWrite">
       <name>reads from and writes to</name>
       <properties>
-        <property propertyDefinitionRef="propid-5">
+        <property propertyDefinitionRef="propid-8">
           <value>SQLAlchemy</value>
         </property>
       </properties>
@@ -1080,6 +1303,22 @@
     <relationship identifier="id-2c5f91d3a4555b6e8c9effdf31af8673" source="id-87edb76f09515af6b2a3d18dc93ed4d2" target="id-8cce93f16bd553f4a75c5159d12bce80" xsi:type="Realization"/>
     <relationship identifier="id-cd310c919ce45fc18f4a5386ccf8db03" source="id-153718d4540156459e1bd243af3ddfc1" target="id-df0280f9870d519284d5052c82f86332" xsi:type="Realization"/>
     <relationship identifier="id-fc3479164c545825b4152c5db5faefba" source="id-df0280f9870d519284d5052c82f86332" target="id-94e08a466d6750df8a54f461c5694e21" xsi:type="Realization"/>
+    <relationship identifier="id-754d8d986b0c5c22b8b5ce30f66eeeb8" source="id-3b85549518ce5440b26e1472b57be466" target="id-8d6e684dea9a5379a2246e589a154355" xsi:type="Realization"/>
+    <relationship identifier="id-17a28fef305258408a527921d7a04897" source="id-8bb2cb5fefe15ca3a43e2998ec22af44" target="id-1b85436b5fcc5f5aa8490e6362cd2171" xsi:type="Realization"/>
+    <relationship identifier="id-2c0ae7e35ecb54c8ac7f4bec5708ef07" source="id-99267113e238531290c5853ac67ef749" target="id-3a98a1e9ac825f9c9f4a162ae4a82b27" xsi:type="Realization"/>
+    <relationship identifier="id-46b3a175292b53dbb4a02f56cb7fc877" source="id-9786bcea3b545f9d92bba293044479e5" target="id-3b85549518ce5440b26e1472b57be466" xsi:type="Realization"/>
+    <relationship identifier="id-4aa11b861fbb546daf1332d5cb8636c2" source="id-e0fd6e8220db5850b85ee027095ff396" target="id-3b85549518ce5440b26e1472b57be466" xsi:type="Realization"/>
+    <relationship identifier="id-f81d520fe5a95987b1a6f92b3976f701" source="id-1d6d9a567bc754d393e8af4fc0687ced" target="id-8bb2cb5fefe15ca3a43e2998ec22af44" xsi:type="Realization"/>
+    <relationship identifier="id-305a0020b4665bd4a9970a2f0f823b50" source="id-b1b8e65cb047530382e5be8c40b9b357" target="id-99267113e238531290c5853ac67ef749" xsi:type="Realization"/>
+    <relationship identifier="id-41d182c54a685a41b85099a0e9ba511f" source="id-3c47acff5dd15b5d95913a116313eab6" target="id-3b85549518ce5440b26e1472b57be466" xsi:type="Realization"/>
+    <relationship identifier="id-363c52784d1a5f4db48bb797d8ff7066" source="id-8d09ddcd6d495a42bb34e4c025057ad1" target="id-8bb2cb5fefe15ca3a43e2998ec22af44" xsi:type="Realization"/>
+    <relationship identifier="id-66ae3136af0d51d782566a877522a892" source="id-e58d84b8691c532eb6a44547d4fdd918" target="id-8bb2cb5fefe15ca3a43e2998ec22af44" xsi:type="Realization"/>
+    <relationship identifier="id-41c55ae8625e5b118787974f75fc09be" source="id-2a3e0fa43256522c956279a4e707c3cb" target="id-8bb2cb5fefe15ca3a43e2998ec22af44" xsi:type="Realization"/>
+    <relationship identifier="id-a7e29d1ee32159b2a06a80f2d3a6a932" source="id-3a98a1e9ac825f9c9f4a162ae4a82b27" target="id-8d6e684dea9a5379a2246e589a154355" xsi:type="Triggering"/>
+    <relationship identifier="id-317e3446baeb5df49a8556d6dce17f76" source="id-1d6d9a567bc754d393e8af4fc0687ced" target="id-e58d84b8691c532eb6a44547d4fdd918" xsi:type="Triggering"/>
+    <relationship identifier="id-367f2e8aea2d55e196165c327ff80df1" source="id-b1b8e65cb047530382e5be8c40b9b357" target="id-9786bcea3b545f9d92bba293044479e5" xsi:type="Triggering"/>
+    <relationship identifier="id-193daaa3a5775b77bb72762e12635e0b" source="id-8d09ddcd6d495a42bb34e4c025057ad1" target="id-1d6d9a567bc754d393e8af4fc0687ced" xsi:type="Triggering"/>
+    <relationship identifier="id-4bc2a9962a325fada145d57cb7f83097" source="id-e58d84b8691c532eb6a44547d4fdd918" target="id-2a3e0fa43256522c956279a4e707c3cb" xsi:type="Triggering"/>
     <relationship identifier="id-8e5b116b065b5a8984176ce5064b6689" source="id-c5ac45b7c80451bfa487d999d0c7e5b3" target="id-b733a6972bd55cc283863a4003eed6f2" xsi:type="Aggregation"/>
     <relationship identifier="id-0008e52f0e8354589b5b191372a54c0d" source="id-c5ac45b7c80451bfa487d999d0c7e5b3" target="id-2d2e24acc3a855c38a9d20c902114b0a" xsi:type="Aggregation"/>
     <relationship identifier="id-92d7005c31875cd8869e1a0348816329" source="id-c5ac45b7c80451bfa487d999d0c7e5b3" target="id-14835e094bac5271a848de37e83858b1" xsi:type="Aggregation"/>
@@ -1147,6 +1386,20 @@
       <item identifierRef="id-87edb76f09515af6b2a3d18dc93ed4d2"/>
       <item identifierRef="id-153718d4540156459e1bd243af3ddfc1"/>
       <item identifierRef="id-df0280f9870d519284d5052c82f86332"/>
+      <item identifierRef="id-3b85549518ce5440b26e1472b57be466"/>
+      <item identifierRef="id-8bb2cb5fefe15ca3a43e2998ec22af44"/>
+      <item identifierRef="id-99267113e238531290c5853ac67ef749"/>
+      <item identifierRef="id-8d6e684dea9a5379a2246e589a154355"/>
+      <item identifierRef="id-1b85436b5fcc5f5aa8490e6362cd2171"/>
+      <item identifierRef="id-3a98a1e9ac825f9c9f4a162ae4a82b27"/>
+      <item identifierRef="id-9786bcea3b545f9d92bba293044479e5"/>
+      <item identifierRef="id-e0fd6e8220db5850b85ee027095ff396"/>
+      <item identifierRef="id-1d6d9a567bc754d393e8af4fc0687ced"/>
+      <item identifierRef="id-b1b8e65cb047530382e5be8c40b9b357"/>
+      <item identifierRef="id-3c47acff5dd15b5d95913a116313eab6"/>
+      <item identifierRef="id-8d09ddcd6d495a42bb34e4c025057ad1"/>
+      <item identifierRef="id-e58d84b8691c532eb6a44547d4fdd918"/>
+      <item identifierRef="id-2a3e0fa43256522c956279a4e707c3cb"/>
     </item>
     <item>
       <label>Motivation</label>
@@ -1224,9 +1477,18 @@
       <name>c4</name>
     </propertyDefinition>
     <propertyDefinition identifier="propid-4" type="string">
-      <name>generated</name>
+      <name>gh-number</name>
     </propertyDefinition>
     <propertyDefinition identifier="propid-5" type="string">
+      <name>gh-state</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="propid-6" type="string">
+      <name>gh-url</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="propid-7" type="string">
+      <name>generated</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="propid-8" type="string">
       <name>c4-technology</name>
     </propertyDefinition>
   </propertyDefinitions>
@@ -4081,6 +4343,211 @@
           </style>
         </connection>
         <connection identifier="id-696a7e65d85d5fe1833da8dfd01f4380" relationshipRef="id-b27992ec51f55fd98bdc7a470f09666c" xsi:type="Relationship" source="id-9c370e1b6ba35bfe810dddf8a0ae0983" target="id-aa37710472a851f2bbc2dd8af2631dfa">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+      </view>
+      <view identifier="id-46d56852a44c5f3f90ed549c09c67701" xsi:type="Diagram">
+        <name>Roadmap: Engineering quality</name>
+        <node identifier="id-dded4d55d3a35cca8cbddabcc32dcf03" elementRef="id-3b85549518ce5440b26e1472b57be466" xsi:type="Element" x="0" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <node identifier="id-5787c588290d5ece9e2e916aed7e2fa9" elementRef="id-8d6e684dea9a5379a2246e589a154355" xsi:type="Element" x="240" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <node identifier="id-bb7b81a0ea0251db8a77f92ed5dde458" elementRef="id-9786bcea3b545f9d92bba293044479e5" xsi:type="Element" x="480" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <node identifier="id-25757cb4f12155cfa501889c79514ae4" elementRef="id-e0fd6e8220db5850b85ee027095ff396" xsi:type="Element" x="720" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <node identifier="id-3c88bf1ba5c1503bb9d7d01723880e27" elementRef="id-3c47acff5dd15b5d95913a116313eab6" xsi:type="Element" x="960" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <connection identifier="id-74b2f4d9e1d35c1392991c8a125c5821" relationshipRef="id-754d8d986b0c5c22b8b5ce30f66eeeb8" xsi:type="Relationship" source="id-dded4d55d3a35cca8cbddabcc32dcf03" target="id-5787c588290d5ece9e2e916aed7e2fa9">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+        <connection identifier="id-0ecf945651215a6bbd41398b16eab3dc" relationshipRef="id-46b3a175292b53dbb4a02f56cb7fc877" xsi:type="Relationship" source="id-bb7b81a0ea0251db8a77f92ed5dde458" target="id-dded4d55d3a35cca8cbddabcc32dcf03">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+        <connection identifier="id-99ffaeb6aed55a1e9f6bf4802318a2fb" relationshipRef="id-4aa11b861fbb546daf1332d5cb8636c2" xsi:type="Relationship" source="id-25757cb4f12155cfa501889c79514ae4" target="id-dded4d55d3a35cca8cbddabcc32dcf03">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+        <connection identifier="id-6fa0818c08dd5c41a2e945931f1b52a6" relationshipRef="id-41d182c54a685a41b85099a0e9ba511f" xsi:type="Relationship" source="id-3c88bf1ba5c1503bb9d7d01723880e27" target="id-dded4d55d3a35cca8cbddabcc32dcf03">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+      </view>
+      <view identifier="id-a7a0d15566975c2b9cd89b8565a4fe7e" xsi:type="Diagram">
+        <name>Roadmap: GnuCash interoperability</name>
+        <node identifier="id-106ff54e582059d5a1cdc0e43f15bbf9" elementRef="id-8bb2cb5fefe15ca3a43e2998ec22af44" xsi:type="Element" x="0" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <node identifier="id-773a0a044e525bc8be11d70037a29fff" elementRef="id-1b85436b5fcc5f5aa8490e6362cd2171" xsi:type="Element" x="480" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <node identifier="id-99ff522c50205a7c9e51bc633d36de0c" elementRef="id-1d6d9a567bc754d393e8af4fc0687ced" xsi:type="Element" x="720" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <node identifier="id-9e7bca712a7e5858b3155ff341ef5f11" elementRef="id-8d09ddcd6d495a42bb34e4c025057ad1" xsi:type="Element" x="960" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <node identifier="id-fea9552779465fdba0cb18ea2dd75719" elementRef="id-e58d84b8691c532eb6a44547d4fdd918" xsi:type="Element" x="1200" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <node identifier="id-447ac5b8fb7f58f1a01fc1c100fa5ead" elementRef="id-2a3e0fa43256522c956279a4e707c3cb" xsi:type="Element" x="1440" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <connection identifier="id-d18329a3de0d52d7a0767d46de1e30d9" relationshipRef="id-17a28fef305258408a527921d7a04897" xsi:type="Relationship" source="id-106ff54e582059d5a1cdc0e43f15bbf9" target="id-773a0a044e525bc8be11d70037a29fff">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+        <connection identifier="id-7d4ed0728e3c523caded1bc61c67667a" relationshipRef="id-f81d520fe5a95987b1a6f92b3976f701" xsi:type="Relationship" source="id-99ff522c50205a7c9e51bc633d36de0c" target="id-106ff54e582059d5a1cdc0e43f15bbf9">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+        <connection identifier="id-862924ea29565faa8a5924fc1fcd7cf4" relationshipRef="id-363c52784d1a5f4db48bb797d8ff7066" xsi:type="Relationship" source="id-9e7bca712a7e5858b3155ff341ef5f11" target="id-106ff54e582059d5a1cdc0e43f15bbf9">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+        <connection identifier="id-ffb51ae4d80f5259bb8e22ccc7e2b309" relationshipRef="id-66ae3136af0d51d782566a877522a892" xsi:type="Relationship" source="id-fea9552779465fdba0cb18ea2dd75719" target="id-106ff54e582059d5a1cdc0e43f15bbf9">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+        <connection identifier="id-17d67d25d4db54f4be38611ae5921a18" relationshipRef="id-41c55ae8625e5b118787974f75fc09be" xsi:type="Relationship" source="id-447ac5b8fb7f58f1a01fc1c100fa5ead" target="id-106ff54e582059d5a1cdc0e43f15bbf9">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+        <connection identifier="id-356bb72f36bf5c42ae9a51c7d46af604" relationshipRef="id-317e3446baeb5df49a8556d6dce17f76" xsi:type="Relationship" source="id-99ff522c50205a7c9e51bc633d36de0c" target="id-fea9552779465fdba0cb18ea2dd75719">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+        <connection identifier="id-27f1121b120352ecabe3cc9800b542ec" relationshipRef="id-193daaa3a5775b77bb72762e12635e0b" xsi:type="Relationship" source="id-9e7bca712a7e5858b3155ff341ef5f11" target="id-99ff522c50205a7c9e51bc633d36de0c">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+        <connection identifier="id-254175c8ee485d6ca514248d7543b01d" relationshipRef="id-4bc2a9962a325fada145d57cb7f83097" xsi:type="Relationship" source="id-fea9552779465fdba0cb18ea2dd75719" target="id-447ac5b8fb7f58f1a01fc1c100fa5ead">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+      </view>
+      <view identifier="id-681c6b04f60f5aacac730f79e5eb11c3" xsi:type="Diagram">
+        <name>Roadmap: Web workspace (006)</name>
+        <node identifier="id-f30ab4a308de5b0f98a6da85d39a1223" elementRef="id-99267113e238531290c5853ac67ef749" xsi:type="Element" x="0" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <node identifier="id-b57881ba1feb55da93e8d4451bdea614" elementRef="id-3a98a1e9ac825f9c9f4a162ae4a82b27" xsi:type="Element" x="240" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <node identifier="id-7f8e4803f6d156d5ada757ea7c3d62db" elementRef="id-b1b8e65cb047530382e5be8c40b9b357" xsi:type="Element" x="480" y="0" w="100" h="80">
+          <style>
+            <font name="Arial" size="10">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </node>
+        <connection identifier="id-f539a55ebdeb5664b7295956bc333e2a" relationshipRef="id-2c0ae7e35ecb54c8ac7f4bec5708ef07" xsi:type="Relationship" source="id-f30ab4a308de5b0f98a6da85d39a1223" target="id-b57881ba1feb55da93e8d4451bdea614">
+          <style lineWidth="1">
+            <font name="Segoe UI" size="9">
+              <color r="0" g="0" b="0"/>
+            </font>
+          </style>
+        </connection>
+        <connection identifier="id-61dcbffecfb950089b61388da9bbb1b0" relationshipRef="id-305a0020b4665bd4a9970a2f0f823b50" xsi:type="Relationship" source="id-7f8e4803f6d156d5ada757ea7c3d62db" target="id-f30ab4a308de5b0f98a6da85d39a1223">
           <style lineWidth="1">
             <font name="Segoe UI" size="9">
               <color r="0" g="0" b="0"/>

@@ -49,8 +49,16 @@ bash scripts/pre_commit_checks.sh    # fast gate: lock sync, pymarkdown, ruff, p
 bash scripts/pre_push_checks.sh      # full gate: + layer boundaries, API suite, Snyk, behave, pytest >= 90%, model check
 scripts/model.sh all                 # architecture model: build + validate + render diagrams
 scripts/model.sh render --check      # fail if committed diagrams are stale (CI runs this)
+scripts/refresh_gh_roadmap.sh        # regenerate the gh-roadmap/ model layer from GitHub (needs `gh`; --check, --no-diagrams)
 pre-commit run --all-files           # the hook-level checks CI runs
 ```
+
+**GitHub roadmap layer.** `architecture/model/gh-roadmap/` is generated from GitHub by
+`architecture/model/import_gh_roadmap.py`: each milestone becomes a Plateau, each release a
+Deliverable, and each issue *with a milestone* a WorkPackage, with sub-issues and blocked-by
+links as Aggregation and Triggering. Issues without a milestone are left out. It sits
+alongside the hand-authored migration elements. `pre_push_checks.sh` fails when GitHub has
+moved on; run `scripts/refresh_gh_roadmap.sh`, review and commit.
 
 **Snyk runs locally only.** CI doesn't run it (scans there exhausted the account's test
 quota), but `pre_push_checks.sh` does: open-source scans of the root and `architecture/`

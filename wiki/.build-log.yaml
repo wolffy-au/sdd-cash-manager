@@ -9,11 +9,11 @@ topics:
     sources:
       files:
         ARCHITECTURE.md:
-          sha256: e1f90524ddb6f6a6a4e5a0a40be6812b515633ca8ac544104017f4d9ff64efb6
-          lines: 192
+          sha256: d98866a042aa060dafcaddbfe3ce4e35d89fb0d44bcf6a5ec76cdf3ee8b391ea
+          lines: 201
         architecture/model/README.md:
-          sha256: f88245700e2d590e68175e4902cabdb948fdb75b069a8ab361dc22b67ea2cdfe
-          lines: 128
+          sha256: 5b7461e98efa6a362eb34edd52638b1d59f787fe734031f7d905ecbbd6c3b8b9
+          lines: 150
         docs/core_business_logic.md:
           sha256: 7d0cf0749e95b8762abc8cd98ab76dd61fe6dd3ec492e851bab51666a6d5b05b
           lines: 42
@@ -167,8 +167,8 @@ topics:
     sources:
       files:
         AGENTS.md:
-          sha256: 7b9daa1aabe259122958da2dcaf37142b63134168314f786c0726aa18c79aabe
-          lines: 129
+          sha256: 6f7471f2fe6b84cba2d47db96aa0bb8b4a70c728f8f2943b477ef900ac08f567
+          lines: 137
         CONTRIBUTING.md:
           sha256: 28601e9776b1d6dd1a31ac6eccc1715b506d0ee4aff02cadf690b51575a433fa
           lines: 107

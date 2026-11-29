@@ -63,6 +63,9 @@ run_quiet "behave"                  poetry run behave
 # Full suite (unit, integration, security, api) against the 90% gate, as CI runs it.
 run_quiet "pytest (coverage >= 90%)" poetry run pytest --cov-fail-under=90
 run_quiet "architecture model"       scripts/model.sh render --check
+# Fails if GitHub milestones/issues/releases have moved on since the last import;
+# fix with scripts/refresh_gh_roadmap.sh, review and commit.
+run_quiet "gh roadmap layer"         scripts/refresh_gh_roadmap.sh --check
 
 echo "✅ Pre-push checks completed."
 exit 0

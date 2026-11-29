@@ -112,5 +112,11 @@ migration tool and no CQRS, event sourcing or message bus (`ARCHITECTURE.md` §8
 The baseline plateau is the API alone; the target adds the web workspace from `specs/006-ui-makeover`, after
 which its model elements lose `status: planned` and join the C4 container view (`ARCHITECTURE.md` §7).
 
+The delivery roadmap is imported from GitHub: each milestone becomes a plateau and each milestoned issue a work
+package, with sub-issues and blocked-by links as aggregation and triggering. The roadmap has three milestones: the
+web workspace (006), GnuCash interoperability and engineering quality (`ARCHITECTURE.md` §7). The generated
+`gh-roadmap/` layer sits alongside the hand-authored migration elements, and issues without a milestone are left
+out (`architecture/model/README.md` §GitHub roadmap layer).
+
 Not covered by current sources: deployment beyond the local host and devcontainer, and how the web workspace will
 be served once it lands.

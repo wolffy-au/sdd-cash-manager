@@ -47,6 +47,7 @@ inherited from a template and are not used by this repo, according to `AGENTS.md
 | `bash scripts/pre_commit_checks.sh` | Fast gate: lock sync, pymarkdown, ruff, pyright, mypy, unit tests |
 | `bash scripts/pre_push_checks.sh` | Full gate: adds layer boundaries, API suite, Snyk, behave, pytest at ≥90%, model check |
 | `scripts/model.sh all` | Build, validate and render the architecture model |
+| `scripts/refresh_gh_roadmap.sh` | Regenerate the model's GitHub roadmap layer from milestones and issues (needs `gh`) |
 | `pre-commit run --all-files` | The hook-level checks CI runs |
 
 (`AGENTS.md` §Commands; `README.md` §Running the Application). `pre_commit_checks.sh` checks that `poetry.lock` is in

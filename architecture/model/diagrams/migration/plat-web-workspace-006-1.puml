@@ -1,0 +1,13 @@
+@startuml
+!include <archimate/Archimate>
+
+title Roadmap: Web workspace (006)
+
+Implementation_Deliverable(e_id99267113e23853, "Web workspace (006) (unreleased)")
+Implementation_Plateau(e_id3a98a1e9ac825f, "Web workspace (006)")
+Implementation_WorkPackage(e_idb1b8e65cb04753, "GH-52 Merge 006-ui-makeover (web UI) into develop")
+
+Rel_Realization_Up(e_id99267113e23853, e_id3a98a1e9ac825f, "")
+Rel_Realization_Up(e_idb1b8e65cb04753, e_id99267113e23853, "")
+
+@enduml
