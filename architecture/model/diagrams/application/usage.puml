@@ -1,0 +1,33 @@
+@startuml
+!include <archimate/Archimate>
+
+title Application Usage
+
+Business_Actor(e_iddbdb6ec905c05e, "Account Holder") {
+  Business_Process(e_id4b0befe2db4452, "Manage Accounts")
+  Business_Process(e_id975ce15c98485c, "Record Transaction")
+  Business_Process(e_id5f59183ff59654, "Adjust Balance")
+  Business_Process(e_idfd75c613b70257, "Reconcile Account")
+}
+Application_Component(e_id2d2e24acc3a855, "AccountService")
+Application_Component(e_id322dcc4ca2af5d, "TransactionService")
+Application_Component(e_id700983b5e5ca5c, "AdjustmentService")
+Application_Component(e_id26420ea45f4656, "ReconciliationService")
+Application_Service(e_id14835e094bac52, "Account Management Service")
+Application_Service(e_idc7da9543adcc54, "Transaction Entry Service")
+Application_Service(e_id4bf5c804e42c50, "Balance Adjustment Service")
+Application_Service(e_ide8c879bb172f5c, "Reconciliation Service")
+
+Rel_Triggering_Right(e_id975ce15c98485c, e_idfd75c613b70257, "")
+Rel_Serving_Up(e_id2d2e24acc3a855, e_id700983b5e5ca5c, "")
+Rel_Serving_Up(e_id322dcc4ca2af5d, e_id700983b5e5ca5c, "")
+Rel_Realization_Up(e_id2d2e24acc3a855, e_id14835e094bac52, "")
+Rel_Realization_Up(e_id322dcc4ca2af5d, e_idc7da9543adcc54, "")
+Rel_Realization_Up(e_id700983b5e5ca5c, e_id4bf5c804e42c50, "")
+Rel_Realization_Up(e_id26420ea45f4656, e_ide8c879bb172f5c, "")
+Rel_Serving_Up(e_id14835e094bac52, e_id4b0befe2db4452, "")
+Rel_Serving_Up(e_idc7da9543adcc54, e_id975ce15c98485c, "")
+Rel_Serving_Up(e_id4bf5c804e42c50, e_id5f59183ff59654, "")
+Rel_Serving_Up(e_ide8c879bb172f5c, e_idfd75c613b70257, "")
+
+@enduml

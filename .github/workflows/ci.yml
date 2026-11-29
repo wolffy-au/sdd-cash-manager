@@ -1,13 +1,28 @@
 name: CI
 
+permissions:
+  contents: read
+
 on:
+  # Working branches (feature/**, bugfix/**) are covered by the pull_request
+  # trigger against develop; listing them under push too would run the suite
+  # twice per PR commit.
   push:
     branches:
       - main
+      - develop
   pull_request:
     types: [opened, synchronize, reopened]
     branches:
       - main
+      - develop
+
+# Keys on the source branch name so a push to develop and the pull_request run
+# it triggers on a develop -> main release PR land in the same group and the
+# later one cancels the earlier, instead of both running to completion.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -15,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.11", "3.12"]
 
     steps:
       - name: Checkout repository
@@ -35,13 +50,16 @@ jobs:
       - name: Sync dependencies
         run: poetry install --all-groups
 
-      - name: Markdown lint
+      - name: Pre-commit hooks (lint, markdown, whitespace)
+        # Same hooks the pre-commit stage runs locally, over every file. The
+        # architecture-model hook is skipped here: the architecture-model job
+        # below runs it in its own environment.
         if: matrix.python-version == '3.12'
-        run: poetry run pymarkdownlnt fix ./*.md specs/*.md
-
-      - name: Ruff lint
-        if: matrix.python-version == '3.12'
-        run: poetry run ruff check . --fix
+        env:
+          SKIP: architecture-model
+        run: |
+          pip install pre-commit
+          pre-commit run --all-files --show-diff-on-failure
 
       - name: Pyright type check
         if: matrix.python-version == '3.12'
@@ -58,7 +76,7 @@ jobs:
         run: poetry run behave tests/features/ || true
 
       - name: Run pytest
-        run: poetry run pytest --cov --cov-branch --cov-report=xml --cov-fail-under=80
+        run: poetry run pytest --cov --cov-branch --cov-report=xml --cov-fail-under=90
 
       - name: Upload test artifacts
         if: always()
@@ -74,6 +92,41 @@ jobs:
         with:
           files: build/coverage.xml
           fail_ci_if_error: false
+
+  architecture-model:
+    name: Architecture model up to date
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Poetry
+        run: pip install --upgrade poetry
+
+      - name: Install architecture tooling (frictionless-architect modelling-specification)
+        run: poetry install --directory architecture --no-interaction
+
+      - name: Build and validate the model
+        # Fails on any ArchiMate metamodel, referential-integrity or viewpoint
+        # violation, and if the committed XML no longer matches the YAML.
+        run: |
+          scripts/model.sh build
+          git diff --exit-code -- architecture/model/sdd-cash-manager.xml
+
+      - name: Committed diagrams match the model
+        # Compares freshly generated .puml against the committed files; no
+        # PlantUML needed. Fix locally with: scripts/model.sh all
+        run: scripts/model.sh render --check
+
+      - name: Derived-relationship check (advisory)
+        run: scripts/model.sh check-derived
 
   quality:
     needs: test
@@ -114,17 +167,8 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-      - name: Install Snyk CLI
-        run: npm install -g snyk
-
-      - name: Authenticate Snyk
-        run: snyk auth ${{ secrets.SNYK_TOKEN }}
-
-      - name: Snyk dependency scan
-        run: snyk test --package-manager=poetry --severity-threshold=high --org=wolffy-au
-
-      - name: Snyk code scan
-        run: snyk code test --package-manager=poetry --severity-threshold=high --org=wolffy-au --include-ignores
+      # Snyk runs locally in scripts/pre_push_checks.sh, not here: CI scans
+      # exhaust the account's test quota quickly and then fail on the quota.
 
   codeql:
     runs-on: ubuntu-latest

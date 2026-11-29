@@ -1,0 +1,17 @@
+@startuml
+' GENERATED from model/sdd-cash-manager.xml by diagram-c4 (model_to_c4.py) — do not edit; fix the ArchiMate model.
+!include <C4/C4_Container>
+
+title SDD Cash Manager — C4 Container
+LAYOUT_LEFT_RIGHT()
+
+System_Boundary(n_id82c847aab2d75f, "SDD Cash Manager") {
+  Container(n_idf085f4607c745f, "Cash Manager API", "", "Python/FastAPI application (src/sdd_cash_manager/main.py) serving the REST API, with JWT guards, CORS and a /health check.")
+  ContainerDb(n_id94ce0e784eea52, "Ledger Database", "", "Accounts, transactions, adjustments and reconciliation data (sqlite:///./sdd_cash_manager.db by default).")
+}
+Person(n_iddbdb6ec905c05e, "Account Holder", "Manages their own accounts and reconciles them against statements.")
+
+Rel(n_iddbdb6ec905c05e, n_idf085f4607c745f, "manages accounts and reconciles through", "HTTPS / JSON")
+Rel(n_idf085f4607c745f, n_id94ce0e784eea52, "reads from and writes to", "SQLAlchemy")
+
+@enduml

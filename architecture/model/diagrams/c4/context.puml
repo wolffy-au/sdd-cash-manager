@@ -1,0 +1,13 @@
+@startuml
+' GENERATED from model/sdd-cash-manager.xml by diagram-c4 (model_to_c4.py) — do not edit; fix the ArchiMate model.
+!include <C4/C4_Context>
+
+title SDD Cash Manager — C4 Context
+LAYOUT_WITH_LEGEND()
+
+System(n_id82c847aab2d75f, "SDD Cash Manager", "Single-user cash management and reconciliation system — the system in focus for the C4 diagrams.")
+Person(n_iddbdb6ec905c05e, "Account Holder", "Manages their own accounts and reconciles them against statements.")
+
+Rel(n_iddbdb6ec905c05e, n_id82c847aab2d75f, "manages accounts and reconciles through", "HTTPS / JSON")
+
+@enduml

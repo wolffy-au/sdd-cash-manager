@@ -2,10 +2,12 @@
     "name": "SddCashManagerDevContainer",
     "image": "mcr.microsoft.com/devcontainers/python:3.12-trixie",
     "init": true,
+    "shutdownAction": "none",
     "remoteUser": "devcontainer",
     "updateRemoteUserUID": true,
     "runArgs": [
-        "--network=host"
+        "--network=host",
+        "--pids-limit=0"
     ],
     "features": {
         "ghcr.io/devcontainers/features/common-utils:2": {
@@ -18,16 +20,18 @@
             "ppa": true,
             "version": "latest"
         },
-        "ghcr.io/devcontainers/features/node": {
+        "ghcr.io/devcontainers/features/node:1": {
             "version": "lts"
-        }
+        },
+        "ghcr.io/devcontainers/features/github-cli:1": {}
     },
     "mounts": [
         "source=python-cache,target=/home/devcontainer/.cache,type=volume",
-        "source=node-cache,target=/home/devcontainer/.npm,type=volume"
+        "source=node-cache,target=/home/devcontainer/.npm,type=volume",
+        "source=claude-code-config,target=/home/devcontainer/.claude,type=volume"
     ],
-    "onCreateCommand": "sudo chown -R devcontainer:devcontainer /home/devcontainer/.cache && sudo chown -R devcontainer:devcontainer /home/devcontainer/.npm",
-    "postCreateCommand": "sudo chown -R ${containerUser}:${containerUser} ${containerWorkspaceFolder} && sudo chmod +x .devcontainer/post-create.sh && .devcontainer/post-create.sh || true",
+    "onCreateCommand": "sudo chown -R devcontainer:devcontainer /home/devcontainer/.cache && sudo chown -R devcontainer:devcontainer /home/devcontainer/.npm && sudo chown -R devcontainer:devcontainer /home/devcontainer/.claude",
+    "postCreateCommand": "sudo chown -R ${containerUser}:${containerUser} ${containerWorkspaceFolder} && sudo chmod +x .devcontainer/post-create.sh && .devcontainer/post-create.sh",
     "postStartCommand": "git config --global --add safe.directory ${containerWorkspaceFolder}",
     "customizations": {
         "vscode": {
@@ -46,12 +50,15 @@
                 "redhat.vscode-yaml",
                 "SonarSource.sonarlint-vscode",
                 "yzhang.markdown-all-in-one",
+                "GitHub.vscode-pull-request-github",
                 "johnpapa.vscode-peacock",
                 "Anthropic.claude-code"
             ],
             "settings": {
                 "debug.javascript.autoAttachFilter": "disabled",
                 "git.autofetch": true,
+                "plantuml.jar": "/usr/share/plantuml/plantuml.jar",
+                "plantuml.render": "Local",
                 "chat.promptFilesRecommendations": {
                     "speckit.constitution": true,
                     "speckit.specify": true,
