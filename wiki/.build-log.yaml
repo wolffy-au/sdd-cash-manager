@@ -167,7 +167,7 @@ topics:
     sources:
       files:
         AGENTS.md:
-          sha256: 7415f9328fe21f2e08050e9ea44a7e16693a9f7fd6791cd6f1b972608075706e
+          sha256: fceb5c9334c6c10753b76a066413685bb88869c8731a0f3c64fa5287fbddb544
           lines: 124
         CONTRIBUTING.md:
           sha256: 28601e9776b1d6dd1a31ac6eccc1715b506d0ee4aff02cadf690b51575a433fa
@@ -176,8 +176,8 @@ topics:
           sha256: af8da4b839d5dfa7af868f40d0f56a9291f0499d6479ad9494644d23312a6753
           lines: 153
         RELEASE.md:
-          sha256: 5e0d79f4a26a172c4f68a31ccd52d4955fb4327018c5cc0d05bd551e8f0222ef
-          lines: 178
+          sha256: 3709d517f468e8b2d81659fedde242883a1ba856034202ba9241b12b2edc6874
+          lines: 177
         SECURITY.md:
           sha256: 15a3dd02faac14963250d06e9cd47b8c22be8ffe80b0cfbb52d0bf23aab16bf7
           lines: 53

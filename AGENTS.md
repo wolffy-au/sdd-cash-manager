@@ -15,7 +15,7 @@ pipeline uses its `modelling-specification` package directly.
 
 ## Active Technologies
 
-- Python 3.12 (supported range `>=3.10,<3.13` in `pyproject.toml`; CI tests 3.11 and
+- Python 3.12 (supported range `>=3.11,<3.13` in `pyproject.toml`; CI tests 3.11 and
   3.12). FastAPI, uvicorn, SQLAlchemy 2, pydantic v2, `python-accounting`, PyJWT,
   `cryptography`.
 - SQLite by default (`SDD_CASH_MANAGER_DATABASE_URL`), PostgreSQL supported.
@@ -52,8 +52,8 @@ scripts/model.sh render --check      # fail if committed diagrams are stale (CI 
 pre-commit run --all-files           # the hook-level checks CI runs
 ```
 
-`scripts/pre_commit_checks.sh` runs `poetry update`: revert any `poetry.lock` change you
-didn't intend before committing.
+`scripts/pre_commit_checks.sh` never updates `poetry.lock`; it fails if the lock is out of
+sync with `pyproject.toml`. Run `poetry lock` (or `poetry update <pkg>`) deliberately.
 
 ## Development guide
 

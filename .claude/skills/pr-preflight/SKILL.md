@@ -45,8 +45,8 @@ bash scripts/pre_commit_checks.sh
 ```
 
 This runs `ruff check --fix`, `pymarkdownlnt fix`, pyright, mypy and the unit suite
-(`AGENTS.md` → Commands). It also runs `poetry update`: revert any `poetry.lock` churn
-this branch didn't intend before committing. If it reports fixes applied, re-stage and
+(`AGENTS.md` → Commands). It also checks that `poetry.lock` is in sync with `pyproject.toml`
+(it never updates the lock). If it reports fixes applied, re-stage and
 commit them as their own `style:`/`fix:` commit before continuing. `pre-commit run
 --all-files` is the faster equivalent of the hook-level checks CI runs.
 

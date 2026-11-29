@@ -126,9 +126,8 @@ bash scripts/pre_push_checks.sh
 Run this once, here, after §4 and §5. It runs `scripts/pre_commit_checks.sh` (lock
 sync, pymarkdown, ruff, pyright, mypy, unit tests), the layer-boundary check, the API
 suite, `behave`, the full `pytest` suite against the 90% coverage gate, and
-`scripts/model.sh render --check`. Must pass clean; if `pre_commit_checks.sh`'s
-`poetry update` changed `poetry.lock`, stop and decide whether that belongs in the
-release.
+`scripts/model.sh render --check`. Must pass clean. Dependency bumps are deliberate (`poetry update`, see
+`vulnerability-remediator`); the gate only checks that `poetry.lock` is in sync.
 
 ### 7. Open the `develop` → `main` PR (human merge gate)
 

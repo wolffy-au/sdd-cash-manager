@@ -27,7 +27,7 @@ sources:
 
 - **Poetry only** for dependencies; `poetry install --all-groups` installs everything (`AGENTS.md` §Toolchain;
   `CONTRIBUTING.md` §Toolchain).
-- Python 3.12 in development; the supported range is `>=3.10,<3.13` and CI tests 3.11 and 3.12 (`AGENTS.md`
+- Python 3.12 in development; the supported range is `>=3.11,<3.13` and CI tests 3.11 and 3.12 (`AGENTS.md`
   §Active Technologies).
 - Lint and types: `ruff`, `pyright`, `mypy`, `pymarkdownlnt`; tests: `pytest` and `behave` (`AGENTS.md` §Active
   Technologies).
@@ -49,8 +49,8 @@ inherited from a template and are not used by this repo, according to `AGENTS.md
 | `scripts/model.sh all` | Build, validate and render the architecture model |
 | `pre-commit run --all-files` | The hook-level checks CI runs |
 
-(`AGENTS.md` §Commands; `README.md` §Running the Application). `pre_commit_checks.sh` runs `poetry update`, so
-unintended `poetry.lock` changes must be reverted (`AGENTS.md` §Commands).
+(`AGENTS.md` §Commands; `README.md` §Running the Application). `pre_commit_checks.sh` checks that `poetry.lock` is in
+sync but never updates it; dependency bumps are deliberate (`AGENTS.md` §Commands).
 
 Configuration comes from `SDD_CASH_MANAGER_*` environment variables or a `.env` file: database URL and echo, log
 level, JWT secret and algorithm, encryption key, and the security toggle (`README.md` §Configuration).
