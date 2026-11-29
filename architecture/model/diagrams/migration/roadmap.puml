@@ -1,0 +1,28 @@
+@startuml
+!include <archimate/Archimate>
+
+title Migration Roadmap
+
+Application_Component(e_idf085f4607c745f, "Cash Manager API")
+Technology_Artifact(e_id94e08a466d6750, "Architecture Model")
+Implementation_Plateau(e_id7b2b894bdd9358, "Baseline: API Only")
+Implementation_Plateau(e_id9a55fc6f796c56, "Target: API + Web Workspace") {
+  Application_Component(e_id8cce93f16bd553, "Web Workspace")
+}
+Implementation_Gap(e_idaa0030e887d75a, "No User Interface")
+Implementation_WorkPackage(e_id3f61b9e61ccc57, "006 UI Makeover")
+Implementation_Deliverable(e_id87edb76f09515a, "Web Workspace Release")
+Implementation_WorkPackage(e_id153718d4540156, "Frictionless Tooling Migration")
+Implementation_Deliverable(e_iddf0280f9870d51, "Generated Architecture Model")
+
+Rel_Aggregation(e_id7b2b894bdd9358, e_idf085f4607c745f, "")
+Rel_Aggregation(e_id9a55fc6f796c56, e_idf085f4607c745f, "")
+Rel_Triggering_Right(e_id7b2b894bdd9358, e_id9a55fc6f796c56, "")
+Rel_Association(e_idaa0030e887d75a, e_id7b2b894bdd9358, "")
+Rel_Association(e_idaa0030e887d75a, e_id9a55fc6f796c56, "")
+Rel_Realization_Up(e_id3f61b9e61ccc57, e_id87edb76f09515a, "")
+Rel_Realization_Up(e_id87edb76f09515a, e_id8cce93f16bd553, "")
+Rel_Realization_Up(e_id153718d4540156, e_iddf0280f9870d51, "")
+Rel_Realization_Up(e_iddf0280f9870d51, e_id94e08a466d6750, "")
+
+@enduml

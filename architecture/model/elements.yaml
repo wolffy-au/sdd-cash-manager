@@ -1,0 +1,685 @@
+# sdd-cash-manager — model elements
+#
+# Canonical ArchiMate 3.2 model of sdd-cash-manager, built and rendered by
+# frictionless-architect's modelling-specification package (scripts/model.sh).
+# Every other form — sdd-cash-manager.xml and diagrams/ — is generated from
+# these three YAML files; never hand-edit the generated ones.
+#
+# Schema:  type / id / name / desc? / props?   (see README.md)
+#   type   bare ArchiMate 3.2 concept name, case-insensitive
+#   id     stable kebab id -> deterministic UUID (never renumber a live id)
+#   context  bounded context: accounts / transactions / reconciliation, or
+#            platform (shared kernel: API host, lib/, technology). Required on
+#            application, technology and business-object elements.
+#   props  str->str; `c4` overrides the C4 projection (system / container /
+#          containerDb / person / external / ignore), `status: planned` marks
+#          an element that is specified but not yet on develop.
+#
+# Double-quote any value containing " #" — unquoted, YAML treats it as a comment.
+
+# =====================================================================
+# A. Motivation — why the system exists and the rules it is held to
+#    Sources: specs/PROJECT_SPECIFICATION.md, specs/PROJECT_CONSTITUTION.md,
+#    .specify/memory/constitution.md, specs/NONFUNCTIONALS.md
+# =====================================================================
+
+- type: Stakeholder
+  id: stk-account-holder
+  name: Account Holder
+  desc: >-
+    The single person whose accounts, transactions and statements the MVP
+    manages, running the application locally.
+
+- type: Stakeholder
+  id: stk-maintainer
+  name: Maintainer
+  desc: >-
+    Develops the system spec-first (Spec Kit) and keeps it healthy with the
+    agent-assisted quality, coverage, security and docs tooling.
+
+- type: Driver
+  id: drv-trust-in-figures
+  name: Trust in Financial Figures
+  desc: >-
+    Financial software is only useful if its balances are correct; a single
+    wrong figure undermines the whole ledger (constitution VII).
+
+- type: Driver
+  id: drv-preserved-history
+  name: Preserved Financial History
+  desc: >-
+    Financial history has enduring value and must stay readable and portable
+    across versions and systems (constitution VIII).
+
+- type: Driver
+  id: drv-sustainable-maintenance
+  name: Sustainable Maintenance
+  desc: >-
+    A solo-maintained codebase needs automated gates and reusable tooling to
+    stay correct as features land.
+
+- type: Assessment
+  id: asm-books-drift
+  name: Books Drift from Statements
+  desc: >-
+    Manually kept records drift from bank and card statements; without a
+    reconciliation step, discrepancies go unnoticed.
+
+- type: Assessment
+  id: asm-manual-quality-effort
+  name: Quality Upkeep Is Manual
+  desc: >-
+    Linting, coverage, vulnerability and documentation upkeep cost
+    maintainer time unless they are automated and enforced.
+
+- type: Assessment
+  id: asm-history-in-other-tools
+  name: Existing History Lives in Other Tools
+  desc: >-
+    The account holder's past records sit in other finance software (e.g.
+    Quicken QIF files); without a faithful import that history is lost or
+    re-keyed by hand (constitution VIII, PROJECT_SPECIFICATION.md QIF import).
+
+- type: Goal
+  id: goal-accurate-books
+  name: Accurate, Reconciled Personal Books
+  desc: >-
+    The account holder's ledger matches reality: balanced double-entry
+    records that reconcile to external statements.
+
+- type: Outcome
+  id: out-zero-difference-reconciliation
+  name: Accounts Reconcile at Zero Difference
+  desc: >-
+    Every reconciliation session can be closed with the statement and
+    cleared balance agreeing ($0.00 difference), or the gap is explained.
+
+- type: Outcome
+  id: out-verified-delivery
+  name: Changes Ship Through Verified Gates
+  desc: >-
+    Every change is specified, tested to the coverage gate and passes lint,
+    type, security and architecture checks before it merges.
+
+- type: Outcome
+  id: out-portable-history
+  name: Financial History Stays Portable
+  desc: >-
+    Records imported from other tools keep their meaning, and stored data
+    stays readable across format versions (constitution VIII).
+  props:
+    status: planned
+
+- type: Principle
+  id: prn-financial-accuracy
+  name: Financial Data Accuracy
+  desc: >-
+    Constitution VII — all computations validated, double-entry and
+    reconciliation as safeguards, reconciliation reflects statements exactly.
+
+- type: Principle
+  id: prn-data-longevity
+  name: Data Longevity & Interoperability
+  desc: >-
+    Constitution VIII — formats evolve with migration paths; imports keep the
+    meaning of the records they bring in.
+
+- type: Principle
+  id: prn-state-integrity
+  name: State Management & Workflow Integrity
+  desc: >-
+    Constitution VI — entities have documented lifecycles and only legal
+    state transitions (e.g. reconciliation status, session state).
+
+- type: Principle
+  id: prn-security
+  name: Proactive Security
+  desc: >-
+    Constitution V — validate all input, never commit secrets, follow OWASP /
+    CWE / CERT guidance.
+
+- type: Principle
+  id: prn-test-first
+  name: Test-First Verified Correctness
+  desc: >-
+    Constitution II — Red-Green-Refactor, isolated reproducible tests, full
+    coverage of core business logic.
+
+- type: Constraint
+  id: con-single-user-local
+  name: Single-User, Locally Run MVP
+  desc: >-
+    The MVP targets one user on their own machine with no multi-user or
+    hosted infrastructure (PROJECT_SPECIFICATION.md).
+
+- type: Constraint
+  id: con-coverage-gate
+  name: 90% Test Coverage Gate
+  desc: >-
+    CI fails below 90% line+branch coverage (NONFUNCTIONALS.md, Testing &
+    Quality Assurance).
+
+- type: Constraint
+  id: con-response-time
+  name: API Response-Time Budget
+  desc: >-
+    Common API queries under 1s and complex ones under 5s; operations over
+    200ms are asynchronous or justified (NONFUNCTIONALS.md, constitution IV).
+
+- type: Requirement
+  id: req-account-hierarchy
+  name: Hierarchical Accounts with Group Balances
+  desc: >-
+    Arbitrary accounts typed by banking product and accounting category,
+    organised as a tree whose parents carry consolidated balances.
+
+- type: Requirement
+  id: req-multiple-balances
+  name: Running, Cleared and Available Balances
+  desc: >-
+    Each account keeps running, reconciled (cleared) and available balances
+    plus a credit limit, with historical running balances per transaction.
+
+- type: Requirement
+  id: req-double-entry
+  name: Double-Entry Transactions
+  desc: >-
+    Every transaction debits one account and credits another by an equal
+    amount; changes propagate to every linked account.
+
+- type: Requirement
+  id: req-quickfill
+  name: QuickFill Transaction Entry
+  desc: >-
+    Suggest and complete transaction details from previously entered
+    transactions.
+
+- type: Requirement
+  id: req-duplicate-consolidation
+  name: Duplicate & Account Consolidation
+  desc: >-
+    Detect and remove duplicate transactions per account and per group, and
+    merge accounts that share name, description, notes and type.
+
+- type: Requirement
+  id: req-balance-adjustment
+  name: Manual Balance Adjustment
+  desc: >-
+    Set an account to a target balance on a date by generating the
+    difference as an auditable adjustment transaction.
+
+- type: Requirement
+  id: req-statement-reconciliation
+  name: Statement Reconciliation
+  desc: >-
+    Enter a statement ending balance, tick off uncleared transactions and see
+    a live difference that reaches zero when the books agree.
+
+- type: Requirement
+  id: req-standard-reports
+  name: Balance Sheet & Profit and Loss Reports
+  desc: >-
+    Balance sheet, P&L and general-ledger views over the account hierarchy.
+    Specified in PROJECT_SPECIFICATION.md section 4, not yet built.
+  props:
+    status: planned
+
+- type: Requirement
+  id: req-qif-import
+  name: QIF Import
+  desc: >-
+    Import Quicken QIF files, merging with existing data and removing
+    duplicates. Specified in PROJECT_SPECIFICATION.md section 6, not yet built.
+  props:
+    status: planned
+
+- type: Requirement
+  id: req-authenticated-api
+  name: Authenticated, Validated API
+  desc: >-
+    JWT-authenticated endpoints that sanitise input and return standardised,
+    machine-readable errors.
+
+- type: Requirement
+  id: req-audit-trail
+  name: Auditable Security Events
+  desc: >-
+    Sensitive operations (adjustments, reconciliations, merges, duplicate
+    removal) are logged as sanitised, structured security events.
+
+# =====================================================================
+# B. Strategy — capabilities and the value stream they serve
+# =====================================================================
+
+- type: Capability
+  id: cap-account-management
+  name: Account Management
+  desc: Create, organise, search and merge typed, hierarchical accounts.
+
+- type: Capability
+  id: cap-transaction-recording
+  name: Transaction Recording
+  desc: Record balanced double-entry transactions quickly and without duplicates.
+
+- type: Capability
+  id: cap-balance-adjustment
+  name: Balance Adjustment
+  desc: Bring an account to a known balance with an auditable adjustment.
+
+- type: Capability
+  id: cap-reconciliation
+  name: Statement Reconciliation
+  desc: Agree the cleared balance with an external statement.
+
+- type: Capability
+  id: cap-financial-reporting
+  name: Financial Reporting
+  desc: Report financial position and performance from the ledger.
+  props:
+    status: planned
+
+- type: ValueStream
+  id: vs-keep-books-reconciled
+  name: Keep Books Reconciled
+  desc: >-
+    From a financial event to books that agree with the statement — the
+    end-to-end value the account holder gets from the system.
+
+- type: ValueStream
+  id: vs-stage-record
+  name: Record Activity
+  desc: Capture each financial event as a balanced transaction.
+
+- type: ValueStream
+  id: vs-stage-correct
+  name: Correct Balances
+  desc: Bring drifted balances back to a known figure.
+
+- type: ValueStream
+  id: vs-stage-reconcile
+  name: Reconcile to Statement
+  desc: Clear transactions against the statement until the difference is zero.
+
+# =====================================================================
+# C. Business — who does what, with which information
+# =====================================================================
+
+- type: BusinessActor
+  id: act-account-holder
+  name: Account Holder
+  desc: Manages their own accounts and reconciles them against statements.
+
+- type: BusinessProcess
+  id: bp-manage-accounts
+  name: Manage Accounts
+  desc: Create, edit, organise and merge accounts in the hierarchy.
+
+- type: BusinessProcess
+  id: bp-record-transaction
+  name: Record Transaction
+  desc: Enter a double-entry transaction in the register, helped by QuickFill.
+
+- type: BusinessProcess
+  id: bp-adjust-balance
+  name: Adjust Balance
+  desc: Enter a target balance and date; the difference is booked for you.
+
+- type: BusinessProcess
+  id: bp-reconcile-account
+  name: Reconcile Account
+  desc: >-
+    Enter the statement ending balance, tick off the transactions on the
+    statement and close the session at zero difference.
+
+- type: BusinessObject
+  id: bo-account
+  context: accounts
+  name: Account
+  desc: A typed ledger account in the account hierarchy.
+  props:
+    c4: ignore
+
+- type: BusinessObject
+  id: bo-transaction
+  context: transactions
+  name: Transaction
+  desc: A dated, balanced transfer between accounts.
+  props:
+    c4: ignore
+
+- type: BusinessObject
+  id: bo-bank-statement
+  context: reconciliation
+  name: Bank Statement
+  desc: >-
+    The external statement (ending balance and listed items) the account
+    holder reconciles against; entered manually, not imported.
+  props:
+    c4: ignore
+
+- type: BusinessObject
+  id: bo-reconciliation
+  context: reconciliation
+  name: Reconciliation Record
+  desc: The outcome of a reconciliation session and the transactions it cleared.
+  props:
+    c4: ignore
+
+# =====================================================================
+# D. Application — the system in focus and its parts
+#    Source: src/sdd_cash_manager/ (main.py, api/, services/, models/, lib/)
+# =====================================================================
+
+- type: Grouping
+  id: sys-cash-manager
+  context: platform
+  name: SDD Cash Manager
+  desc: >-
+    Single-user cash management and reconciliation system — the system in
+    focus for the C4 diagrams.
+  props:
+    c4: system
+
+- type: ApplicationComponent
+  id: ac-api
+  context: platform
+  name: Cash Manager API
+  desc: >-
+    Python/FastAPI application (src/sdd_cash_manager/main.py) serving the
+    REST API, with JWT guards, CORS and a /health check.
+  props:
+    c4: container
+
+- type: ApplicationComponent
+  id: ac-web-frontend
+  context: platform
+  name: Web Workspace
+  desc: >-
+    React/Vite ledger workspace (account tree, register, reconcile window).
+    Delivered by specs/006-ui-makeover; not yet on develop.
+  props:
+    c4: ignore
+    status: planned
+
+- type: ApplicationInterface
+  id: ai-rest-api
+  context: platform
+  name: REST API
+  desc: >-
+    JSON over HTTP — /accounts, /transactions, /quickfill, adjustment,
+    /reconciliation and /health routes.
+
+- type: ApplicationComponent
+  id: ac-api-routers
+  context: platform
+  name: API Routers
+  desc: >-
+    api/accounts.py and api/v1/endpoints/ — request parsing, Pydantic
+    validation and HTTP status handling; delegate to the services.
+  props:
+    c4: ignore
+
+- type: ApplicationComponent
+  id: ac-account-service
+  context: accounts
+  name: AccountService
+  desc: >-
+    services/account_service.py — account lifecycle, hierarchy and balance
+    snapshots, merges.
+  props:
+    c4: ignore
+
+- type: ApplicationComponent
+  id: ac-transaction-service
+  context: transactions
+  name: TransactionService
+  desc: >-
+    services/transaction_service.py — double-entry enforcement, status
+    updates, QuickFill and duplicate detection.
+  props:
+    c4: ignore
+
+- type: ApplicationComponent
+  id: ac-adjustment-service
+  context: transactions
+  name: AdjustmentService
+  desc: >-
+    services/adjustment_service.py — ManualBalanceAdjustment and
+    AdjustmentTransaction creation.
+  props:
+    c4: ignore
+
+- type: ApplicationComponent
+  id: ac-reconciliation-service
+  context: reconciliation
+  name: ReconciliationService
+  desc: >-
+    services/reconciliation_service.py — reconciliation sessions, view
+    entries and difference insight.
+  props:
+    c4: ignore
+
+- type: ApplicationComponent
+  id: ac-shared-lib
+  context: platform
+  name: Shared Library
+  desc: >-
+    lib/ — JWT auth, validation, encryption, structured logging, security
+    events and application state management.
+  props:
+    c4: ignore
+
+- type: ApplicationService
+  id: as-account-management
+  context: accounts
+  name: Account Management Service
+  desc: Account CRUD, search, hierarchy balances and merges (/accounts).
+  props:
+    c4: ignore
+
+- type: ApplicationService
+  id: as-transaction-entry
+  context: transactions
+  name: Transaction Entry Service
+  desc: Double-entry transactions and QuickFill suggestions (/transactions, /quickfill).
+  props:
+    c4: ignore
+
+- type: ApplicationService
+  id: as-balance-adjustment
+  context: transactions
+  name: Balance Adjustment Service
+  desc: Manual balance adjustment (/accounts/{id}/adjust_balance).
+  props:
+    c4: ignore
+
+- type: ApplicationService
+  id: as-reconciliation
+  context: reconciliation
+  name: Reconciliation Service
+  desc: >-
+    Reconciliation sessions, unreconciled transactions and clearing
+    (/reconciliation/sessions...).
+  props:
+    c4: ignore
+
+- type: DataObject
+  id: do-account
+  context: accounts
+  name: Account
+  desc: models/account.py — Account with parent link, types, balances and notes.
+  props:
+    c4: ignore
+
+- type: DataObject
+  id: do-transaction
+  context: transactions
+  name: Transaction & Entries
+  desc: >-
+    models/transaction.py — Transaction plus its paired debit/credit Entry
+    rows, processing and reconciliation status.
+  props:
+    c4: ignore
+
+- type: DataObject
+  id: do-adjustment
+  context: transactions
+  name: Manual Balance Adjustment
+  desc: models/adjustment.py — ManualBalanceAdjustment and AdjustmentTransaction.
+  props:
+    c4: ignore
+
+- type: DataObject
+  id: do-reconciliation-session
+  context: reconciliation
+  name: Reconciliation Session
+  desc: >-
+    models/reconciliation_session.py and reconciliation.py —
+    ReconciliationSession, BankStatementSnapshot, ReconciliationViewEntry.
+  props:
+    c4: ignore
+
+- type: DataObject
+  id: do-quickfill-template
+  context: transactions
+  name: QuickFill Template
+  desc: models/quickfill_template.py — remembered transaction patterns.
+  props:
+    c4: ignore
+
+- type: DataObject
+  id: do-consolidation-candidate
+  context: accounts
+  name: Consolidation Candidates
+  desc: >-
+    models/duplicate_candidate.py and account_merge_plan.py — proposed
+    duplicate removals and account merges.
+  props:
+    c4: ignore
+
+- type: DataObject
+  id: do-security-event
+  context: platform
+  name: Security Event Log
+  desc: >-
+    Sanitised structured log entries from lib/security_events.py and
+    lib/logging_config.py.
+  props:
+    c4: ignore
+
+# =====================================================================
+# E. Technology — where it runs and how it is verified
+# =====================================================================
+
+- type: Node
+  id: node-local-host
+  context: platform
+  name: Local Host
+  desc: >-
+    The account holder's machine (or the devcontainer) running the API
+    process and its database file.
+
+- type: SystemSoftware
+  id: sw-uvicorn
+  context: platform
+  name: Uvicorn (Python 3.12)
+  desc: ASGI server hosting the FastAPI application.
+
+- type: SystemSoftware
+  id: sw-sql-database
+  context: platform
+  name: SQLite / PostgreSQL
+  desc: >-
+    SQLAlchemy-backed store; SQLite by default
+    (SDD_CASH_MANAGER_DATABASE_URL), PostgreSQL supported.
+
+- type: Artifact
+  id: art-ledger-database
+  context: platform
+  name: Ledger Database
+  desc: >-
+    Accounts, transactions, adjustments and reconciliation data
+    (sqlite:///./sdd_cash_manager.db by default).
+  props:
+    c4: containerDb
+
+- type: Artifact
+  id: art-api-package
+  context: platform
+  name: sdd_cash_manager package
+  desc: The Poetry-built Python package (src/sdd_cash_manager).
+  props:
+    c4: ignore
+
+- type: Node
+  id: node-ci-runner
+  context: platform
+  name: GitHub Actions Runner
+  desc: >-
+    Runs .github/workflows/ci.yml — pre-commit, tests with the coverage gate,
+    SonarQube, CodeQL and the architecture-model check. Snyk runs locally.
+
+- type: TechnologyProcess
+  id: tp-ci-quality-gates
+  context: platform
+  name: CI Quality Gates
+  desc: >-
+    Lint, type-check, behave + pytest (90% coverage), SonarQube quality gate,
+    CodeQL and `scripts/model.sh render --check`.
+
+- type: Artifact
+  id: art-architecture-model
+  context: platform
+  name: Architecture Model
+  desc: >-
+    architecture/model/ YAML and its generated XML and diagrams, built with
+    frictionless-architect's modelling-specification package.
+  props:
+    c4: ignore
+
+# =====================================================================
+# F. Implementation & Migration — from the API-only baseline to the
+#    target with the web workspace
+# =====================================================================
+
+- type: Plateau
+  id: plat-baseline-api
+  name: "Baseline: API Only"
+  desc: >-
+    develop today — the FastAPI service with accounts, transactions,
+    adjustments and reconciliation; no bundled UI.
+
+- type: Plateau
+  id: plat-target-workspace
+  name: "Target: API + Web Workspace"
+  desc: The API plus the GnuCash-inspired web ledger workspace.
+
+- type: Gap
+  id: gap-no-ui
+  name: No User Interface
+  desc: >-
+    The account holder can only reach the capabilities through the REST API.
+
+- type: WorkPackage
+  id: wp-006-ui-makeover
+  name: 006 UI Makeover
+  desc: >-
+    specs/006-ui-makeover — the React ledger workspace, account hierarchy and
+    reconcile window.
+
+- type: Deliverable
+  id: del-web-workspace
+  name: Web Workspace Release
+  desc: The frontend/ application and its Playwright UI harness.
+
+- type: WorkPackage
+  id: wp-frictionless-tooling
+  name: Frictionless Tooling Migration
+  desc: >-
+    Adopt frictionless-architect's devcontainer, pre-commit, Claude agents
+    and skills, and this generated architecture model.
+
+- type: Deliverable
+  id: del-architecture-model
+  name: Generated Architecture Model
+  desc: architecture/model/ with CI-checked diagrams.

@@ -1,0 +1,253 @@
+# sdd-cash-manager — model relationships
+#
+# Schema:  type / source / target / label? / props?
+#   type    ArchiMate 3.2 relationship name, case-insensitive
+#   source  element id      target  element id
+#   props   access_type (Read|Write|ReadWrite) on Access; c4-label /
+#           c4-technology override the C4 projection only
+#
+# Don't add a relationship a derivation chain already implies (ArchiMate 3.2
+# §3.5) — see .claude/skills/model-archimate/SKILL.md, "Avoiding derived
+# relationships", and its scripts/check_derived.py.
+
+# =====================================================================
+# A. Motivation spine, read top-down:
+#    stakeholder -> driver -> assessment -> goal <- outcome <- principle
+#    <- requirement / constraint
+#
+#    The renderer draws Realization and Influence upwards (target above
+#    source) and Association in source -> target order, so every edge here
+#    points from the more abstract element to the more concrete one
+#    (Association) or from the concrete one up to what it realizes. That
+#    keeps one direction of flow from stakeholders down to technology.
+# =====================================================================
+
+# Stakeholders hold drivers; drivers are analysed into assessments; each
+# assessment is answered by the goal.
+- {type: Association, source: stk-account-holder, target: drv-trust-in-figures}
+- {type: Association, source: stk-account-holder, target: drv-preserved-history}
+- {type: Association, source: stk-maintainer, target: drv-sustainable-maintenance}
+
+- {type: Association, source: drv-trust-in-figures, target: asm-books-drift}
+- {type: Association, source: drv-preserved-history, target: asm-history-in-other-tools}
+- {type: Association, source: drv-sustainable-maintenance, target: asm-manual-quality-effort}
+
+- {type: Association, source: asm-books-drift, target: goal-accurate-books}
+- {type: Association, source: asm-history-in-other-tools, target: goal-accurate-books}
+- {type: Association, source: asm-manual-quality-effort, target: goal-accurate-books}
+
+# Outcomes realize the goal (verified delivery contributes rather than
+# realizes it).
+- {type: Realization, source: out-zero-difference-reconciliation, target: goal-accurate-books}
+- {type: Realization, source: out-portable-history, target: goal-accurate-books}
+- {type: Influence, source: out-verified-delivery, target: goal-accurate-books, label: "+"}
+
+# Principles realize the outcome they protect. Proactive Security guards
+# the books as a whole, so it realizes the goal directly.
+- {type: Realization, source: prn-financial-accuracy, target: out-zero-difference-reconciliation}
+- {type: Realization, source: prn-state-integrity, target: out-zero-difference-reconciliation}
+- {type: Realization, source: prn-data-longevity, target: out-portable-history}
+- {type: Realization, source: prn-test-first, target: out-verified-delivery}
+- {type: Realization, source: prn-security, target: goal-accurate-books}
+
+# Requirements and constraints realize the principle they operationalise;
+# those no principle covers realize their outcome directly. A requirement
+# never also realizes the outcome above its principle (that edge would be
+# derived).
+- {type: Realization, source: req-double-entry, target: prn-financial-accuracy}
+- {type: Realization, source: req-multiple-balances, target: prn-financial-accuracy}
+- {type: Realization, source: req-statement-reconciliation, target: prn-financial-accuracy}
+- {type: Realization, source: req-statement-reconciliation, target: prn-state-integrity}
+- {type: Realization, source: req-balance-adjustment, target: prn-state-integrity}
+- {type: Realization, source: req-authenticated-api, target: prn-security}
+- {type: Realization, source: req-audit-trail, target: prn-security}
+- {type: Realization, source: req-qif-import, target: prn-data-longevity}
+- {type: Realization, source: con-coverage-gate, target: prn-test-first}
+
+- {type: Realization, source: req-account-hierarchy, target: out-zero-difference-reconciliation}
+- {type: Realization, source: req-quickfill, target: out-zero-difference-reconciliation}
+- {type: Realization, source: req-duplicate-consolidation, target: out-zero-difference-reconciliation}
+- {type: Realization, source: req-standard-reports, target: out-zero-difference-reconciliation}
+- {type: Realization, source: con-single-user-local, target: out-zero-difference-reconciliation}
+- {type: Realization, source: con-response-time, target: out-verified-delivery}
+
+# =====================================================================
+# B. Strategy: capabilities realize requirements and serve the value stream
+# =====================================================================
+
+- {type: Realization, source: cap-account-management, target: req-account-hierarchy}
+- {type: Realization, source: cap-account-management, target: req-multiple-balances}
+- {type: Realization, source: cap-transaction-recording, target: req-double-entry}
+- {type: Realization, source: cap-transaction-recording, target: req-quickfill}
+- {type: Realization, source: cap-transaction-recording, target: req-duplicate-consolidation}
+- {type: Realization, source: cap-balance-adjustment, target: req-balance-adjustment}
+- {type: Realization, source: cap-reconciliation, target: req-statement-reconciliation}
+- {type: Realization, source: cap-financial-reporting, target: req-standard-reports}
+
+- {type: Serving, source: cap-account-management, target: cap-transaction-recording}
+- {type: Serving, source: cap-transaction-recording, target: cap-reconciliation}
+- {type: Serving, source: cap-transaction-recording, target: cap-financial-reporting}
+
+- {type: Composition, source: vs-keep-books-reconciled, target: vs-stage-record}
+- {type: Composition, source: vs-keep-books-reconciled, target: vs-stage-correct}
+- {type: Composition, source: vs-keep-books-reconciled, target: vs-stage-reconcile}
+- {type: Triggering, source: vs-stage-record, target: vs-stage-correct}
+- {type: Triggering, source: vs-stage-correct, target: vs-stage-reconcile}
+- {type: Realization, source: vs-keep-books-reconciled, target: out-zero-difference-reconciliation}
+- {type: Association, source: stk-account-holder, target: vs-keep-books-reconciled, label: receives value from}
+
+- {type: Serving, source: cap-transaction-recording, target: vs-stage-record}
+- {type: Serving, source: cap-balance-adjustment, target: vs-stage-correct}
+- {type: Serving, source: cap-reconciliation, target: vs-stage-reconcile}
+
+# =====================================================================
+# C. Business
+# =====================================================================
+
+- {type: Association, source: stk-account-holder, target: act-account-holder}
+
+- {type: Assignment, source: act-account-holder, target: bp-manage-accounts}
+- {type: Assignment, source: act-account-holder, target: bp-record-transaction}
+- {type: Assignment, source: act-account-holder, target: bp-adjust-balance}
+- {type: Assignment, source: act-account-holder, target: bp-reconcile-account}
+
+- {type: Realization, source: bp-manage-accounts, target: cap-account-management}
+- {type: Realization, source: bp-record-transaction, target: cap-transaction-recording}
+- {type: Realization, source: bp-adjust-balance, target: cap-balance-adjustment}
+- {type: Realization, source: bp-reconcile-account, target: cap-reconciliation}
+
+- {type: Triggering, source: bp-record-transaction, target: bp-reconcile-account}
+
+- {type: Access, source: bp-manage-accounts, target: bo-account, props: {access_type: ReadWrite}}
+- {type: Access, source: bp-record-transaction, target: bo-transaction, props: {access_type: Write}}
+- {type: Access, source: bp-adjust-balance, target: bo-transaction, props: {access_type: Write}}
+- {type: Access, source: bp-reconcile-account, target: bo-bank-statement, props: {access_type: Read}}
+- {type: Access, source: bp-reconcile-account, target: bo-transaction, props: {access_type: ReadWrite}}
+- {type: Access, source: bp-reconcile-account, target: bo-reconciliation, props: {access_type: Write}}
+
+- {type: Association, source: bo-transaction, target: bo-account, label: debits / credits}
+- {type: Aggregation, source: bo-reconciliation, target: bo-transaction, label: clears}
+
+# =====================================================================
+# D. Application
+# =====================================================================
+
+# System boundary (C4): the API container and its database.
+- {type: Composition, source: sys-cash-manager, target: ac-api}
+- {type: Aggregation, source: sys-cash-manager, target: art-ledger-database}
+
+- {type: Composition, source: ac-api, target: ai-rest-api}
+- {type: Composition, source: ac-api, target: ac-api-routers}
+- {type: Composition, source: ac-api, target: ac-account-service}
+- {type: Composition, source: ac-api, target: ac-transaction-service}
+- {type: Composition, source: ac-api, target: ac-adjustment-service}
+- {type: Composition, source: ac-api, target: ac-reconciliation-service}
+- {type: Composition, source: ac-api, target: ac-shared-lib}
+
+- type: Serving
+  source: ai-rest-api
+  target: act-account-holder
+  label: manages accounts and reconciles through
+  props:
+    c4-technology: HTTPS / JSON
+
+# Kept deliberately although Composition ac-api -> ai-rest-api -> Serving
+# implies it: C4 drops the ApplicationInterface, so without this direct edge
+# the container diagram loses the Account Holder -> API relationship. Recorded
+# in check_derived.py's ACCEPTED_EXCEPTIONS.
+- type: Serving
+  source: ac-api
+  target: act-account-holder
+  label: manages accounts and reconciles through
+  props:
+    c4-technology: HTTPS / JSON
+
+- {type: Access, source: ac-api, target: art-ledger-database, label: reads from and writes to, props: {access_type: ReadWrite, c4-technology: SQLAlchemy}}
+
+# Internal structure: routers delegate to services; services share lib/.
+- {type: Serving, source: ac-account-service, target: ac-api-routers}
+- {type: Serving, source: ac-transaction-service, target: ac-api-routers}
+- {type: Serving, source: ac-adjustment-service, target: ac-api-routers}
+- {type: Serving, source: ac-reconciliation-service, target: ac-api-routers}
+- {type: Serving, source: ac-account-service, target: ac-adjustment-service}
+- {type: Serving, source: ac-transaction-service, target: ac-adjustment-service}
+- {type: Serving, source: ac-shared-lib, target: ac-api-routers}
+- {type: Serving, source: ac-shared-lib, target: ac-account-service}
+- {type: Serving, source: ac-shared-lib, target: ac-transaction-service}
+- {type: Serving, source: ac-shared-lib, target: ac-adjustment-service}
+- {type: Serving, source: ac-shared-lib, target: ac-reconciliation-service}
+
+- {type: Realization, source: ac-account-service, target: as-account-management}
+- {type: Realization, source: ac-transaction-service, target: as-transaction-entry}
+- {type: Realization, source: ac-adjustment-service, target: as-balance-adjustment}
+- {type: Realization, source: ac-reconciliation-service, target: as-reconciliation}
+
+- {type: Serving, source: as-account-management, target: bp-manage-accounts}
+- {type: Serving, source: as-transaction-entry, target: bp-record-transaction}
+- {type: Serving, source: as-balance-adjustment, target: bp-adjust-balance}
+- {type: Serving, source: as-reconciliation, target: bp-reconcile-account}
+
+- {type: Realization, source: ac-shared-lib, target: req-authenticated-api}
+- {type: Realization, source: ac-shared-lib, target: req-audit-trail}
+
+- {type: Access, source: ac-account-service, target: do-account, props: {access_type: ReadWrite}}
+- {type: Access, source: ac-account-service, target: do-consolidation-candidate, props: {access_type: ReadWrite}}
+- {type: Access, source: ac-transaction-service, target: do-transaction, props: {access_type: ReadWrite}}
+- {type: Access, source: ac-transaction-service, target: do-quickfill-template, props: {access_type: ReadWrite}}
+- {type: Access, source: ac-transaction-service, target: do-consolidation-candidate, props: {access_type: ReadWrite}}
+- {type: Access, source: ac-adjustment-service, target: do-adjustment, props: {access_type: Write}}
+- {type: Access, source: ac-adjustment-service, target: do-transaction, props: {access_type: Write}}
+- {type: Access, source: ac-reconciliation-service, target: do-reconciliation-session, props: {access_type: ReadWrite}}
+- {type: Access, source: ac-reconciliation-service, target: do-transaction, props: {access_type: ReadWrite}}
+- {type: Access, source: ac-reconciliation-service, target: do-adjustment, props: {access_type: Read}}
+- {type: Access, source: ac-shared-lib, target: do-security-event, props: {access_type: Write}}
+
+- {type: Realization, source: do-account, target: bo-account}
+- {type: Realization, source: do-transaction, target: bo-transaction}
+- {type: Realization, source: do-reconciliation-session, target: bo-reconciliation}
+- {type: Realization, source: do-reconciliation-session, target: bo-bank-statement}
+
+- {type: Association, source: do-transaction, target: do-account, label: entries post to}
+- {type: Association, source: do-adjustment, target: do-transaction, label: books}
+
+# Planned: the web workspace consumes the REST API (specs/006-ui-makeover).
+- {type: Serving, source: ai-rest-api, target: ac-web-frontend}
+
+# =====================================================================
+# E. Technology
+# =====================================================================
+
+- {type: Composition, source: node-local-host, target: sw-uvicorn}
+- {type: Composition, source: node-local-host, target: sw-sql-database}
+- {type: Assignment, source: sw-uvicorn, target: art-api-package}
+- {type: Assignment, source: sw-sql-database, target: art-ledger-database}
+- {type: Realization, source: art-api-package, target: ac-api}
+
+- {type: Realization, source: art-ledger-database, target: do-account}
+- {type: Realization, source: art-ledger-database, target: do-transaction}
+- {type: Realization, source: art-ledger-database, target: do-adjustment}
+- {type: Realization, source: art-ledger-database, target: do-reconciliation-session}
+- {type: Realization, source: art-ledger-database, target: do-quickfill-template}
+- {type: Realization, source: art-ledger-database, target: do-consolidation-candidate}
+
+- {type: Assignment, source: node-ci-runner, target: tp-ci-quality-gates}
+- {type: Access, source: tp-ci-quality-gates, target: art-api-package, props: {access_type: Read}}
+- {type: Access, source: tp-ci-quality-gates, target: art-architecture-model, props: {access_type: Read}}
+- {type: Realization, source: tp-ci-quality-gates, target: con-coverage-gate}
+
+# =====================================================================
+# F. Implementation & Migration
+# =====================================================================
+
+- {type: Aggregation, source: plat-baseline-api, target: ac-api}
+- {type: Aggregation, source: plat-target-workspace, target: ac-api}
+- {type: Aggregation, source: plat-target-workspace, target: ac-web-frontend}
+- {type: Triggering, source: plat-baseline-api, target: plat-target-workspace}
+- {type: Association, source: gap-no-ui, target: plat-baseline-api}
+- {type: Association, source: gap-no-ui, target: plat-target-workspace}
+
+- {type: Realization, source: wp-006-ui-makeover, target: del-web-workspace}
+- {type: Realization, source: del-web-workspace, target: ac-web-frontend}
+
+- {type: Realization, source: wp-frictionless-tooling, target: del-architecture-model}
+- {type: Realization, source: del-architecture-model, target: art-architecture-model}

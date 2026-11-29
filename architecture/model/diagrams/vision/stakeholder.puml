@@ -1,0 +1,32 @@
+@startuml
+!include <archimate/Archimate>
+
+title Stakeholders & Drivers
+
+Motivation_Stakeholder(e_idd202a43649845b, "Account Holder")
+Motivation_Stakeholder(e_idd68485ac795657, "Maintainer")
+Motivation_Driver(e_id9e3fb1c762e05c, "Trust in Financial Figures")
+Motivation_Driver(e_id16f64ed9043c5b, "Preserved Financial History")
+Motivation_Driver(e_idc18d7b58dd7f56, "Sustainable Maintenance")
+Motivation_Assessment(e_id5ff53393393e5e, "Books Drift from Statements")
+Motivation_Assessment(e_id254270f7e10154, "Quality Upkeep Is Manual")
+Motivation_Assessment(e_idfcc065848ba653, "Existing History Lives in Other Tools")
+Motivation_Goal(e_id8f430bddc6e95c, "Accurate, Reconciled Personal Books")
+Motivation_Outcome(e_id1b17fe07fd4154, "Accounts Reconcile at Zero Difference")
+Motivation_Outcome(e_idd85c727a011950, "Changes Ship Through Verified Gates")
+Motivation_Outcome(e_id8a3138dcc75e5e, "Financial History Stays Portable")
+
+Rel_Association(e_idd202a43649845b, e_id9e3fb1c762e05c, "")
+Rel_Association(e_idd202a43649845b, e_id16f64ed9043c5b, "")
+Rel_Association(e_idd68485ac795657, e_idc18d7b58dd7f56, "")
+Rel_Association(e_id9e3fb1c762e05c, e_id5ff53393393e5e, "")
+Rel_Association(e_id16f64ed9043c5b, e_idfcc065848ba653, "")
+Rel_Association(e_idc18d7b58dd7f56, e_id254270f7e10154, "")
+Rel_Association(e_id5ff53393393e5e, e_id8f430bddc6e95c, "")
+Rel_Association(e_idfcc065848ba653, e_id8f430bddc6e95c, "")
+Rel_Association(e_id254270f7e10154, e_id8f430bddc6e95c, "")
+Rel_Realization_Up(e_id1b17fe07fd4154, e_id8f430bddc6e95c, "")
+Rel_Realization_Up(e_id8a3138dcc75e5e, e_id8f430bddc6e95c, "")
+Rel_Influence_Up(e_idd85c727a011950, e_id8f430bddc6e95c, "+")
+
+@enduml

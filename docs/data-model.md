@@ -54,6 +54,7 @@ Account "1" -- "*" Entry : holds
 Transaction "1" -- "*" Entry : generates
 @enduml
 ```
+
 - **Entities**: `Account`, `Transaction`, `Entry`.
 - **Account**: Represents a financial account with hierarchical structure, various attributes, and state flags (`hidden`, `placeholder`).
 - **Transaction**: A financial event affecting multiple accounts.
@@ -105,6 +106,7 @@ TestFixture "1" -- "*" Account : seeds
 TestFixture "1" -- "*" Transaction : includes
 @enduml
 ```
+
 - **Entities**: `API Test Case`, `Test Fixture`, `Assertion Bundle`.
 - **API Test Case**: Represents an HTTP interaction with the API.
 - **Test Fixture**: Sets up the necessary environment state (accounts, transactions) for tests.
@@ -167,6 +169,7 @@ AdjustmentTransaction "1" -- "1" Account : applies_to
 ReconciliationViewEntry ..> AdjustmentTransaction : represents (optional)
 @enduml
 ```
+
 - **Entities**: `ManualBalanceAdjustment`, `AdjustmentTransaction`, `ReconciliationViewEntry`.
 - **ManualBalanceAdjustment**: Represents a user-initiated request to manually adjust an account's balance.
 - **AdjustmentTransaction**: An automatically generated ledger entry for the balance adjustment.
@@ -237,6 +240,7 @@ AccountMergePlan "1" -- "1" Account : target
 AccountMergePlan "1" -- "*" Account : reparents child accounts
 @enduml
 ```
+
 - **Entities**: `Transaction` (referencing core entity), `QuickFillTemplate`, `DuplicateCandidate`, `AccountMergePlan`.
 - **QuickFillTemplate**: Generated from historical transactions for pre-populating forms.
 - **DuplicateCandidate**: Flags potential duplicate transactions for review.

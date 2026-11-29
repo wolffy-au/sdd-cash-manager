@@ -6,7 +6,7 @@ authors = [
     { name = "Stephan Borg", email = "wolffborg1@gmail.com" }
 ]
 readme = "README.md"
-requires-python = ">=3.10,<3.13.0"
+requires-python = ">=3.11,<3.13.0"
 packages = [{include = "sdd_cash_manager", from = "src"}]
 include = [
     "config/*",
@@ -41,6 +41,8 @@ docs = [
 
 dev = [
     "commitizen>=4.11.0,<5.0.0",
+    "pyyaml (>=6.0,<7.0)",  # wiki-librarian tools (.claude/skills/wiki-librarian/tools/)
+    "pip-audit (>=2.10.1,<3.0.0)",  # vulnerability-remediator / scripts/vuln_audit_weekly.sh
     "snakeviz>=2.2.2,<3.0.0",
     "locust (>=2.43.3,<3.0.0)",
 ]
@@ -148,6 +150,7 @@ check-typed-exception = true
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "N806"]  # assertions OK in tests; PascalCase vars used for mock/session factories
+".claude/skills/**" = ["S110"]  # skill tooling ported from frictionless-architect: best-effort cleanup paths
 
 [tool.ruff.format]
 quote-style = "double"

@@ -1,0 +1,48 @@
+@startuml
+!include <archimate/Archimate>
+
+title Application Structure
+
+Application_Component(e_idf085f4607c745f, "Cash Manager API") {
+  Application_Interface(e_id0003863e8c8757, "REST API")
+  Application_Component(e_id178015f62f7450, "API Routers")
+  Application_Component(e_id2d2e24acc3a855, "AccountService")
+  Application_Component(e_id322dcc4ca2af5d, "TransactionService")
+  Application_Component(e_id700983b5e5ca5c, "AdjustmentService")
+  Application_Component(e_id26420ea45f4656, "ReconciliationService")
+  Application_Component(e_id15b2ba71c5765f, "Shared Library")
+}
+Application_DataObject(e_id6eb0e9f06d4953, "Account")
+Application_DataObject(e_idec4145c29ae955, "Transaction & Entries")
+Application_DataObject(e_idc430d78913045f, "Manual Balance Adjustment")
+Application_DataObject(e_id33f512fdd8065d, "Reconciliation Session")
+Application_DataObject(e_idfeffb2aab9445b, "QuickFill Template")
+Application_DataObject(e_id6b5464b75cc351, "Consolidation Candidates")
+Application_DataObject(e_id7d8a3c62f11552, "Security Event Log")
+
+Rel_Serving_Up(e_id2d2e24acc3a855, e_id178015f62f7450, "")
+Rel_Serving_Up(e_id322dcc4ca2af5d, e_id178015f62f7450, "")
+Rel_Serving_Up(e_id700983b5e5ca5c, e_id178015f62f7450, "")
+Rel_Serving_Up(e_id26420ea45f4656, e_id178015f62f7450, "")
+Rel_Serving_Up(e_id2d2e24acc3a855, e_id700983b5e5ca5c, "")
+Rel_Serving_Up(e_id322dcc4ca2af5d, e_id700983b5e5ca5c, "")
+Rel_Serving_Up(e_id15b2ba71c5765f, e_id178015f62f7450, "")
+Rel_Serving_Up(e_id15b2ba71c5765f, e_id2d2e24acc3a855, "")
+Rel_Serving_Up(e_id15b2ba71c5765f, e_id322dcc4ca2af5d, "")
+Rel_Serving_Up(e_id15b2ba71c5765f, e_id700983b5e5ca5c, "")
+Rel_Serving_Up(e_id15b2ba71c5765f, e_id26420ea45f4656, "")
+Rel_Access_rw(e_id2d2e24acc3a855, e_id6eb0e9f06d4953, "")
+Rel_Access_rw(e_id2d2e24acc3a855, e_id6b5464b75cc351, "")
+Rel_Access_rw(e_id322dcc4ca2af5d, e_idec4145c29ae955, "")
+Rel_Access_rw(e_id322dcc4ca2af5d, e_idfeffb2aab9445b, "")
+Rel_Access_rw(e_id322dcc4ca2af5d, e_id6b5464b75cc351, "")
+Rel_Access_w(e_id700983b5e5ca5c, e_idc430d78913045f, "")
+Rel_Access_w(e_id700983b5e5ca5c, e_idec4145c29ae955, "")
+Rel_Access_rw(e_id26420ea45f4656, e_id33f512fdd8065d, "")
+Rel_Access_rw(e_id26420ea45f4656, e_idec4145c29ae955, "")
+Rel_Access_r(e_id26420ea45f4656, e_idc430d78913045f, "")
+Rel_Access_w(e_id15b2ba71c5765f, e_id7d8a3c62f11552, "")
+Rel_Association(e_idec4145c29ae955, e_id6eb0e9f06d4953, "entries post to")
+Rel_Association(e_idc430d78913045f, e_idec4145c29ae955, "books")
+
+@enduml
