@@ -1,7 +1,7 @@
 ---
 title: Balance Adjustments and Reconciliation
-generated: 2026-11-29
-generator: claude-opus-5-5
+generated: 2026-12-01
+generator: claude-sonnet-5
 sources:
   - specs/003-adjust-balance/spec.md
   - specs/003-adjust-balance/data-model.md
@@ -116,6 +116,15 @@ transactions per statement cycle with paging (`specs/005-add-reconcile-window/pl
 find the next action on screen; discrepancy support requests drop 40% (`specs/005-add-reconcile-window/spec.md` §Success Criteria). The spec's
 open edge cases — a negative difference, statements overlapping reconciled items, and status flips during a
 session — are listed without resolutions (`specs/005-add-reconcile-window/spec.md` §Edge Cases).
+
+### Status
+
+All 23 tasks across 6 phases are complete, including the three user stories (match statement balance; surface the
+correct transaction set; surface discrepancy insights) and the polish phase that refreshed `quickstart.md` and ran
+`scripts/run_api_tests.sh` against the new endpoints (`specs/005-add-reconcile-window/tasks.md` §Phase 6). The
+quickstart's own verification path targets the focused suite
+`pytest tests/api/test_transactions.py -k reconcile_window -v`, which covers the zero-difference session, the
+filtered unreconciled payload, and the difference-insight metadata together (`specs/005-add-reconcile-window/quickstart.md`).
 
 Not covered by current sources: the UI for either window, which the 006 UI makeover is building and isn't on
 `develop` yet.

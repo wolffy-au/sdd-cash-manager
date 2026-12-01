@@ -1,7 +1,7 @@
 ---
 title: Account Management
-generated: 2026-11-29
-generator: claude-opus-5-5
+generated: 2026-12-01
+generator: claude-sonnet-5
 sources:
   - specs/001-account-management/spec.md
   - specs/001-account-management/data-model.md
@@ -11,6 +11,7 @@ sources:
   - specs/001-account-management/research.md
   - specs/001-account-management/threat_model.md
   - specs/001-account-management/tasks.md
+  - specs/001-account-management/nfr_verification.md
   - specs/001-account-management/checklists/requirements.md
   - specs/001-account-management/checklists/security_data_integrity.md
   - docs/data-model.md
@@ -96,6 +97,18 @@ pessimistic or optimistic locking and deadlock handling (`specs/001-account-mana
 The incident-response section gives a different recovery target for the desktop application — daily backups with
 a 5-minute RPO and no RTO (`specs/001-account-management/spec.md` §Security Incident Response) — than the 1-hour RPO and 4-hour RTO above.
 
+### Verification
+
+Each target has a concrete check documented in `specs/001-account-management/nfr_verification.md`: uptime via
+`scripts/check-health.sh` against `GET /health`; RTO/RPO via `scripts/db-backup.sh`/`scripts/db-restore.sh`
+snapshot-and-restore of `sdd_cash_manager.db`; throughput (500+ RPS) and concurrency (1,000 requests/minute) via
+`performance-tests/locustfile.py`; and the 0.001% accuracy target via
+`pytest tests/api/test_transactions.py::test_reconcile_window_zero_difference_flow`, which asserts a reconciled
+difference of exactly zero even where rounding applies (`specs/001-account-management/nfr_verification.md`
+§Reliability, §Scalability, §Accuracy). All of this runs on `Decimal`/`ROUND_HALF_UP` arithmetic in
+`src/sdd_cash_manager/lib/utils.py` and
+`account_service.py`.
+
 ## Threat model
 
 A STRIDE threat model covers spoofing, tampering, repudiation, information disclosure, denial of service and
@@ -106,9 +119,13 @@ scan findings before release and tests over every auth path and input rule (`spe
 ## Status
 
 The plan targets a single-project layout under `src/sdd_cash_manager/` with unit, integration and security test
-suites (`specs/001-account-management/plan.md` §Project Structure). The task list's phases are checked off (`specs/001-account-management/tasks.md` §Phases), and both
-quality checklists are complete (`specs/001-account-management/checklists/requirements.md`, `specs/001-account-management/checklists/security_data_integrity.md`). The
-research document's decisions are still `TBD` for every item (`specs/001-account-management/research.md`).
+suites (`specs/001-account-management/plan.md` §Project Structure). All 58 tasks across 8 phases are checked off
+(`specs/001-account-management/tasks.md` §Summary), including two phases added after the initial build: Phase 7
+(T042–T047), which added pessimistic locking, durable transaction persistence, the formal threat model, security
+event logging and an OWASP Top 10 alignment review; and Phase 8 (T048–T058), the NFR verification pass described
+above (`specs/001-account-management/tasks.md` §Phase 7, §Phase 8). Both quality checklists are complete (`specs/001-account-management/checklists/requirements.md`,
+`specs/001-account-management/checklists/security_data_integrity.md`). The research document's decisions are still `TBD` for every item
+(`specs/001-account-management/research.md`).
 
 The quickstart still mentions `uv` and Python 3.11 (`specs/001-account-management/quickstart.md` §Prerequisites); the project now uses Poetry
 and Python 3.12 — see [Development Workflow and Tooling](development-workflow.md).

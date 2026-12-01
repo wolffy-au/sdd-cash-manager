@@ -1,7 +1,7 @@
 ---
 title: Development Workflow and Tooling
-generated: 2026-11-29
-generator: claude-opus-5-5
+generated: 2026-12-01
+generator: claude-sonnet-5
 sources:
   - AGENTS.md
   - CONTRIBUTING.md
@@ -35,8 +35,11 @@ sources:
   `scripts/model.sh` (`AGENTS.md` §Toolchain). See [Architecture Overview](architecture.md).
 
 `specs/TECHNICAL.md` §Utilities and Frameworks still lists `uv`, Streamlit, Chainlit, CrewAI and LiteLLM as
-preferred tools, and its SonarQube section points at another project's SonarCloud key (§SonarQube). These read as
-inherited from a template and are not used by this repo, according to `AGENTS.md`.
+preferred tools; these read as inherited from a template and are not used by this repo, according to `AGENTS.md`.
+Its §SonarQube section, by contrast, now correctly targets this repo's own SonarCloud project
+(`projectKeys=wolffy-au_sdd-cash-manager`), with a remediation workflow (pull `main`, fetch open issues, fix,
+run `scripts/pre_commit_checks.sh`, commit, push) that predates and conflicts with the PR-based `develop` → `main`
+flow described below.
 
 ## Running things
 
@@ -73,9 +76,16 @@ and the full pytest suite on push (`AGENTS.md` §Git hooks).
   (`CONTRIBUTING.md` §Spec-driven feature work).
 - Changes to what the architecture model depicts update the model in the same PR (`CONTRIBUTING.md` §The
   architecture model).
+- `specs/TECHNICAL.md` §Requirements Traceability Matrix recommends an early table in each feature's `tasks.md`
+  mapping Requirement ID → Task IDs → User Story → Success Criteria, to confirm every requirement has tasks and
+  every task traces back to one. `/speckit-analyze` and `/speckit-converge` (see [Architecture
+  Overview](architecture.md)) perform the equivalent check in practice.
 
 `specs/TECHNICAL.md` §SonarCloud Remediation Workflow still says to push fixes to `origin/main`, which predates the
-`develop` branch model in `AGENTS.md`.
+`develop` branch model in `AGENTS.md`. Its §Constitution Alignment Verification also names constitution principles
+"VII" (System Integrity & Accuracy), "VIII" (Durability & Interoperability) and "IX" (Cross-Platform Consistency),
+which do not exist — the actual constitution defines only six principles, I–VI (see [Requirements and
+Principles](requirements-and-principles.md)).
 
 ## Agents and skills
 
@@ -92,6 +102,14 @@ audit agents weekly (same section).
 - API tests use `httpx.AsyncClient` with `ASGITransport` to run the app in-process, with seeded fixtures and
   explicit cleanup, JWT helpers that read the app's settings, and shared assertion helpers (`specs/TECHNICAL.md`
   §API Testing Patterns).
+
+### Python layout gotchas
+
+For the `src` layout, `mypy` needs `mypy_path = "src"` plus an explicit `packages = [...]` list in `pyproject.toml`
+to find top-level modules without flagging "Duplicate module named" errors; combining it with `files = [...]`
+causes duplicate processing. Two files in different `src/` subpackages sharing a base filename (e.g. two
+`account.py`) trips the same duplicate-module error — the fix is renaming one, not a mypy setting
+(`specs/TECHNICAL.md` §Python Specifics).
 
 ### The API suite (spec 002)
 
