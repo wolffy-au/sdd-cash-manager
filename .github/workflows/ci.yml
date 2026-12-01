@@ -130,6 +130,11 @@ jobs:
 
   quality:
     needs: test
+    # SonarCloud's plan only serves pull-request and main-branch results: the
+    # quality-gate check on a develop push gets HTTP 403 ("Organization is not
+    # allowed to access data from non main branches"). develop only changes via
+    # PRs, which are already analysed, so skip the job on develop pushes.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
