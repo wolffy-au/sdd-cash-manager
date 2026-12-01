@@ -25,4 +25,3 @@ This reference captures how the Account Management feature satisfies the remaini
 
 - Ship `scripts/check-health.sh`, `scripts/db-backup.sh`, and `scripts/db-restore.sh` with your deployment scripts so production operators can run them manually or in automation loops.
 - Mention these verification commands in release notes whenever the reliability/scalability story is promoted.
-
