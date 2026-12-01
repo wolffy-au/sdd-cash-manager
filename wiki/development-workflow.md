@@ -1,7 +1,7 @@
 ---
 title: Development Workflow and Tooling
-generated: 2026-11-29
-generator: claude-opus-5-5
+generated: 2026-12-01
+generator: claude-sonnet-5
 sources:
   - AGENTS.md
   - CONTRIBUTING.md
@@ -34,9 +34,10 @@ sources:
 - The architecture-model tooling has its own Poetry environment under `architecture/`, reached through
   `scripts/model.sh` (`AGENTS.md` §Toolchain). See [Architecture Overview](architecture.md).
 
-`specs/TECHNICAL.md` §Utilities and Frameworks still lists `uv`, Streamlit, Chainlit, CrewAI and LiteLLM as
-preferred tools, and its SonarQube section points at another project's SonarCloud key (§SonarQube). These read as
-inherited from a template and are not used by this repo, according to `AGENTS.md`.
+`specs/TECHNICAL.md` §Utilities and Frameworks is explicit that Poetry is the only dependency manager, that there
+is no `requirements.txt`, and that no frontend framework is chosen yet (a web UI is planned under `frontend/` per
+spec 006-ui-makeover). Its SonarQube section queries this project's own key, `wolffy-au_sdd-cash-manager`
+(§SonarQube), matching `RELEASE.md` §2.
 
 ## Running things
 
@@ -74,8 +75,8 @@ and the full pytest suite on push (`AGENTS.md` §Git hooks).
 - Changes to what the architecture model depicts update the model in the same PR (`CONTRIBUTING.md` §The
   architecture model).
 
-`specs/TECHNICAL.md` §SonarCloud Remediation Workflow still says to push fixes to `origin/main`, which predates the
-`develop` branch model in `AGENTS.md`.
+`specs/TECHNICAL.md` §SonarCloud Remediation Workflow routes fixes through a `bugfix/**` branch and a PR against
+`develop`, consistent with the branch model above, rather than pushing directly to `main`.
 
 ## Agents and skills
 
