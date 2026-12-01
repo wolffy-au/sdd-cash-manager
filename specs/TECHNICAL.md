@@ -1,6 +1,6 @@
 # Technical Specifications and Guidelines
 
-This document consolidates technical specifications, patterns, utilities, and preferred libraries. It provides specific guidance that complements the high-level principles outlined in the *SpecKit Constitution* (`.specify\memory\constitution.md`).
+This document consolidates technical specifications, patterns, utilities, and preferred libraries. It provides specific guidance that complements the high-level principles outlined in the *SpecKit Constitution* (`.specify/memory/constitution.md`).
 
 ## Code Style
 
@@ -277,12 +277,9 @@ The following patterns ensure data fidelity when reading, modifying, and writing
 - **Testing Frameworks**: `pytest`, `pytest-mock`, `behave` (for BDD)
 - **Linters/Formatters**: `Ruff`
 - **Type Checkers**: `MyPy`, `PyRight`
-- **Build/Dependency Management**: This repository uses Poetry for dependency/deployment scripts, so prefer `poetry install`, `poetry run`, and pipeline scripts defined in `pyproject.toml`. Keep `requirements.txt` in sync with `pyproject.toml`. Fall back to `uv` only when Poetry lacks the needed capability or when a spec explicitly says so.
-- **Package Installation/Running**: `UV`
+- **Build/Dependency Management**: Poetry only — never `uv` (`AGENTS.md` § Toolchain). Prefer `poetry install`, `poetry run`, and the pipeline scripts in `pyproject.toml`. There is no `requirements.txt`; `poetry.lock` is the single source of truth and must stay in sync with `pyproject.toml` (`scripts/pre_commit_checks.sh` fails the build otherwise).
 - **API Framework**: `FastAPI`
-- **UI Frameworks**: `Streamlit`, `Chainlit` (for building interactive UIs and LLM-based applications)
-- **Messaging/Orchestration**: `CrewAI` (implied by usage context)
-- **Utilities for LLM**: `LiteLLM`
+- **Web Frontend**: Not yet implemented. A web UI is planned under `frontend/`, tested with Playwright once it lands (spec 006-ui-makeover; `AGENTS.md` § Active Technologies). No frontend framework has been chosen.
 - **Data Validation**: `Pydantic V2`
 
 ### Python Specifics
@@ -311,12 +308,8 @@ Unit tests live under `tests/unit/...`, so there is one `test_<module>.py` file 
 
 ## Dependency Installation
 
-To set up `uv`, run:
-
-```bash
-sudo apt-get update
-pip install --upgrade uv
-```
+Poetry only (`AGENTS.md` § Toolchain); `poetry install --all-groups` is the usual entry
+point. The reference below covers the rest of the CLI.
 
 - Initialize a project
   Use this when starting a new Python project.
@@ -335,14 +328,14 @@ pip install --upgrade uv
   - Activate shell for specific venv: `poetry env shell <name>`
 
 - Add dependency
-  - uv: `poetry add <package> [--group <group>] [--dev] [--version <constraint>]`
+  `poetry add <package> [--group <group>] [--dev] [--version <constraint>]`
   - examples: `poetry add requests`, `poetry add pytest --group dev`
 
 - Remove dependency
-  - uv: `poetry remove <package>`
+  `poetry remove <package>`
 
 - Install / sync including all groups / extras
-  - uv: `poetry update`
+  `poetry install --all-groups`
   - or to include specific groups: `poetry sync --upgrade --groups dev,tests,lint,docs`
 
 - Update dependencies
@@ -354,30 +347,30 @@ pip install --upgrade uv
   `poetry sync`
 
 - Lock dependencies / generate lockfile
-  - uv: `poetry lock [--no-update]`
+  `poetry lock [--no-update]`
 
 - Show dependencies / tree
-  - uv: `poetry show [--tree] [<package>]`
+  `poetry show [--tree] [<package>]`
 
 - Run a command in the venv, run scripts / entry points defined in pyproject
-  - uv: `poetry run -- <command>` or `poetry run <command> [args...]`
+  `poetry run -- <command>` or `poetry run <command> [args...]`
   - example: `poetry run python`, `poetry run pytest`
-  - uv: `poetry run <script-name>` (scripts exposed via project config)
+  `poetry run <script-name>` (scripts exposed via project config)
 
 - Spawn a shell in the venv
-  - uv: `poetry shell`
+  `poetry shell`
 
 - Build package
-  - uv: `poetry build [--format wheel,sdist]`
+  `poetry build [--format wheel,sdist]`
 
 - Publish package
-  - uv: `poetry publish [--repository <repo>]`
+  `poetry publish [--repository <repo>]`
 
 - Show project info / metadata
-  - uv: `poetry info`
+  `poetry info`
 
 - Security audit
-  - uv: `poetry audit`
+  `poetry audit`
 
 Notes:
 
@@ -392,20 +385,25 @@ sudo apt-get update && sudo apt-get install -y default-jre
 pysonar --sonar-token=<token-from-.secrets>
 ```
 
-You can also query SonarCloud public API for the current critical issues list; the token value is stored in the project `.env` file (look for the SONAR_TOKEN key there) and should not be committed.
+You can also query the SonarCloud public API for the current issues list. The project
+is public, so no token is needed (see `RELEASE.md` § 2):
 
 ```
-https://sonarcloud.io/api/issues/search?projectKeys=pyArchimate_pyArchimate&severities=CRITICAL,MAJOR&statuses=OPEN,CONFIRMED
+https://sonarcloud.io/api/issues/search?componentKeys=wolffy-au_sdd-cash-manager&severities=CRITICAL,MAJOR&statuses=OPEN,CONFIRMED
 ```
 
 ### SonarCloud Remediation Workflow
-When new SonarCloud issues appear on `main`, follow this sequence:
+When new SonarCloud issues appear (CI scans every PR and `main`), follow this sequence:
 
-1. Pull the latest `main` and request the open issues via the API (same URL as above); review the payload for every problem marked `OPEN`.
-2. Implement fixes in the repo so each rule is satisfied (document FastAPI exceptions, tighten validators, simplify routers, adjust services, etc.).
+1. Request the open issues via the API (same URL as above, or `RELEASE.md` § 2's
+   `branch=main` form); review every problem marked `OPEN`.
+2. Branch off `develop` (`bugfix/**`, per `AGENTS.md` § Conventions) and implement fixes
+   so each rule is satisfied (document FastAPI exceptions, tighten validators, simplify
+   routers, adjust services, etc.).
 3. Run the full pre-commit suite via `scripts/pre_commit_checks.sh` (this already executes markdown/ruff/pyright/mypy/snyk/behave/pytest).
 4. Stage the modified files and commit with a conventional summary such as `fix: resolve SonarCloud issues`.
-5. Push the updated commit to `origin/main` so SonarCloud can re-scan.
+5. Push the branch and open a PR against `develop` (never push directly to `main` — see
+   `AGENTS.md` § Conventions) so CI and SonarCloud re-scan it.
 
 ## Snyk
 
