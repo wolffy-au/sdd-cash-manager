@@ -271,3 +271,12 @@ Task: "Wire dialogs into features/ledger.tsx — T037"
 - QA: E2E suites after each story (T042–T044)
 
 ---
+
+## Phase 12: Convergence
+
+**Purpose**: Close gaps found between `spec.md`/`plan.md` and the current codebase during `/speckit-converge` — work previously marked complete that does not actually satisfy its requirement.
+
+- [ ] T045 Wire `reconciliationStore` commands (`fetchSessions`, `fetchUnreconciled`, `applySelection`) in `frontend/src/stores/reconciliationStore.ts` to the real `frontend/src/services/apiClient.ts` HTTP calls (`fetchSession`, `fetchUnreconciled`, `applySelection`), and pass the user-entered statement balance from `SessionControls` through to the request; remove the hardcoded `sampleDifference`/`sampleTransactions` fallback from `frontend/src/features/reconciliation.tsx` per FR-002 (contradicts)
+- [ ] T046 Make `frontend/src/components/common/TabBar.tsx` tabs keyboard-operable — add `tabIndex={0}` and an `onKeyDown` handler (Enter/Space to activate, Left/Right arrow roving per the WAI-ARIA Tabs pattern) to each `role="tab"` element — per FR-005 (contradicts)
+
+---
