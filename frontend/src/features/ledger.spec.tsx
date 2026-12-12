@@ -12,7 +12,7 @@ test('renders ledger feature with tree and register', async () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={queryClient}>
-      <LedgerFeature onReconcile={() => {}} reconcileActive={false} />
+      <LedgerFeature />
     </QueryClientProvider>
   );
   expect(screen.getByTestId('ledger-feature')).toBeInTheDocument();
