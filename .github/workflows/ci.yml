@@ -170,7 +170,7 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       - name: SonarQube Quality Gate
-        uses: SonarSource/sonarqube-quality-gate-action@ad79b13d38cce47457fb4059994f2d79e1dc625a
+        uses: SonarSource/sonarqube-quality-gate-action@62ecb8c8ce3ff13c29a31ef9f9782e1c646782ab
         timeout-minutes: 5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
