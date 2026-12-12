@@ -115,18 +115,20 @@ const LedgerFeature: React.FC = () => {
     setActiveTabId(RECONCILE_TAB.id);
   };
 
-  /* On first successful load, open the first account's register as a tab so it's one
-     click away from the Accounts tab, instead of requiring a double-click to discover. */
+  /* On first successful load, open the first *visible* account's register as a tab so
+     it's one click away from the Accounts tab, instead of requiring a double-click to
+     discover. Uses visibleTree, not the raw accountTree, so a hidden account (or one
+     excluded by the current filter) is never auto-opened. */
   const hasAutoOpenedRef = useRef(false);
   useEffect(() => {
     if (hasAutoOpenedRef.current || isLoading || isError) return;
-    const defaultLeaf = findFirstLeaf(accountTree);
+    const defaultLeaf = findFirstLeaf(visibleTree);
     if (defaultLeaf) {
       hasAutoOpenedRef.current = true;
       openRegister(defaultLeaf.id, defaultLeaf.name);
       setActiveTabId('accounts');
     }
-  }, [accountTree, isLoading, isError]);
+  }, [visibleTree, isLoading, isError]);
 
   return (
     <section className="ledger-workspace" data-testid="ledger-feature">
