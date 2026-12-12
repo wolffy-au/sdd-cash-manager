@@ -1,9 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { mockAccountsApi, sampleAccounts } from './fixtures';
+import { mockAccountsApi } from './fixtures';
 
 test('filtering by account type hides and restores rows, and persists across reload', async ({ page }) => {
-  const accounts = JSON.parse(JSON.stringify(sampleAccounts));
-  await mockAccountsApi(page, accounts);
+  await mockAccountsApi(page);
   await page.goto('/', { waitUntil: 'networkidle' });
 
   await expect(page.getByText('Expenses', { exact: true })).toBeVisible();

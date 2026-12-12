@@ -214,8 +214,19 @@ run_command "sudo curl -L https://github.com/plantuml/plantuml/releases/latest/d
 echo "✅ Done"
 
 if [ -f "$WORKSPACE_DIR/frontend/package.json" ]; then
+    # frontend/node_modules is a named Docker volume (see "mounts" in
+    # devcontainer.json), so npm writes to the container's filesystem rather
+    # than crawling over 9p/drvfs. A symlink to ~/.cache doesn't work: npm
+    # replaces a symlinked node_modules with a real directory.
+    # Not wrapped in run_command: npm and Playwright show download progress,
+    # which run_command would swallow, making a slow download look like a hang.
     echo -e "\n🌐 Installing frontend dependencies and Playwright browser..."
-    run_command "cd \"$WORKSPACE_DIR/frontend\" && npm config set bin-links false && npm install && node ./node_modules/playwright/cli.js install --with-deps chromium"
+    (
+        cd "$WORKSPACE_DIR/frontend"
+        npm config set bin-links false
+        npm install
+        node ./node_modules/playwright/cli.js install --with-deps chromium
+    )
     echo "✅ Done"
 fi
 
@@ -225,13 +236,6 @@ fi
 echo -e "\n🏛️  Installing architecture-model tooling..."
 run_command "poetry install --directory \"$WORKSPACE_DIR/architecture\" --no-interaction"
 echo "✅ Done"
-
-# Installing frontend dependencies and Playwright browser
-if [ -f /workspaces/sdd-cash-manager/frontend/package.json ]; then
-    echo -e "\n🌐 Installing frontend dependencies and Playwright browser..."
-    run_command "cd /workspaces/sdd-cash-manager/frontend && npm config set bin-links false && npm install && node ./node_modules/playwright/cli.js install --with-deps chromium"
-    echo "✅ Done"
-fi
 
 # Installing commitizen
 echo -e "\n🛠️ Installing commitizen..."

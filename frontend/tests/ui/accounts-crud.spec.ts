@@ -1,9 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { mockAccountsApi, sampleAccounts } from './fixtures';
+import { mockAccountsApi } from './fixtures';
 
 test('creating an account adds it to the tree without a page reload', async ({ page }) => {
-  const accounts = JSON.parse(JSON.stringify(sampleAccounts));
-  await mockAccountsApi(page, accounts);
+  await mockAccountsApi(page);
   await page.goto('/', { waitUntil: 'networkidle' });
 
   await page.getByRole('button', { name: 'New' }).click();
@@ -14,8 +13,7 @@ test('creating an account adds it to the tree without a page reload', async ({ p
 });
 
 test('editing an account updates its row in the tree', async ({ page }) => {
-  const accounts = JSON.parse(JSON.stringify(sampleAccounts));
-  await mockAccountsApi(page, accounts);
+  await mockAccountsApi(page);
   await page.goto('/', { waitUntil: 'networkidle' });
 
   await page.getByTestId('account-tree').getByText('Checking', { exact: true }).click();
@@ -27,8 +25,7 @@ test('editing an account updates its row in the tree', async ({ page }) => {
 });
 
 test('deleting an account removes its row from the tree', async ({ page }) => {
-  const accounts = JSON.parse(JSON.stringify(sampleAccounts));
-  await mockAccountsApi(page, accounts);
+  await mockAccountsApi(page);
   await page.goto('/', { waitUntil: 'networkidle' });
 
   await page.getByTestId('account-tree').getByText('Checking', { exact: true }).click();

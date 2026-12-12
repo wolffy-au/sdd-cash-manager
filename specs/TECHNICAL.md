@@ -279,7 +279,7 @@ The following patterns ensure data fidelity when reading, modifying, and writing
 - **Type Checkers**: `MyPy`, `PyRight`
 - **Build/Dependency Management**: Poetry only — never `uv` (`AGENTS.md` § Toolchain). Prefer `poetry install`, `poetry run`, and the pipeline scripts in `pyproject.toml`. There is no `requirements.txt`; `poetry.lock` is the single source of truth and must stay in sync with `pyproject.toml` (`scripts/pre_commit_checks.sh` fails the build otherwise).
 - **API Framework**: `FastAPI`
-- **Web Frontend**: Not yet implemented. A web UI is planned under `frontend/`, tested with Playwright once it lands (spec 006-ui-makeover; `AGENTS.md` § Active Technologies). No frontend framework has been chosen.
+- **Web Frontend**: React 18 + TypeScript under `frontend/` (spec 006-ui-makeover), built with Vite and styled with Tailwind; server state via TanStack Query, client state via zustand. Unit tests run on Vitest; end-to-end tests run on Playwright against a mocked accounts API (`frontend/tests/ui/`). See `AGENTS.md` § Active Technologies.
 - **Data Validation**: `Pydantic V2`
 
 ### Python Specifics

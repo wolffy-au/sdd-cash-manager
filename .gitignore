@@ -57,12 +57,6 @@ frontend/dist/
 frontend/.cache
 frontend/test-results/
 
-# Frontend artifacts
-frontend/node_modules/
-frontend/dist/
-frontend/.cache
-frontend/test-results/
-
 # Ruff cache
 .ruff_cache/
 .sonar/
@@ -113,3 +107,4 @@ frontend/test-results/
 
 # Snyk Code (SAST) local scan cache
 .dccache
+*.db

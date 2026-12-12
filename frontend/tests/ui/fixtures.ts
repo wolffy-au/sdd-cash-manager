@@ -63,8 +63,13 @@ export const sampleAccounts = [
   }
 ];
 
-/** Intercepts the accounts API so Playwright specs don't need a live backend. */
-export const mockAccountsApi = async (page: Page, accounts = sampleAccounts) => {
+/**
+ * Intercepts the accounts API so Playwright specs don't need a live backend.
+ * POST/PUT/DELETE change the mock's account list, so it works on its own copy
+ * of `initialAccounts`: each test starts from the same data whatever ran before.
+ */
+export const mockAccountsApi = async (page: Page, initialAccounts = sampleAccounts) => {
+  const accounts = structuredClone(initialAccounts);
   let nextId = 100;
   await page.route('**/accounts/**', async (route) => {
     const request = route.request();

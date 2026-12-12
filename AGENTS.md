@@ -19,8 +19,11 @@ pipeline uses its `modelling-specification` package directly.
   3.12). FastAPI, uvicorn, SQLAlchemy 2, pydantic v2, `python-accounting`, PyJWT,
   `cryptography`.
 - SQLite by default (`SDD_CASH_MANAGER_DATABASE_URL`), PostgreSQL supported.
-- Tests: `pytest` (+ `pytest-cov`, `pytest-asyncio`, `httpx`), `behave`; Playwright for
-  the web UI harness once `frontend/` lands (specs/006-ui-makeover).
+- Tests: `pytest` (+ `pytest-cov`, `pytest-asyncio`, `httpx`), `behave`.
+- Web UI (`frontend/`, specs/006-ui-makeover): React 18 + TypeScript, Vite, Tailwind,
+  TanStack Query, zustand. Tests: Vitest for units, Playwright (`frontend/tests/ui/`,
+  API mocked in `fixtures.ts`) end to end; `npm run test:ui` runs both. Not yet wired
+  into CI or the gate scripts.
 - Lint / types: `ruff`, `pyright`, `mypy`, `pymarkdownlnt`.
 - Architecture model: ArchiMate 3.2 YAML in `architecture/model/`, built with
   frictionless-architect's `modelling-specification` (pyArchimate + PlantUML).
@@ -30,6 +33,7 @@ pipeline uses its `modelling-specification` package directly.
 ```text
 src/sdd_cash_manager/   # application: api/, services/, models/, schemas/, lib/, core/
 tests/                  # unit/, api/, integration/, security/, features/ (behave)
+frontend/               # web UI (React + Vite); tests/ui/ holds the Playwright specs
 specs/                  # Spec Kit feature specs (NNN-*/) plus PROJECT_*, TECHNICAL, NONFUNCTIONALS
 architecture/           # canonical ArchiMate model (model/) + its own Poetry env for the tooling
 wiki/                   # generated project wiki (wiki-librarian); edit wiki/sources.yaml only
