@@ -8,7 +8,6 @@ import AccountDialog from '../components/ledger/AccountDialog';
 import DeleteConfirmDialog from '../components/ledger/DeleteConfirmDialog';
 import FilterDialog from '../components/ledger/FilterDialog';
 import { useLedgerStore } from '../stores/ledgerStore';
-import { useSplitPane } from '../hooks/useSplitPane';
 import { useAccounts, useUpdateAccount } from '../hooks/useAccounts';
 import { useFilterState } from '../hooks/useFilterState';
 import { filterTree } from '../lib/filterTree';
@@ -67,7 +66,6 @@ const LedgerFeature: React.FC = () => {
   const { data: accountTree = [], isLoading, isError, refetch } = useAccounts();
   const updateAccount = useUpdateAccount();
   const { filterState, setFilter } = useFilterState();
-  const { width: treeWidth, onMouseDown: onDividerDown } = useSplitPane('ledger-split-px', 390, 200, 700);
 
   const [tabs, setTabs] = useState<TabData[]>([ACCOUNTS_TAB]);
   const [activeTabId, setActiveTabId] = useState<string>('accounts');
@@ -137,34 +135,24 @@ const LedgerFeature: React.FC = () => {
                 </button>
               </div>
             )}
-            {!isLoading && !isError && activeTab.type === 'accounts' ? (
-              <div
-                className="ledger"
-                style={{ gridTemplateColumns: `${treeWidth}px 6px 1fr` }}
-              >
-                <div className="ledger__tree-panel">
-                  <AccountTree
-                    tree={visibleTree}
-                    selectedAccountId={selectedAccountId}
-                    onSelect={commands.expandAccount}
-                    onOpen={id => {
-                      const node = findNode(accountTree, id);
-                      if (node && !node.placeholder) openRegister(id, node.name);
-                    }}
-                    onToggleHidden={(id, hidden) => updateAccount.mutate({ id, data: { hidden } })}
-                  />
-                </div>
-                <div className="ledger__divider" onMouseDown={onDividerDown} />
-                <div className="ledger__register-panel">
-                  <Register rows={registerRows} onSelect={commands.selectRow} />
-                </div>
+            {!isLoading && !isError && activeTab.type === 'accounts' && (
+              <div className="ledger__tree-panel ledger__tree-panel--full">
+                <AccountTree
+                  tree={visibleTree}
+                  selectedAccountId={selectedAccountId}
+                  onSelect={commands.expandAccount}
+                  onOpen={id => {
+                    const node = findNode(accountTree, id);
+                    if (node && !node.placeholder) openRegister(id, node.name);
+                  }}
+                  onToggleHidden={(id, hidden) => updateAccount.mutate({ id, data: { hidden } })}
+                />
               </div>
-            ) : (
-              !isLoading && !isError && (
-                <div className="ledger__register-panel ledger__register-panel--full">
-                  <Register rows={registerRows} onSelect={commands.selectRow} />
-                </div>
-              )
+            )}
+            {!isLoading && !isError && activeTab.type === 'register' && (
+              <div className="ledger__register-panel ledger__register-panel--full">
+                <Register rows={registerRows} onSelect={commands.selectRow} />
+              </div>
             )}
           </>
         )}
