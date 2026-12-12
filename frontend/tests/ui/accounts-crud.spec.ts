@@ -18,7 +18,7 @@ test('editing an account updates its row in the tree', async ({ page }) => {
   await mockAccountsApi(page, accounts);
   await page.goto('/', { waitUntil: 'networkidle' });
 
-  await page.getByText('Checking', { exact: true }).click();
+  await page.getByTestId('account-tree').getByText('Checking', { exact: true }).click();
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.getByLabel('Account Name').fill('Checking Account');
   await page.getByRole('button', { name: 'OK', exact: true }).click();
@@ -31,7 +31,7 @@ test('deleting an account removes its row from the tree', async ({ page }) => {
   await mockAccountsApi(page, accounts);
   await page.goto('/', { waitUntil: 'networkidle' });
 
-  await page.getByText('Checking', { exact: true }).click();
+  await page.getByTestId('account-tree').getByText('Checking', { exact: true }).click();
   await page.getByRole('button', { name: 'Delete' }).click();
   await page.getByRole('button', { name: 'OK', exact: true }).click();
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import AccountTree from '../components/ledger/AccountTree';
 import Register from '../components/ledger/Register';
 import ReconciliationFeature from './reconciliation';
@@ -37,6 +37,16 @@ const findNode = (nodes: AccountNode[], id: string): AccountNode | undefined => 
   for (const n of nodes) {
     if (n.id === id) return n;
     const found = n.children ? findNode(n.children, id) : undefined;
+    if (found) return found;
+  }
+  return undefined;
+};
+
+/* First transactable (non-placeholder) account in tree order, depth-first. */
+const findFirstLeaf = (nodes: AccountNode[]): AccountNode | undefined => {
+  for (const n of nodes) {
+    if (!n.placeholder) return n;
+    const found = n.children ? findFirstLeaf(n.children) : undefined;
     if (found) return found;
   }
   return undefined;
@@ -105,6 +115,19 @@ const LedgerFeature: React.FC = () => {
     setActiveTabId(RECONCILE_TAB.id);
   };
 
+  /* On first successful load, open the first account's register as a tab so it's one
+     click away from the Accounts tab, instead of requiring a double-click to discover. */
+  const hasAutoOpenedRef = useRef(false);
+  useEffect(() => {
+    if (hasAutoOpenedRef.current || isLoading || isError) return;
+    const defaultLeaf = findFirstLeaf(accountTree);
+    if (defaultLeaf) {
+      hasAutoOpenedRef.current = true;
+      openRegister(defaultLeaf.id, defaultLeaf.name);
+      setActiveTabId('accounts');
+    }
+  }, [accountTree, isLoading, isError]);
+
   return (
     <section className="ledger-workspace" data-testid="ledger-feature">
       {activeTab.type !== 'reconciliation' && (
@@ -167,7 +190,12 @@ const LedgerFeature: React.FC = () => {
         />
       )}
       {deleteDialogOpen && selectedNode && (
-        <DeleteConfirmDialog accountId={selectedNode.id} accountName={selectedNode.name} onClose={closeDeleteDialog} />
+        <DeleteConfirmDialog
+          accountId={selectedNode.id}
+          accountName={selectedNode.name}
+          onClose={closeDeleteDialog}
+          onDeleted={() => closeTab(`reg-${selectedNode.id}`)}
+        />
       )}
       {filterDialogOpen && (
         <FilterDialog filterState={filterState} onApply={setFilter} onClose={closeFilterDialog} />

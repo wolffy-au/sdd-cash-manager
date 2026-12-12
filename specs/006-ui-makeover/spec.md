@@ -51,7 +51,7 @@ Replaced the `<ul>` + prev/next pagination with a **full table**:
 
 Major rewrite introducing two sub-systems:
 
-1. **Tab bar**: a fully-tabbed workspace, GnuCash-style — one view per tab, no split panes. An Accounts tab (permanent, tree only) plus closeable per-account Register tabs and a closeable Reconcile tab. Opening a register tab from the tree (double-click or toolbar button), or a Reconcile tab from the toolbar button, adds a tab; closing it returns focus to Accounts.
+1. **Tab bar**: a fully-tabbed workspace, GnuCash-style — one view per tab, no split panes. An Accounts tab (permanent, tree only) plus closeable per-account Register tabs and a closeable Reconcile tab. Opening a register tab from the tree (double-click or toolbar button), or a Reconcile tab from the toolbar button, adds a tab; closing it returns focus to Accounts. On first load, once accounts resolve, the first account's register is auto-opened as a tab too — so it's one click away rather than requiring the user to discover double-click — while the Accounts tab stays active/focused. Deleting an account closes its register tab if one is open.
 2. **Toolbar awareness**: `LedgerToolbar` receives `tabType` and `canActOnSelected`; buttons are disabled/enabled accordingly. The toolbar itself is hidden while a Reconcile tab is active, since `ReconciliationFeature` carries its own controls.
 
 An earlier version of this feature used a draggable split pane (tree + register side by side on the Accounts tab, via a `useSplitPane` hook) and a side panel for reconciliation. Both were replaced with the tab model above so every view is reachable the same way, through the tab strip.
