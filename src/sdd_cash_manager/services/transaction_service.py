@@ -316,9 +316,14 @@ class TransactionService:
 
         session, should_close = self._acquire_session()
         try:
-            query = select(Transaction).where(
-                (Transaction.debit_account_id == account_id) |
-                (Transaction.credit_account_id == account_id)
+            query = (
+                select(Transaction)
+                .where(
+                    (Transaction.debit_account_id == account_id) |
+                    (Transaction.credit_account_id == account_id)
+                )
+                .options(selectinload(Transaction.entries))
+                .order_by(Transaction.effective_date, Transaction.created_at)
             )
             return list(session.scalars(query).all())
         except Exception as e:

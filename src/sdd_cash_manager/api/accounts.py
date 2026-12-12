@@ -14,14 +14,16 @@ from sqlalchemy.orm import Session
 from sdd_cash_manager.database import get_db
 from sdd_cash_manager.lib.auth import Role, TokenPayload, require_role
 from sdd_cash_manager.lib.logging_config import get_logger
+from sdd_cash_manager.lib.utils import quantize_currency
 from sdd_cash_manager.models.account import Account
 from sdd_cash_manager.models.account_merge_plan import AccountMergePlan
 from sdd_cash_manager.models.duplicate_candidate import DuplicateCandidate
-from sdd_cash_manager.models.enums import AccountingCategory
+from sdd_cash_manager.models.enums import AccountingCategory, ReconciliationStatus
 from sdd_cash_manager.models.quickfill_template import QuickFillTemplate
 from sdd_cash_manager.models.transaction import Transaction
 from sdd_cash_manager.schemas.account_schema import AccountResponse
 from sdd_cash_manager.schemas.transaction_schema import (
+    AccountLedgerRowResponse,
     AccountMergePlanRequest,
     AccountMergePlanResponse,
     ActionField,
@@ -631,6 +633,72 @@ def get_account_by_id(
         logger.warning("Account id=%s not found", account_id)
         raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND_DETAIL)
     return _account_response_from_model(account, account_service)
+
+_RECONCILED_LABELS = {
+    ReconciliationStatus.RECONCILED: "y",
+    ReconciliationStatus.CLEARED: "c",
+}
+
+def _signed_amount_for_account(transaction: Transaction, account_id: str) -> Decimal:
+    """Net debit minus credit this transaction posts to `account_id` (its register amount)."""
+    return sum(
+        (entry.debit_amount - entry.credit_amount for entry in transaction.entries if entry.account_id == account_id),
+        Decimal("0.0"),
+    )
+
+def _ledger_row_from_transaction(
+    transaction: Transaction,
+    account_id: str,
+    account_service: AccountService,
+    signed_amount: Decimal,
+    running_balance: Decimal,
+) -> AccountLedgerRowResponse:
+    """Build one register row for `account_id` from a transaction touching it."""
+    counterparty_id = (
+        transaction.credit_account_id if transaction.debit_account_id == account_id else transaction.debit_account_id
+    )
+    counterparty = account_service.get_account(counterparty_id)
+    reconciliation_status = ReconciliationStatus(transaction.reconciliation_status)
+    return AccountLedgerRowResponse(
+        id=transaction.id,
+        date=transaction.effective_date.date(),
+        description=transaction.description,
+        transfer=counterparty.name if counterparty else None,
+        reconciled=_RECONCILED_LABELS.get(reconciliation_status),
+        amount=quantize_currency(signed_amount),
+        balance=quantize_currency(running_balance),
+    )
+
+@router.get(
+    "/{account_id}/entries",
+    responses={
+        401: {"description": "Authentication required."},
+        404: {"description": ACCOUNT_NOT_FOUND_DETAIL},
+    },
+)
+def get_account_entries(
+    account_id: UUID,
+    account_service: AccountService = account_service_dependency,
+    transaction_service: TransactionService = transaction_service_dependency,
+    _current_user: TokenPayload = _viewer_dependency
+) -> list[AccountLedgerRowResponse]:
+    """Retrieve the register rows for an account, oldest first, with a running balance."""
+    current_user = _resolve_current_user(_current_user)
+    account_id_str = str(account_id)
+    if account_service.get_account(account_id_str) is None:
+        logger.warning("Account id=%s not found for entries lookup", account_id)
+        raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND_DETAIL)
+
+    logger.debug("Listing ledger entries for account=%s user=%s", account_id, current_user.subject)
+    transactions = transaction_service.get_transactions_by_account(account_id_str)
+
+    rows: list[AccountLedgerRowResponse] = []
+    running_balance = Decimal("0.0")
+    for transaction in transactions:
+        signed_amount = _signed_amount_for_account(transaction, account_id_str)
+        running_balance += signed_amount
+        rows.append(_ledger_row_from_transaction(transaction, account_id_str, account_service, signed_amount, running_balance))
+    return rows
 
 @router.put(
     "/{account_id}",
