@@ -145,7 +145,7 @@ const RegisterToolbar: React.FC = () => (
 /* ── Public component ───────────────────────────────────────── */
 type Props =
   | ({ tabType: 'accounts' } & AccountsProps)
-  | { tabType: 'register' };
+  | { tabType: 'register' | 'reconciliation' };
 
 const LedgerToolbar: React.FC<Props> = props => (
   <div className="ledger-toolbar">

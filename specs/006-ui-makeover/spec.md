@@ -12,8 +12,7 @@ The implementation delivers a GnuCash-inspired ledger workspace with a modern da
 
 ### App Shell (`App.tsx`)
 
-- The reconciliation panel is now **slide-in on demand**: clicking the toolbar "Reconcile" button toggles a side panel; a `✕` button closes it.
-- The `LedgerFeature` receives `onReconcile` / `reconcileActive` props so the toolbar button reflects panel state without coupling the feature to the shell.
+- The reconciliation workspace is a **closeable tab**, consistent with the fully-tabbed interface: clicking the toolbar "Reconcile" button opens (or focuses) a "Reconcile" tab next to Accounts and any open Register tabs; its `✕` in the tab strip closes it. There is no separate side panel — `App.tsx` renders only `LedgerFeature`, which owns all tabs.
 
 ### Theme System (`layout.css`)
 
@@ -175,11 +174,11 @@ An accountant opens the reconcile workspace, sees the unreconciled list, enters 
 
 **Why this priority**: Reconciliation is the feature built on the backend; the UI must let users exercise it quickly to prove the workflow end-to-end.
 
-**Independent Test**: Click "Reconcile" in the toolbar with a leaf account selected; confirm the side panel slides in and ReconciliationFeature renders. Close with `✕` and confirm the panel unmounts cleanly.
+**Independent Test**: Click "Reconcile" in the toolbar with a leaf account selected; confirm a "Reconcile" tab opens in the tab strip and ReconciliationFeature renders in it. Close it via the tab's `✕` and confirm it unmounts cleanly.
 
 **Acceptance Scenarios**:
 
-1. **Given** the user selects a leaf account and clicks Reconcile, **When** the action fires, **Then** the reconciliation panel appears alongside the ledger without a full-page reload, and the toolbar Reconcile button shows as active.
+1. **Given** the user selects a leaf account and clicks Reconcile, **When** the action fires, **Then** a Reconcile tab opens in the same tab strip as Accounts/Register, without a full-page reload, and becomes the active tab.
 2. **Given** the user enters an ending balance and fetches unreconciled, **When** the MVVM command completes, **Then** the list renders with `R`/`c`/blank status indicators and a Difference badge.
 3. **Given** the user checks several rows, **When** the selection is applied, **Then** the difference badge updates in real time using `difference_status` and `remaining_uncleared` from the service payload.
 
@@ -213,7 +212,7 @@ A reviewer watches the difference stay above zero and receives contextual tips w
 ### Functional Requirements
 
 - **FR-001**: The application MUST render a GnuCash-inspired account tree table (Name / Type / Account Code / Total) and register table (Date / Num / Description / Transfer / R / Amount / Balance) with responsive split-pane layout.
-- **FR-002**: The reconcile panel MUST open as a slide-in from the toolbar Reconcile button and bind to view-model commands that call `/reconciliation/sessions`, `/reconciliation/sessions/unreconciled`, and `/reconciliation/sessions/{session_id}/transactions` without full-page reloads.
+- **FR-002**: The reconcile workspace MUST open as a tab from the toolbar Reconcile button and bind to view-model commands that call `/reconciliation/sessions`, `/reconciliation/sessions/unreconciled`, and `/reconciliation/sessions/{session_id}/transactions` without full-page reloads.
 - **FR-003**: The register MUST display reconciliation status per row (`R`, `c`, blank) and the reconciliation panel MUST surface `difference_status`, `remaining_uncleared`, and guidance text from the backend payload.
 - **FR-004**: The interface MUST use an MVVM-inspired pattern (React Query for server state + Zustand for local UI state + hooks) so business logic stays testable outside the DOM and the view updates declaratively. React Query owns account tree data; Zustand owns ephemeral UI state (selected account, register rows, tab list).
 - **FR-005**: The toolbar, tab bar, and tree disclosure buttons MUST carry semantic ARIA attributes (`role`, `aria-selected`, `aria-label`) and respect keyboard focus order.
@@ -238,7 +237,8 @@ A reviewer watches the difference stay above zero and receives contextual tips w
 
 | File | Change |
 |---|---|
-| `frontend/src/App.tsx` | Toggle-driven reconciliation side panel; `onReconcile` / `reconcileActive` props on LedgerFeature |
+| `frontend/src/App.tsx` | Renders only `LedgerFeature`; no side panel — tabs are fully owned by the ledger feature |
+| `frontend/src/features/ledger.tsx` | Reconciliation opened as a closeable tab (`RECONCILE_TAB`) alongside Accounts/Register, not a side panel |
 | `frontend/src/types.ts` | Extended `AccountNode` and `LedgerRow` types |
 | `frontend/src/styles/layout.css` | Full CSS token system (dark + light), all new component class definitions |
 | `frontend/src/features/ledger.tsx` | Split-pane, tab bar, toolbar wiring, realistic sample data |

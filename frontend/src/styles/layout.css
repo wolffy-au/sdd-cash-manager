@@ -123,35 +123,6 @@ body {
 }
 
 
-.recon-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-}
-
-.recon-panel-header__title {
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.recon-panel-header__close {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--app-text-muted);
-  font-size: 0.875rem;
-  padding: 0.2rem 0.45rem;
-  border-radius: 0.25rem;
-  line-height: 1;
-  transition: background 0.1s, color 0.1s;
-}
-
-.recon-panel-header__close:hover {
-  background: rgba(128, 128, 128, 0.15);
-  color: var(--app-text);
-}
-
 .app-shell__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

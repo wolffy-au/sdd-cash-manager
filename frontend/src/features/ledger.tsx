@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import AccountTree from '../components/ledger/AccountTree';
 import Register from '../components/ledger/Register';
+import ReconciliationFeature from './reconciliation';
 import TabBar, { TabEntry } from '../components/common/TabBar';
 import LedgerToolbar from '../components/ledger/LedgerToolbar';
 import AccountDialog from '../components/ledger/AccountDialog';
@@ -43,16 +44,12 @@ const findNode = (nodes: AccountNode[], id: string): AccountNode | undefined => 
 };
 
 /* ── Feature ────────────────────────────────────────────────── */
-type Props = {
-  onReconcile: () => void;
-  reconcileActive: boolean;
-};
-
-type TabData = TabEntry & { type: 'accounts' | 'register' };
+type TabData = TabEntry & { type: 'accounts' | 'register' | 'reconciliation' };
 
 const ACCOUNTS_TAB: TabData = { id: 'accounts', type: 'accounts', label: 'Accounts', closeable: false };
+const RECONCILE_TAB: TabData = { id: 'reconciliation', type: 'reconciliation', label: 'Reconcile', closeable: true };
 
-const LedgerFeature: React.FC<Props> = ({ onReconcile, reconcileActive }) => {
+const LedgerFeature: React.FC = () => {
   const { registerRows, selectedAccountId, commands } = useLedgerStore();
   const {
     accountDialogOpen,
@@ -105,58 +102,71 @@ const LedgerFeature: React.FC<Props> = ({ onReconcile, reconcileActive }) => {
     if (canActOnSelected) openRegister(selectedNode!.id, selectedNode!.name);
   };
 
+  const openReconcile = () => {
+    setTabs(prev => (prev.find(t => t.id === RECONCILE_TAB.id) ? prev : [...prev, RECONCILE_TAB]));
+    setActiveTabId(RECONCILE_TAB.id);
+  };
+
   return (
     <section className="ledger-workspace" data-testid="ledger-feature">
-      <LedgerToolbar
-        tabType={activeTab.type}
-        canActOnSelected={canActOnSelected}
-        onNew={() => openAccountDialog('create')}
-        onEdit={() => selectedNode && openAccountDialog('edit', selectedNode)}
-        onDelete={() => openDeleteDialog()}
-        onOpenRegister={handleOpenRegister}
-        onReconcile={onReconcile}
-        reconcileActive={reconcileActive}
-        onFilter={() => openFilterDialog()}
-      />
+      {activeTab.type !== 'reconciliation' && (
+        <LedgerToolbar
+          tabType={activeTab.type}
+          canActOnSelected={canActOnSelected}
+          onNew={() => openAccountDialog('create')}
+          onEdit={() => selectedNode && openAccountDialog('edit', selectedNode)}
+          onDelete={() => openDeleteDialog()}
+          onOpenRegister={handleOpenRegister}
+          onReconcile={openReconcile}
+          reconcileActive={false}
+          onFilter={() => openFilterDialog()}
+        />
+      )}
       <TabBar tabs={tabs} activeId={activeTabId} onSelect={setActiveTabId} onClose={closeTab} />
       <div className="ledger-workspace__body">
-        {isLoading && <div className="ledger__status ledger__status--loading">Loading accounts…</div>}
-        {isError && (
-          <div className="ledger__status ledger__status--error">
-            Could not load accounts.{' '}
-            <button type="button" onClick={() => refetch()}>
-              Retry
-            </button>
-          </div>
-        )}
-        {!isLoading && !isError && activeTab.type === 'accounts' ? (
-          <div
-            className="ledger"
-            style={{ gridTemplateColumns: `${treeWidth}px 6px 1fr` }}
-          >
-            <div className="ledger__tree-panel">
-              <AccountTree
-                tree={visibleTree}
-                selectedAccountId={selectedAccountId}
-                onSelect={commands.expandAccount}
-                onOpen={id => {
-                  const node = findNode(accountTree, id);
-                  if (node && !node.placeholder) openRegister(id, node.name);
-                }}
-                onToggleHidden={(id, hidden) => updateAccount.mutate({ id, data: { hidden } })}
-              />
-            </div>
-            <div className="ledger__divider" onMouseDown={onDividerDown} />
-            <div className="ledger__register-panel">
-              <Register rows={registerRows} onSelect={commands.selectRow} />
-            </div>
-          </div>
+        {activeTab.type === 'reconciliation' ? (
+          <ReconciliationFeature />
         ) : (
-          !isLoading && !isError && (
-            <div className="ledger__register-panel ledger__register-panel--full">
-              <Register rows={registerRows} onSelect={commands.selectRow} />
-            </div>
-          )
+          <>
+            {isLoading && <div className="ledger__status ledger__status--loading">Loading accounts…</div>}
+            {isError && (
+              <div className="ledger__status ledger__status--error">
+                Could not load accounts.{' '}
+                <button type="button" onClick={() => refetch()}>
+                  Retry
+                </button>
+              </div>
+            )}
+            {!isLoading && !isError && activeTab.type === 'accounts' ? (
+              <div
+                className="ledger"
+                style={{ gridTemplateColumns: `${treeWidth}px 6px 1fr` }}
+              >
+                <div className="ledger__tree-panel">
+                  <AccountTree
+                    tree={visibleTree}
+                    selectedAccountId={selectedAccountId}
+                    onSelect={commands.expandAccount}
+                    onOpen={id => {
+                      const node = findNode(accountTree, id);
+                      if (node && !node.placeholder) openRegister(id, node.name);
+                    }}
+                    onToggleHidden={(id, hidden) => updateAccount.mutate({ id, data: { hidden } })}
+                  />
+                </div>
+                <div className="ledger__divider" onMouseDown={onDividerDown} />
+                <div className="ledger__register-panel">
+                  <Register rows={registerRows} onSelect={commands.selectRow} />
+                </div>
+              </div>
+            ) : (
+              !isLoading && !isError && (
+                <div className="ledger__register-panel ledger__register-panel--full">
+                  <Register rows={registerRows} onSelect={commands.selectRow} />
+                </div>
+              )
+            )}
+          </>
         )}
       </div>
 
