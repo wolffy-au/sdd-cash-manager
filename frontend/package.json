@@ -15,6 +15,7 @@
     "check:deps": "npm run lint && npm run test:unit"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
     "axios": "^1.15.2",
     "classnames": "^2.3.2",
     "react": "^18.3.1",

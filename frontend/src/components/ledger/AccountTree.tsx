@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { AccountNode } from '../../types';
+import ColourSwatch from '../common/ColourSwatch';
 
 type Props = {
   tree: AccountNode[];
   selectedAccountId: string | null;
   onSelect: (id: string) => void;
   onOpen: (id: string) => void;
+  onToggleHidden?: (id: string, hidden: boolean) => void;
 };
 
 type FlatRow = {
@@ -30,7 +32,9 @@ const flattenTree = (nodes: AccountNode[], depth: number, expanded: Set<string>)
 const fmt = (n: number): string =>
   Math.abs(n).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const AccountTree: React.FC<Props> = ({ tree, selectedAccountId, onSelect, onOpen }) => {
+const fmtDate = (value?: string): string => (value ? new Date(value).toLocaleDateString('en-AU') : '—');
+
+const AccountTree: React.FC<Props> = ({ tree, selectedAccountId, onSelect, onOpen, onToggleHidden }) => {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(getAllIds(tree)));
 
   const toggle = (id: string, e: React.MouseEvent) => {
@@ -53,6 +57,12 @@ const AccountTree: React.FC<Props> = ({ tree, selectedAccountId, onSelect, onOpe
             <th className="account-col--name">Account Name</th>
             <th className="account-col--type">Type</th>
             <th className="account-col--code">Account Code</th>
+            <th className="account-col--description">Description</th>
+            <th className="account-col--last-reconcile">Last Reconcile Date</th>
+            <th className="account-col--future-min">Future Minimum</th>
+            <th className="account-col--colour">C</th>
+            <th className="account-col--hidden">H</th>
+            <th className="account-col--placeholder">P</th>
             <th className="account-col--balance">Total</th>
           </tr>
         </thead>
@@ -98,6 +108,23 @@ const AccountTree: React.FC<Props> = ({ tree, selectedAccountId, onSelect, onOpe
                 </td>
                 <td className="account-row__type">{node.placeholder ? '' : node.type}</td>
                 <td className="account-row__code">{node.code ?? ''}</td>
+                <td className="account-row__description">{node.notes ?? ''}</td>
+                <td className="account-row__last-reconcile">{fmtDate(node.lastReconcileDate)}</td>
+                <td className="account-row__future-min">{node.futureMinimum !== undefined ? fmt(node.futureMinimum) : '—'}</td>
+                <td className="account-row__colour" onClick={(e) => e.stopPropagation()}>
+                  {!node.placeholder && <ColourSwatch accountId={node.id} />}
+                </td>
+                <td className="account-row__hidden" onClick={(e) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    checked={!!node.hidden}
+                    aria-label={`${node.name} hidden`}
+                    onChange={(e) => onToggleHidden?.(node.id, e.target.checked)}
+                  />
+                </td>
+                <td className="account-row__placeholder">
+                  <input type="checkbox" checked={!!node.placeholder} readOnly aria-label={`${node.name} placeholder`} />
+                </td>
                 <td className={`account-row__balance ${node.balance < 0 ? 'balance--negative' : 'balance--positive'}`}>
                   {fmt(node.balance)}
                 </td>
@@ -107,7 +134,7 @@ const AccountTree: React.FC<Props> = ({ tree, selectedAccountId, onSelect, onOpe
         </tbody>
         <tfoot>
           <tr className="account-grand-total">
-            <td colSpan={3}>Grand Total:</td>
+            <td colSpan={9}>Grand Total:</td>
             <td className={`account-row__balance ${total < 0 ? 'balance--negative' : 'balance--positive'}`}>
               {fmt(total)}
             </td>

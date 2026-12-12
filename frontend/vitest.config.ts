@@ -5,7 +5,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/setupTests.ts',
-    include: ['src/**/*.spec.ts?(x)'],
+    include: ['src/**/*.{spec,test}.ts?(x)'],
     coverage: {
       reporter: ['text', 'lcov'],
       include: ['src/**/*.{ts,tsx}']
