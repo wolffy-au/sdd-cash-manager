@@ -17,6 +17,7 @@ from sdd_cash_manager.lib.logging_config import get_logger
 from sdd_cash_manager.models.account import Account
 from sdd_cash_manager.models.account_merge_plan import AccountMergePlan
 from sdd_cash_manager.models.duplicate_candidate import DuplicateCandidate
+from sdd_cash_manager.models.enums import AccountingCategory
 from sdd_cash_manager.models.quickfill_template import QuickFillTemplate
 from sdd_cash_manager.models.transaction import Transaction
 from sdd_cash_manager.schemas.account_schema import AccountResponse
@@ -105,6 +106,27 @@ def _validate_account_number_value(value: str | None) -> str | None:
         raise ValueError("account number contains invalid characters.")
     return normalized
 
+# The account CRUD UI only offers these five categories (its dropdown and the
+# Filter dialog have no concept of AccountingCategory.INCOME, a distinct member
+# from .REVENUE in the canonical enum); reject anything else here rather than
+# let a 6th, unsupported category reach storage where the UI can't filter it.
+_SUPPORTED_ACCOUNTING_CATEGORIES = (
+    AccountingCategory.ASSET,
+    AccountingCategory.LIABILITY,
+    AccountingCategory.EQUITY,
+    AccountingCategory.REVENUE,
+    AccountingCategory.EXPENSE,
+)
+
+def _validate_accounting_category_value(value: str) -> str:
+    """Ensure accounting_category is one of the categories the UI supports."""
+    normalized = value.strip().casefold()
+    for member in _SUPPORTED_ACCOUNTING_CATEGORIES:
+        if normalized in (member.name.casefold(), member.value.casefold()):
+            return value
+    allowed = ", ".join(member.name for member in _SUPPORTED_ACCOUNTING_CATEGORIES)
+    raise ValueError(f"accounting_category must be one of {allowed}.")
+
 class ActionType(str, Enum):
     ADJUSTMENT = "ADJUSTMENT"
     CORRECTION = "CORRECTION"
@@ -138,6 +160,10 @@ class AccountCreatePayload(BaseModel):
     def _validate_currency(cls, value: str) -> str:
         return _validate_currency_value(value)
 
+    @field_validator("accounting_category")
+    def _validate_accounting_category(cls, value: str) -> str:
+        return _validate_accounting_category_value(value)
+
     @field_validator("notes")
     def _validate_notes(cls, value: str | None) -> str | None:
         if value is None:
@@ -161,6 +187,12 @@ class AccountUpdatePayload(BaseModel):
     parent_account_id: UUID | None = None
     hidden: bool | None = None
     placeholder: bool | None = None
+
+    @field_validator("accounting_category")
+    def _validate_accounting_category(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        return _validate_accounting_category_value(value)
 
     @field_validator("account_number")
     def _validate_account_number(cls, value: str | None) -> str | None:
