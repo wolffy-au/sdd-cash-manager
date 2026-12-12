@@ -10,11 +10,9 @@ from fastapi import HTTPException
 from sdd_cash_manager.api import accounts
 from sdd_cash_manager.api.accounts import (
     AccountCreatePayload,
-    AccountingCategory,
     AccountUpdatePayload,
     ActionType,
     BalanceAdjustmentPayload,
-    BankingProductType,
     _assert_no_control_chars,
     _ensure_parent_account_exists,
     _sanitize_search_term,
@@ -86,8 +84,8 @@ def _build_account_payload():
     return AccountCreatePayload(
         name="Test Account",
         currency="USD",
-        accounting_category=AccountingCategory.ASSET,
-        banking_product_type=BankingProductType.BANK,
+        accounting_category="ASSET",
+        banking_product_type="BANK",
         available_balance=Decimal("100.00"),
     )
 
