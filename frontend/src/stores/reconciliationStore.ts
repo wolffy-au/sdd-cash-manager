@@ -1,10 +1,11 @@
 import { create } from 'zustand';
+import { createReconciliationSession, fetchUnreconciled as fetchUnreconciledApi, applySelection as applySelectionApi } from '../services/apiClient';
 import { DifferencePayload, ReconciliationTransaction } from '../types';
 
 type ReconciliationCommands = {
-  fetchSessions: (sessionId: string) => void;
-  fetchUnreconciled: (sessionId: string, difference: DifferencePayload, transactions: ReconciliationTransaction[]) => void;
-  applySelection: (selection: string[]) => void;
+  fetchSessions: (statementBalance: number, statementDate?: string) => Promise<void>;
+  fetchUnreconciled: () => Promise<void>;
+  applySelection: (selection: string[]) => Promise<void>;
 };
 
 export type ReconciliationStoreState = {
@@ -24,7 +25,9 @@ const defaultDifference: DifferencePayload = {
   guidance_text: 'Balanced'
 };
 
-export const useReconciliationStore = create<ReconciliationStoreState>((set) => ({
+const todayIsoDate = () => new Date().toISOString().slice(0, 10);
+
+export const useReconciliationStore = create<ReconciliationStoreState>((set, get) => ({
   activeSessionId: null,
   statementBalance: 0,
   unreconciled: [],
@@ -32,24 +35,31 @@ export const useReconciliationStore = create<ReconciliationStoreState>((set) => 
   difference: defaultDifference,
   statusFlags: { pending: 0, completed: 0, failed: 0 },
   commands: {
-    fetchSessions: (sessionId) =>
+    fetchSessions: async (statementBalance, statementDate = todayIsoDate()) => {
+      const { sessionId, difference } = await createReconciliationSession(statementDate, statementBalance);
       set(() => ({
         activeSessionId: sessionId,
-        selectedIds: new Set()
-      })),
-    fetchUnreconciled: (sessionId, difference, transactions) =>
-      set(() => ({
-        activeSessionId: sessionId,
-        unreconciled: transactions,
+        statementBalance,
+        selectedIds: new Set(),
         difference
-      })),
-    applySelection: (selection) =>
+      }));
+    },
+    fetchUnreconciled: async () => {
+      const transactions = await fetchUnreconciledApi();
       set((state) => ({
-        selectedIds: new Set(selection),
+        unreconciled: transactions,
         difference: {
           ...state.difference,
-          remaining_uncleared: Math.max(0, state.difference.remaining_uncleared - selection.length)
+          remaining_uncleared: transactions.filter((tx) => tx.status === 'UNCLEARED').length
         }
-      }))
+      }));
+    },
+    applySelection: async (selection) => {
+      const { activeSessionId } = get();
+      if (!activeSessionId) return;
+      const difference = await applySelectionApi(activeSessionId, selection);
+      set(() => ({ selectedIds: new Set(selection), difference }));
+      await get().commands.fetchUnreconciled();
+    }
   }
 }));
