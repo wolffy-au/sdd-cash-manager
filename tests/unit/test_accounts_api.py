@@ -16,6 +16,7 @@ from sdd_cash_manager.api.accounts import (
     _assert_no_control_chars,
     _ensure_parent_account_exists,
     _sanitize_search_term,
+    _validate_accounting_category_value,
     _validate_currency_value,
     _validate_name_value,
     _validate_text_field_no_special_chars,
@@ -39,6 +40,21 @@ def test_validate_name_value_rejects_disallowed_literal():
 def test_validate_currency_value_rejects_unknown():
     with pytest.raises(ValueError, match="unsupported currency"):
         _validate_currency_value("ZZZ")
+
+@pytest.mark.parametrize("value", ["ASSET", "asset", "Asset", "EXPENSE", "Revenue"])
+def test_validate_accounting_category_value_accepts_ui_supported_categories(value):
+    assert _validate_accounting_category_value(value) == value
+
+def test_validate_accounting_category_value_rejects_income():
+    # AccountingCategory.INCOME is a distinct member from .REVENUE in the
+    # canonical enum, but the account dialog and filter UI only know about
+    # REVENUE (labeled "Income"); INCOME must stay unreachable via the API.
+    with pytest.raises(ValueError, match="accounting_category must be one of"):
+        _validate_accounting_category_value("INCOME")
+
+def test_validate_accounting_category_value_rejects_unknown():
+    with pytest.raises(ValueError, match="accounting_category must be one of"):
+        _validate_accounting_category_value("NOT_A_CATEGORY")
 
 def test_validate_text_field_no_special_chars_rejects_invalid_sequence():
     with pytest.raises(ValueError, match="notes contain invalid characters"):
