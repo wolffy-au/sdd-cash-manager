@@ -67,4 +67,17 @@ describe('buildAccountTree', () => {
     expect(tree).toHaveLength(1);
     expect(tree[0].id).toBe('orphan');
   });
+
+  test('normalizes a Title Case accounting_category from the real backend to the uppercase AccountingCategory literal', () => {
+    // The live API returns "Asset"/"Expense" (Title Case), not the "ASSET"/"EXPENSE"
+    // literal FilterState and CATEGORY_ORDER key on -- without normalizing here,
+    // filterTree's default filter hides every real account (regression: #see spec.md).
+    const accounts = [
+      account({ id: 'assets', name: 'Assets', placeholder: true, accounting_category: 'Asset' as never }),
+      account({ id: 'checking', name: 'Checking', parent_account_id: 'assets', accounting_category: 'Asset' as never })
+    ];
+    const tree = buildAccountTree(accounts);
+    expect(tree[0].category).toBe('ASSET');
+    expect(tree[0].children![0].category).toBe('ASSET');
+  });
 });
