@@ -134,7 +134,10 @@ jobs:
     # quality-gate check on a develop push gets HTTP 403 ("Organization is not
     # allowed to access data from non main branches"). develop only changes via
     # PRs, which are already analysed, so skip the job on develop pushes.
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    # GitHub also withholds repository secrets from pull_request-triggered runs
+    # opened by Dependabot, even same-repo, so SONAR_TOKEN would be empty there;
+    # skip the job on those PRs rather than fail on a missing token.
+    if: (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]') || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
