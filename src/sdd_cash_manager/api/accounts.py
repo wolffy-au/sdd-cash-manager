@@ -105,22 +105,6 @@ def _validate_account_number_value(value: str | None) -> str | None:
         raise ValueError("account number contains invalid characters.")
     return normalized
 
-class AccountingCategory(str, Enum):
-    ASSET = "ASSET"
-    LIABILITY = "LIABILITY"
-    EQUITY = "EQUITY"
-    REVENUE = "REVENUE"
-    EXPENSE = "EXPENSE"
-
-class BankingProductType(str, Enum):
-    BANK = "BANK"
-    CREDIT_CARD = "CREDIT_CARD"
-    LOAN = "LOAN"
-    CASH = "CASH"
-    INVESTMENT = "INVESTMENT"
-    OTHER = "OTHER"
-    CHECKING = "BANK"
-
 class ActionType(str, Enum):
     ADJUSTMENT = "ADJUSTMENT"
     CORRECTION = "CORRECTION"
@@ -135,7 +119,7 @@ def _assert_no_control_chars(value: str, field_name: str) -> str:
 class AccountCreatePayload(BaseModel):
     name: NameField
     currency: CurrencyField
-    accounting_category: AccountingCategory
+    accounting_category: str
     banking_product_type: str
     account_number: AccountNumberField | None = None
     credit_limit: BalanceField | None = None
@@ -168,7 +152,7 @@ class AccountUpdatePayload(BaseModel):
     model_config = ConfigDict(extra="allow")
     name: NameField | None = None
     currency: CurrencyField | None = None
-    accounting_category: AccountingCategory | None = None
+    accounting_category: str | None = None
     banking_product_type: str | None = None
     account_number: AccountNumberField | None = None
     available_balance: BalanceField | None = None
@@ -243,7 +227,7 @@ def _build_account_creation_kwargs(
     return {
         "name": account_data.name,
         "currency": account_data.currency,
-        "accounting_category": account_data.accounting_category.value,
+        "accounting_category": account_data.accounting_category,
         "account_number": account_data.account_number,
         "banking_product_type": _normalize_banking_product_type(account_data.banking_product_type),
         "available_balance": _quantize_amount(account_data.available_balance),
