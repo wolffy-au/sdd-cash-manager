@@ -1,6 +1,6 @@
 ---
 title: Development Workflow and Tooling
-generated: 2026-12-01
+generated: 2026-12-12
 generator: claude-sonnet-5
 sources:
   - AGENTS.md
