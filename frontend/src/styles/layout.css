@@ -279,37 +279,16 @@ body {
 }
 
 /* ── Ledger layout ────────────────────────────────────────── */
-.ledger {
-  display: grid;
-  /* grid-template-columns set via inline style by useSplitPane */
-  gap: 0;
-  width: 100%;
-}
-
-.ledger__divider {
-  cursor: col-resize;
-  background: var(--ledger-panel-bdr);
-  border-radius: 3px;
-  margin: 0 2px;
-  align-self: stretch;
-  transition: background 0.15s;
-  flex-shrink: 0;
-}
-
-.ledger__divider:hover {
-  background: var(--accent);
-}
-
+/* Every tab (Accounts, each Register, Reconcile) is full-width —
+   there is no split pane; GnuCash-style, one view per tab. */
 .ledger__tree-panel,
 .ledger__register-panel {
   background: var(--ledger-panel-bg);
-  border: 1px solid var(--ledger-panel-bdr);
-  border-radius: 0.75rem;
   overflow: auto;
-  max-height: 68vh;
+  height: 100%;
 }
 
-/* Register tab: full-width, no border/radius (it's inside the workspace) */
+.ledger__tree-panel--full,
 .ledger__register-panel--full {
   border: none;
   border-radius: 0;

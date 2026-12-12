@@ -49,11 +49,12 @@ Replaced the `<ul>` + prev/next pagination with a **full table**:
 
 ### Ledger Feature (`features/ledger.tsx`)
 
-Major rewrite introducing three sub-systems:
+Major rewrite introducing two sub-systems:
 
-1. **Split pane**: tree and register panels separated by a draggable `ledger__divider`; width driven by `useSplitPane`.
-2. **Tab bar**: an Accounts tab (permanent) plus closeable per-account Register tabs. Opening a register tab from the tree (double-click or toolbar button) adds a tab; closing it returns focus to Accounts.
-3. **Toolbar awareness**: `LedgerToolbar` receives `tabType` and `canActOnSelected`; buttons are disabled/enabled accordingly. Reconcile button is also toggled active to reflect panel state.
+1. **Tab bar**: a fully-tabbed workspace, GnuCash-style — one view per tab, no split panes. An Accounts tab (permanent, tree only) plus closeable per-account Register tabs and a closeable Reconcile tab. Opening a register tab from the tree (double-click or toolbar button), or a Reconcile tab from the toolbar button, adds a tab; closing it returns focus to Accounts.
+2. **Toolbar awareness**: `LedgerToolbar` receives `tabType` and `canActOnSelected`; buttons are disabled/enabled accordingly. The toolbar itself is hidden while a Reconcile tab is active, since `ReconciliationFeature` carries its own controls.
+
+An earlier version of this feature used a draggable split pane (tree + register side by side on the Accounts tab, via a `useSplitPane` hook) and a side panel for reconciliation. Both were replaced with the tab model above so every view is reachable the same way, through the tab strip.
 
 Sample data uses a realistic multi-level hierarchy: Assets (Bank × 3, Investments × 2), Equity, Expenses (Groceries, Utilities, Dining, Auto × 2), Income, and Liabilities.
 
@@ -71,14 +72,6 @@ Each button uses an inline SVG icon (no icon-font dependency) and a text label b
 ### TabBar (`components/common/TabBar.tsx`) — new file
 
 Generic tab strip with ARIA `role="tablist"` / `role="tab"` / `aria-selected`. Closeable tabs render a `✕` button that fires `onClose` without triggering `onSelect`.
-
-### useSplitPane (`hooks/useSplitPane.ts`) — new file
-
-Drag-to-resize hook:
-- Reads initial width from `localStorage` (key is caller-supplied).
-- Clamps to configurable `min` / `max` px.
-- Attaches `mousemove` / `mouseup` listeners on `document` and sets `cursor: col-resize` on `body` during drag.
-- Persists final width to `localStorage` on `mouseup`.
 
 ---
 
@@ -158,13 +151,12 @@ A finance operator opens the application and immediately sees a GnuCash-inspired
 
 **Why this priority**: The ledger workspace is the primary entry point; delivering a polished layout first ensures every subsequent workflow feels consistent and intuitive.
 
-**Independent Test**: Load the workspace and verify the tree table, register table, split-pane divider, and tab bar all render; confirm expand/collapse, account selection, and double-click-to-register-tab all work without page reload.
+**Independent Test**: Load the workspace and verify the tree table, the tab bar, and the Accounts tab (tree only, full width — no split pane) all render; confirm expand/collapse, account selection, and double-click-to-register-tab all work without page reload.
 
 **Acceptance Scenarios**:
 
-1. **Given** the user has multiple accounts, **When** they click a disclosure triangle, **Then** child accounts collapse/expand in place and the selected account row is highlighted while the register panel remains unchanged.
-2. **Given** the user double-clicks a leaf account, **When** the action is processed, **Then** a closeable register tab opens and the toolbar switches to register context (Enter/Blank/Delete/Schedule buttons).
-3. **Given** the user drags the split-pane divider, **When** they release the mouse, **Then** the new width is persisted to `localStorage` and survives a page refresh.
+1. **Given** the user has multiple accounts, **When** they click a disclosure triangle, **Then** child accounts collapse/expand in place and the selected account row is highlighted.
+2. **Given** the user double-clicks a leaf account, **When** the action is processed, **Then** a closeable register tab opens full-width and the toolbar switches to register context (Enter/Blank/Delete/Schedule buttons).
 
 ---
 
@@ -203,7 +195,6 @@ A reviewer watches the difference stay above zero and receives contextual tips w
 - Large transaction sets (>1,000 rows): the register table currently renders all rows; virtualization should be added if scroll performance degrades.
 - Reconciliation API errors: guidance panel should show a retry prompt; network errors currently fall back to the reconciliation feature's own error handling.
 - Missing data (no statement snapshot): layout must not break; empty-state copy should guide the user.
-- Split pane on narrow viewports: the `min` clamp (160 px) prevents the tree from disappearing; register panel should remain usable.
 
 ---
 
@@ -211,12 +202,12 @@ A reviewer watches the difference stay above zero and receives contextual tips w
 
 ### Functional Requirements
 
-- **FR-001**: The application MUST render a GnuCash-inspired account tree table (Name / Type / Account Code / Total) and register table (Date / Num / Description / Transfer / R / Amount / Balance) with responsive split-pane layout.
+- **FR-001**: The application MUST render a GnuCash-inspired account tree table (Name / Type / Account Code / Total) and register table (Date / Num / Description / Transfer / R / Amount / Balance), each full-width in its own tab (no split pane) within a fully-tabbed workspace.
 - **FR-002**: The reconcile workspace MUST open as a tab from the toolbar Reconcile button and bind to view-model commands that call `/reconciliation/sessions`, `/reconciliation/sessions/unreconciled`, and `/reconciliation/sessions/{session_id}/transactions` without full-page reloads.
 - **FR-003**: The register MUST display reconciliation status per row (`R`, `c`, blank) and the reconciliation panel MUST surface `difference_status`, `remaining_uncleared`, and guidance text from the backend payload.
 - **FR-004**: The interface MUST use an MVVM-inspired pattern (React Query for server state + Zustand for local UI state + hooks) so business logic stays testable outside the DOM and the view updates declaratively. React Query owns account tree data; Zustand owns ephemeral UI state (selected account, register rows, tab list).
 - **FR-005**: The toolbar, tab bar, and tree disclosure buttons MUST carry semantic ARIA attributes (`role`, `aria-selected`, `aria-label`) and respect keyboard focus order.
-- **FR-006**: The split-pane divider MUST persist its position to `localStorage` and restore it on reload, clamped within configurable min/max bounds.
+- **FR-006**: ~~The split-pane divider MUST persist its position to `localStorage`...~~ Superseded: there is no split pane. Each tab (Accounts, Register, Reconcile) is full-width.
 - **FR-007**: The context-sensitive toolbar MUST switch button sets between Accounts context and Register context and disable inapplicable actions when no leaf account is selected.
 - **FR-008**: The New / Edit Account dialog MUST present a three-tab modal (General, More Properties, Opening Balance) with a parent-account tree picker, account type dropdown, currency display, colour selector, placeholder/hidden flags, balance limits, and opening balance with transfer-account selection. Edit mode pre-fills all fields from the selected account. On OK, the dialog MUST call `POST /accounts` (new) or `PATCH /accounts/{id}` (edit) and the account tree MUST refresh automatically via a reactive hook (e.g. React Query invalidation or SWR revalidation) when the backend confirms the change — no manual page reload.
 - **FR-009**: ~~A New Account Hierarchy wizard MUST guide users through 5 steps~~ **DEFERRED** — the Account Hierarchy Setup wizard is out of scope for this cycle. It will be specified as a separate feature once the account CRUD API (FR-008) is stable.
@@ -229,7 +220,6 @@ A reviewer watches the difference stay above zero and receives contextual tips w
 - **LedgerRow**: `{ id, date, num?, description, transfer?, reconciled?, amount, balance }` — extended with transaction number, transfer account, reconciliation flag, and running balance.
 - **Ledger Workspace ViewModel** (`useLedgerStore`): exposes `registerRows`, `selectedAccountId`, and `commands` (`expandAccount`, `selectRow`). Account tree data is owned by React Query (`useQuery(['accounts']`) and no longer held in Zustand; mutations invalidate the `accounts` query key to trigger automatic refetch.
 - **Reconciliation ViewModel**: manages statement balance input, unreconciled list, selected IDs, and difference insight metadata.
-- **useSplitPane**: encapsulates drag state, clamping, and localStorage persistence for the resizable divider.
 
 ---
 
@@ -238,15 +228,13 @@ A reviewer watches the difference stay above zero and receives contextual tips w
 | File | Change |
 |---|---|
 | `frontend/src/App.tsx` | Renders only `LedgerFeature`; no side panel — tabs are fully owned by the ledger feature |
-| `frontend/src/features/ledger.tsx` | Reconciliation opened as a closeable tab (`RECONCILE_TAB`) alongside Accounts/Register, not a side panel |
+| `frontend/src/features/ledger.tsx` | Fully-tabbed workspace — Accounts (tree only), Register, and Reconcile (`RECONCILE_TAB`) are each a full-width tab; no split pane, no side panel |
 | `frontend/src/types.ts` | Extended `AccountNode` and `LedgerRow` types |
 | `frontend/src/styles/layout.css` | Full CSS token system (dark + light), all new component class definitions |
-| `frontend/src/features/ledger.tsx` | Split-pane, tab bar, toolbar wiring, realistic sample data |
 | `frontend/src/components/ledger/AccountTree.tsx` | Flat-row table with expand/collapse, icons, Grand Total footer |
 | `frontend/src/components/ledger/Register.tsx` | Full table with R-status column, locale-formatted amounts, running balance |
-| `frontend/src/components/ledger/LedgerToolbar.tsx` | **New** — SVG icon toolbar, Accounts and Register variants |
+| `frontend/src/components/ledger/LedgerToolbar.tsx` | **New** — SVG icon toolbar, Accounts and Register variants; hidden while a Reconcile tab is active |
 | `frontend/src/components/common/TabBar.tsx` | **New** — generic ARIA tab strip with closeable tabs |
-| `frontend/src/hooks/useSplitPane.ts` | **New** — drag-to-resize hook with localStorage persistence |
 | `frontend/src/services/apiClient.ts` | Real reconciliation HTTP calls + backend↔frontend status/difference mapping |
 | `frontend/src/stores/reconciliationStore.ts` | Async commands calling `apiClient`, no hardcoded sample data |
 | `frontend/src/components/common/TabBar.tsx` | Roving-tabindex keyboard handling (Enter/Space/Arrow) per FR-005 |
