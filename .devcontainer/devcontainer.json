@@ -6,8 +6,7 @@
     "remoteUser": "devcontainer",
     "updateRemoteUserUID": true,
     "runArgs": [
-        "--network=host",
-        "--pids-limit=0"
+        "--network=host"
     ],
     "features": {
         "ghcr.io/devcontainers/features/common-utils:2": {
