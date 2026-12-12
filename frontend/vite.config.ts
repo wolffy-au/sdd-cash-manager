@@ -14,12 +14,12 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: true,
     rollupOptions: {
-      input: join(__dirname, 'index.html')
+      input: join(import.meta.dirname, 'index.html')
     }
   },
   resolve: {
     alias: {
-      '@': join(__dirname, 'src')
+      '@': join(import.meta.dirname, 'src')
     }
   }
 });
