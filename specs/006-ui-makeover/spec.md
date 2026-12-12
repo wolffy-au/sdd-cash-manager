@@ -2,7 +2,7 @@
 
 **Feature Branch**: `feature/006-ui-makeover`  
 **Created**: 2026-03-23  
-**Updated**: 2026-05-10  
+**Updated**: 2026-12-12  
 **Status**: Partially Implemented  
 **Input**: User description: "create a ui similar to gnucash ui look but with a much more intuitive feel using the best pattern suited for the project"
 
@@ -85,71 +85,42 @@ Drag-to-resize hook:
 
 ## Remaining Work (from reference screenshots)
 
-Three feature areas visible in the GnuCash reference screenshots (`specs/006-ui-makeover/screenshots/`) are **not yet implemented** and should be treated as the next implementation phase. A fourth area (the Account Hierarchy Setup Wizard) is a stretch goal deferred to a separate feature.
+Items 1–3 below (from the GnuCash reference screenshots in `specs/006-ui-makeover/screenshots/`) now
+have a working implementation (Phases 7–11 in `tasks.md`), each with a few documented gaps where the
+backend doesn't yet expose the data needed for full parity. Item 4 (the Account Hierarchy Setup Wizard)
+remains a stretch goal deferred to a separate feature.
 
-### 1. New / Edit Account Dialog (`account-new-*`, `account-edit-*`)
+### 1. New / Edit Account Dialog (`account-new-*`, `account-edit-*`) — implemented, with gaps
 
-A modal dialog with three tabs opened from the New and Edit toolbar buttons:
+`frontend/src/components/ledger/AccountDialog.tsx` delivers the 3-tab modal (General / More Properties /
+Opening Balance), wired to `POST /accounts/` and `PUT /accounts/{id}` via `useCreateAccount` /
+`useUpdateAccount`, with the parent-account tree picker, account type dropdowns, colour swatch, and
+placeholder/hidden checkboxes. Not implemented, because the backend has no supporting field or endpoint
+for them:
+- Smallest fraction (commodity value) dropdown
+- Auto interest transfer / Tax related checkboxes
+- "Include sub accounts" checkbox (More Properties tab)
+- Opening Balance tab's transfer-account radio group (equity vs. select account) — there is no
+  opening-balance-transaction endpoint to post it to, so the UI only collects balance + date
+- Dialog title showing the full account path — it shows just the account name
 
-**General tab**
-- Account name (text input, required)
-- Account code (text input — BSB/account number)
-- Description (text input)
-- Parent Account — inline tree picker showing the full account hierarchy with expand/collapse
-- Account Type — dropdown (Bank, Cash, Asset, Credit Card, Liability, Equity, Income, Expense, Stock, Mutual Fund, Currency, A/Receivable, A/Payable, Trading)
-- Security/currency — read-only display + "Select…" button (AUD Australian Dollar default)
-- Smallest fraction — dropdown (Use Commodity Value)
-- Account Colour — colour swatch + "Default" reset button
-- Notes — multi-line text area
-- Checkboxes: Placeholder, Hidden, Auto interest transfer, Tax related, Opening balance
+### 2. Filter Accounts Dialog (`accounts-filter-*`) — implemented, with one gap
 
-**More Properties tab**
-- Higher Balance Limit (number input)
-- Lower Balance Limit (number input)
-- Include sub accounts (checkbox)
+`frontend/src/components/ledger/FilterDialog.tsx` delivers the 2-tab modal (Account Type checkboxes +
+Select All/Clear All/Default, and the Other tab's show-hidden/zero-total/unused toggles), applied
+client-side via `frontend/src/lib/filterTree.ts` and persisted to `localStorage['account-filter']` via
+`useFilterState`. The account type list covers the five `AccountingCategory` values the backend models
+(Asset, Liability, Equity, Income, Expense) rather than GnuCash's finer `BankingProductType` breakdown.
+"Show unused accounts" is a pass-through (never excludes anything) because the backend doesn't expose a
+per-account transaction count to determine "unused" from.
 
-**Opening Balance tab** (New Account only)
-- Balance (number input, default 0.00)
-- Date (date picker, defaults to today)
-- Initial Balance Transfer — radio group:
-  - Use equity 'Opening Balances' account (default)
-  - Select transfer account (reveals account tree picker)
+### 3. Richer Account Tree Columns (`acount-register-2`) — implemented
 
-Both New and Edit use the same form; Edit pre-fills all fields from the selected account. The dialog title shows the full account path (e.g. `Assets:Bank and Cash Accounts:W Direct Debits`).
-
----
-
-### 2. Filter Accounts Dialog (`accounts-filter-*`)
-
-A two-tab modal opened from the Filter toolbar button:
-
-**Account Type tab**
-- Checkboxes for every account type: Bank, Cash, Asset, Credit Card, Liability, Stock, Mutual Fund, Currency, Income, Expense, Equity, A/Receivable, A/Payable, Trading
-- Select All / Clear All / Default buttons
-
-**Other tab**
-- Show hidden accounts (unchecked by default)
-- Show zero total accounts (checked by default)
-- Show unused accounts (checked by default)
-
-Filter state should be persisted (e.g. `localStorage`) and applied to the account tree view reactively.
-
----
-
-### 3. Richer Account Tree Columns (`acount-register-2`)
-
-The reference screenshot shows additional columns beyond Name / Type / Account Code / Total:
-
-| Column | Notes |
-|---|---|
-| Description | Free-text description stored on the account |
-| Last Reconcile Date | Date of most recent reconciliation (e.g. `20/11/2025`) |
-| Future Minimum | Projected minimum balance |
-| C | Account colour — shown as a coloured swatch (orange, green, red) in the row; clicking opens a colour picker |
-| H | Hidden flag — checkbox; toggling hides the account from the default view |
-| P | Placeholder flag — checkbox; toggling marks the account as a non-transactable group |
-
-The tab bar in that screenshot also shows non-Accounts tabs (Income & Expense, Balance Sheet, Dashboard) opened from a Reports menu — these are separate from the register tabs and represent a future reporting phase.
+`frontend/src/components/ledger/AccountTree.tsx` adds all six columns: Description (`account.notes`),
+Last Reconcile Date (renders `—` — no reconciliation-history-per-account endpoint yet), Future Minimum
+(always `—`, pending the Scheduled Transactions feature), C (`ColourSwatch`, `localStorage`-backed),
+H (checkbox, `PUT /accounts/{id}` via `useUpdateAccount`), and P (read-only). The Reports-menu tabs
+(Income & Expense, Balance Sheet, Dashboard) remain a future reporting phase, as noted below.
 
 ---
 
@@ -276,6 +247,23 @@ A reviewer watches the difference stay above zero and receives contextual tips w
 | `frontend/src/components/ledger/LedgerToolbar.tsx` | **New** — SVG icon toolbar, Accounts and Register variants |
 | `frontend/src/components/common/TabBar.tsx` | **New** — generic ARIA tab strip with closeable tabs |
 | `frontend/src/hooks/useSplitPane.ts` | **New** — drag-to-resize hook with localStorage persistence |
+| `frontend/src/services/apiClient.ts` | Real reconciliation HTTP calls + backend↔frontend status/difference mapping |
+| `frontend/src/stores/reconciliationStore.ts` | Async commands calling `apiClient`, no hardcoded sample data |
+| `frontend/src/components/common/TabBar.tsx` | Roving-tabindex keyboard handling (Enter/Space/Arrow) per FR-005 |
+| `frontend/src/services/accountsApi.ts` | **New** — typed Axios wrappers for `GET/POST/PUT/DELETE /accounts/` |
+| `frontend/src/lib/buildAccountTree.ts` | **New** — flat `AccountResponse[]` → hierarchical `AccountNode[]` |
+| `frontend/src/lib/filterTree.ts` | **New** — client-side account filtering per `FilterState` |
+| `frontend/src/hooks/useAccounts.ts` | **New** — React Query hooks: `useAccounts`, `useCreate/Update/DeleteAccount` |
+| `frontend/src/hooks/useFilterState.ts` | **New** — `localStorage`-backed filter state |
+| `frontend/src/hooks/useAccountColours.ts` | **New** — `localStorage`-backed per-account colour map |
+| `frontend/src/components/common/Modal.tsx` | **New** — focus-trapped accessible dialog wrapper |
+| `frontend/src/components/common/ColourSwatch.tsx` | **New** — colour picker + reset, used in the dialog and tree's C column |
+| `frontend/src/components/ledger/AccountDialog.tsx` | **New** — 3-tab New/Edit Account dialog (FR-008) |
+| `frontend/src/components/ledger/DeleteConfirmDialog.tsx` | **New** — delete confirmation (FR-008) |
+| `frontend/src/components/ledger/FilterDialog.tsx` | **New** — 2-tab Filter Accounts dialog (FR-010) |
+| `frontend/src/components/ledger/AccountTree.tsx` | Description/Last Reconcile/Future Minimum/C/H/P columns (FR-011) |
+| `frontend/src/main.tsx` | Wrapped in `QueryClientProvider` |
+| `frontend/tests/ui/fixtures.ts` | **New** — Playwright route mocks for `/accounts` and `/reconciliation` |
 
 ---
 

@@ -4,25 +4,38 @@ import { AccountNode, LedgerRow } from '../types';
 type LedgerCommands = {
   expandAccount: (id: string) => void;
   selectRow: (id: string) => void;
-  reorderTree: (direction: 'up' | 'down') => void;
 };
 
 export type LedgerStoreState = {
   selectedAccountId: string | null;
-  accountTree: AccountNode[];
   registerRows: LedgerRow[];
   isLoading: boolean;
+  accountDialogOpen: boolean;
+  accountDialogMode: 'create' | 'edit';
+  accountDialogInitial: AccountNode | null;
+  filterDialogOpen: boolean;
+  deleteDialogOpen: boolean;
   commands: LedgerCommands;
+  openAccountDialog: (mode: 'create' | 'edit', initial?: AccountNode | null) => void;
+  closeAccountDialog: () => void;
+  openFilterDialog: () => void;
+  closeFilterDialog: () => void;
+  openDeleteDialog: () => void;
+  closeDeleteDialog: () => void;
 };
 
 export const useLedgerStore = create<LedgerStoreState>((set) => ({
   selectedAccountId: null,
-  accountTree: [],
   registerRows: [],
   isLoading: false,
+  accountDialogOpen: false,
+  accountDialogMode: 'create',
+  accountDialogInitial: null,
+  filterDialogOpen: false,
+  deleteDialogOpen: false,
   commands: {
     expandAccount: (id) =>
-      set((state) => ({
+      set(() => ({
         selectedAccountId: id,
         isLoading: true
       })),
@@ -31,15 +44,12 @@ export const useLedgerStore = create<LedgerStoreState>((set) => ({
         registerRows: state.registerRows.map((row) =>
           row.id === id ? { ...row, description: `${row.description} (selected)` } : row
         )
-      })),
-    reorderTree: () => set((state) => ({ accountTree: [...state.accountTree].reverse(), isLoading: false }))
-  }
+      }))
+  },
+  openAccountDialog: (mode, initial = null) => set({ accountDialogOpen: true, accountDialogMode: mode, accountDialogInitial: initial }),
+  closeAccountDialog: () => set({ accountDialogOpen: false, accountDialogInitial: null }),
+  openFilterDialog: () => set({ filterDialogOpen: true }),
+  closeFilterDialog: () => set({ filterDialogOpen: false }),
+  openDeleteDialog: () => set({ deleteDialogOpen: true }),
+  closeDeleteDialog: () => set({ deleteDialogOpen: false })
 }));
-
-export const resetLedgerState = () =>
-  useLedgerStore.setState({
-    selectedAccountId: null,
-    accountTree: [],
-    registerRows: [],
-    isLoading: false
-  });
