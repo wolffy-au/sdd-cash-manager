@@ -6,13 +6,19 @@ type Props = {
   accountId: string;
   accountName: string;
   onClose: () => void;
+  onDeleted?: () => void;
 };
 
-const DeleteConfirmDialog: React.FC<Props> = ({ accountId, accountName, onClose }) => {
+const DeleteConfirmDialog: React.FC<Props> = ({ accountId, accountName, onClose, onDeleted }) => {
   const deleteAccount = useDeleteAccount();
 
   const handleConfirm = () => {
-    deleteAccount.mutate(accountId, { onSuccess: onClose });
+    deleteAccount.mutate(accountId, {
+      onSuccess: () => {
+        onDeleted?.();
+        onClose();
+      }
+    });
   };
 
   return (

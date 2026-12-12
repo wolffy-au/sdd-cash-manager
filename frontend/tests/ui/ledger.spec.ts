@@ -7,5 +7,5 @@ test('ledger tree renders and selects account', async ({ page }) => {
   const accountTree = page.getByTestId('account-tree');
   await expect(accountTree).toBeVisible();
   await page.getByText('Assets').click();
-  await expect(page.getByText('checking', { exact: false })).toBeVisible();
+  await expect(accountTree.getByText('checking', { exact: false })).toBeVisible();
 });

@@ -6,7 +6,7 @@ test('fetching unreconciled shows the discrepancy guidance panel', async ({ page
   await mockReconciliationApi(page);
   await page.goto('/', { waitUntil: 'networkidle' });
 
-  await page.getByText('Checking', { exact: true }).click();
+  await page.getByTestId('account-tree').getByText('Checking', { exact: true }).click();
   await page.getByRole('button', { name: 'Reconcile' }).click();
 
   await page.getByRole('button', { name: 'Fetch Unreconciled' }).click();
