@@ -157,6 +157,7 @@ A finance operator opens the application and immediately sees a GnuCash-inspired
 
 1. **Given** the user has multiple accounts, **When** they click a disclosure triangle, **Then** child accounts collapse/expand in place and the selected account row is highlighted.
 2. **Given** the user double-clicks a leaf account, **When** the action is processed, **Then** a closeable register tab opens full-width and the toolbar switches to register context (Enter/Blank/Delete/Schedule buttons).
+3. **Given** the account tree has finished loading, **When** the workspace first renders, **Then** a register tab for the first visible leaf account (post-filter, excluding hidden accounts) opens automatically, so a register is one click away without requiring a double-click to discover.
 
 ---
 
