@@ -1024,7 +1024,10 @@
           <value>47</value>
         </property>
         <property propertyDefinitionRef="propid-5">
-          <value>open</value>
+          <value>closed</value>
+        </property>
+        <property propertyDefinitionRef="propid-7">
+          <value>completed</value>
         </property>
         <property propertyDefinitionRef="propid-6">
           <value>https://github.com/wolffy-au/sdd-cash-manager/issues/47</value>
@@ -1089,7 +1092,7 @@
       <name>Accounts</name>
       <documentation>Generated bounded-context boundary for every element tagged `context: accounts` (GH #129) -- not hand-authored.</documentation>
       <properties>
-        <property propertyDefinitionRef="propid-7">
+        <property propertyDefinitionRef="propid-8">
           <value>true</value>
         </property>
         <property propertyDefinitionRef="propid-1">
@@ -1101,7 +1104,7 @@
       <name>Reconciliation</name>
       <documentation>Generated bounded-context boundary for every element tagged `context: reconciliation` (GH #129) -- not hand-authored.</documentation>
       <properties>
-        <property propertyDefinitionRef="propid-7">
+        <property propertyDefinitionRef="propid-8">
           <value>true</value>
         </property>
         <property propertyDefinitionRef="propid-1">
@@ -1113,7 +1116,7 @@
       <name>Transactions</name>
       <documentation>Generated bounded-context boundary for every element tagged `context: transactions` (GH #129) -- not hand-authored.</documentation>
       <properties>
-        <property propertyDefinitionRef="propid-7">
+        <property propertyDefinitionRef="propid-8">
           <value>true</value>
         </property>
         <property propertyDefinitionRef="propid-1">
@@ -1214,7 +1217,7 @@
     <relationship identifier="id-352c1b3017915a8a9b7c9ed8f99fc688" source="id-0003863e8c87574c847638cb403593de" target="id-dbdb6ec905c05e21a4d05555a1fb0241" xsi:type="Serving">
       <name>manages accounts and reconciles through</name>
       <properties>
-        <property propertyDefinitionRef="propid-8">
+        <property propertyDefinitionRef="propid-9">
           <value>HTTPS / JSON</value>
         </property>
       </properties>
@@ -1222,7 +1225,7 @@
     <relationship identifier="id-a99708b775c05325b43d0514c04d5256" source="id-f085f4607c745fa0833064cedc4d4bd8" target="id-dbdb6ec905c05e21a4d05555a1fb0241" xsi:type="Serving">
       <name>manages accounts and reconciles through</name>
       <properties>
-        <property propertyDefinitionRef="propid-8">
+        <property propertyDefinitionRef="propid-9">
           <value>HTTPS / JSON</value>
         </property>
       </properties>
@@ -1230,7 +1233,7 @@
     <relationship identifier="id-8a4ebd7f34f7594f908305f3101a3c6a" source="id-f085f4607c745fa0833064cedc4d4bd8" target="id-94ce0e784eea526db5bf2607037c4bb7" xsi:type="Access" accessType="ReadWrite">
       <name>reads from and writes to</name>
       <properties>
-        <property propertyDefinitionRef="propid-8">
+        <property propertyDefinitionRef="propid-9">
           <value>SQLAlchemy</value>
         </property>
       </properties>
@@ -1486,9 +1489,12 @@
       <name>gh-url</name>
     </propertyDefinition>
     <propertyDefinition identifier="propid-7" type="string">
-      <name>generated</name>
+      <name>gh-state-reason</name>
     </propertyDefinition>
     <propertyDefinition identifier="propid-8" type="string">
+      <name>generated</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="propid-9" type="string">
       <name>c4-technology</name>
     </propertyDefinition>
   </propertyDefinitions>

@@ -71,7 +71,8 @@
   name: GH-47 Remove template leftovers from specs/TECHNICAL.md
   props:
     gh-number: '47'
-    gh-state: open
+    gh-state: closed
+    gh-state-reason: completed
     gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/47
 - type: WorkPackage
   id: wp-research-survey-reusable-gnucash-related-gh-49
