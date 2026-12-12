@@ -3,16 +3,21 @@ import { ACCOUNTING_CATEGORY_LABELS, AccountingCategory, AccountNode, BANKING_PR
 
 const CATEGORY_ORDER: AccountingCategory[] = ['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE'];
 
+/* The backend returns accounting_category Title Case ("Asset"), but FilterState,
+   CATEGORY_ORDER, and ACCOUNTING_CATEGORY_LABELS all key on the uppercase
+   AccountingCategory literal ("ASSET"); normalize once here at the boundary. */
+const normalizeCategory = (raw: string): AccountingCategory => raw.toUpperCase() as AccountingCategory;
+
 const typeLabel = (account: AccountResponse): string =>
   account.placeholder
-    ? ACCOUNTING_CATEGORY_LABELS[account.accounting_category as AccountingCategory] ?? account.accounting_category
+    ? ACCOUNTING_CATEGORY_LABELS[normalizeCategory(account.accounting_category)] ?? account.accounting_category
     : BANKING_PRODUCT_TYPE_LABELS[account.banking_product_type as BankingProductType] ?? account.banking_product_type ?? '';
 
 const toNode = (account: AccountResponse): AccountNode => ({
   id: account.id,
   name: account.name,
   type: typeLabel(account),
-  category: account.accounting_category as AccountingCategory,
+  category: normalizeCategory(account.accounting_category),
   code: account.account_number ?? undefined,
   balance: Number(account.hierarchy_balance),
   placeholder: account.placeholder,
@@ -25,10 +30,10 @@ const toNode = (account: AccountResponse): AccountNode => ({
 
 const sortSiblings = (nodes: AccountNode[], accountsById: Map<string, AccountResponse>): AccountNode[] =>
   [...nodes].sort((a, b) => {
-    const categoryA = accountsById.get(a.id)?.accounting_category as AccountingCategory | undefined;
-    const categoryB = accountsById.get(b.id)?.accounting_category as AccountingCategory | undefined;
-    const rankA = categoryA ? CATEGORY_ORDER.indexOf(categoryA) : CATEGORY_ORDER.length;
-    const rankB = categoryB ? CATEGORY_ORDER.indexOf(categoryB) : CATEGORY_ORDER.length;
+    const rawA = accountsById.get(a.id)?.accounting_category;
+    const rawB = accountsById.get(b.id)?.accounting_category;
+    const rankA = rawA ? CATEGORY_ORDER.indexOf(normalizeCategory(rawA)) : CATEGORY_ORDER.length;
+    const rankB = rawB ? CATEGORY_ORDER.indexOf(normalizeCategory(rawB)) : CATEGORY_ORDER.length;
     if (rankA !== rankB) return rankA - rankB;
     return a.name.localeCompare(b.name);
   });
