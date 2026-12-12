@@ -56,6 +56,19 @@ def test_validate_accounting_category_value_rejects_unknown():
     with pytest.raises(ValueError, match="accounting_category must be one of"):
         _validate_accounting_category_value("NOT_A_CATEGORY")
 
+def test_account_update_payload_accepts_none_accounting_category():
+    # accounting_category is optional on an update; explicitly passing None
+    # (as opposed to omitting the field) must short-circuit the validator
+    # rather than reject it as an unsupported category.
+    payload = AccountUpdatePayload(accounting_category=None)
+    assert payload.accounting_category is None
+
+def test_account_update_payload_validates_non_none_accounting_category():
+    payload = AccountUpdatePayload(accounting_category="EXPENSE")
+    assert payload.accounting_category == "EXPENSE"
+    with pytest.raises(ValueError, match="accounting_category must be one of"):
+        AccountUpdatePayload(accounting_category="INCOME")
+
 def test_validate_text_field_no_special_chars_rejects_invalid_sequence():
     with pytest.raises(ValueError, match="notes contain invalid characters"):
         _validate_text_field_no_special_chars("invalid<>", "notes", "notes contain invalid characters")
