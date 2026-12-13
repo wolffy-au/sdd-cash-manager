@@ -9,7 +9,9 @@ set -euo pipefail
 # 9p/drvfs-mounted workspace, git's ownership check fails without it:
 #   fatal: detected dubious ownership in repository at '...'
 # Belt-and-suspenders: postStartCommand still sets it too, for later shells.
-git config --global --add safe.directory "$(pwd)"
+git config --global --replace-all --fixed-value safe.directory "$(pwd)" "$(pwd)"
+
+readonly DONE_MSG="✅ Done"
 
 # Function to run a command and show logs only on error
 run_command() {
@@ -21,7 +23,7 @@ run_command() {
     output=$(eval "$command_to_run" 2>&1) || exit_code=$?
     exit_code=${exit_code:-0}
 
-    if [ $exit_code -ne 0 ]; then
+    if [[ $exit_code -ne 0 ]]; then
         echo -e "\033[0;31m[ERROR] Command failed (Exit Code $exit_code): $command_to_run\033[0m" >&2
         echo -e "\033[0;31m$output\033[0m" >&2
 
@@ -30,17 +32,19 @@ run_command() {
 }
 
 # Prints the tag_name of a GitHub repo's latest release, or nothing if it
-# can't be resolved.
+# can't be resolved. jq reads the whole response: `grep -m1` exits at the first
+# match and closes the pipe while curl is still writing a large release body,
+# so curl fails with (23) "Failure writing output" and pipefail fails the lookup.
 github_latest_release_tag() {
     local repo="$1"   # e.g. github/spec-kit
     curl -fsSL --proto "=https" --proto-redir "=https" "https://api.github.com/repos/${repo}/releases/latest" \
-        | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/'
+        | jq -er '.tag_name'
 }
 
 # Installing UV (Python package manager)
 echo -e "\n🐍 Installing UV - Python Package Manager..."
 run_command "pip install uv"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 # Installing Poetry (Python package manager)
 echo -e "\n🐍 Installing Poetry - Python Package Manager..."
@@ -48,21 +52,21 @@ run_command "pip install poetry"
 # Poetry 2.x dropped `export` as a built-in; scripts/vuln_audit_weekly.sh exports
 # the locks to requirements files for pip-audit.
 run_command "pip install poetry-plugin-export"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 # Installing CLI-based AI Agents
 
 echo -e "\n🤖 Installing Copilot CLI..."
 run_command "npm install -g @github/copilot@latest"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 echo -e "\n🤖 Installing Claude CLI..."
 run_command "curl -fsSL https://claude.ai/install.sh | bash"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 echo -e "\n🤖 Installing herdr..."
 run_command "curl -fsSL https://herdr.dev/install.sh | sh"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 echo -e "\n🤖 Installing Specify CLI (latest release)..."
 SPEC_KIT_TAG=$(github_latest_release_tag "github/spec-kit") || SPEC_KIT_TAG=""
@@ -72,7 +76,7 @@ if [[ -z "$SPEC_KIT_TAG" ]]; then
 else
     run_command "uv tool install --force specify-cli --from git+https://github.com/github/spec-kit.git@${SPEC_KIT_TAG}"
 fi
-echo "✅ Done"
+echo "$DONE_MSG"
 
 # ── Spec Kit scaffolding: regenerate to match the installed CLI ──────────────
 # .specify/{templates,scripts,integrations} and .claude/skills/speckit-* are
@@ -169,7 +173,7 @@ if [[ -f "$SPECKIT_MANIFEST" ]]; then
     # check that causes it. If a run is ever interrupted mid-write, restore
     # with:
     #   git checkout -- .claude/skills/ .claude/agents/ .specify/integration.json .specify/integrations/claude.manifest.json
-    sudo env PATH="$PATH" HOME="$HOME" specify integration upgrade claude --script sh \
+    sudo env PATH="$PATH" HOME="$HOME" specify integration upgrade claude --script sh --force \
         || echo "⚠️  'specify integration upgrade' did not complete cleanly — run 'specify integration status'."
 else
     # Fresh clone (scaffolding is git-ignored and absent) → scaffold from bundled assets.
@@ -204,16 +208,16 @@ if [[ "$NEW_VERSION" != "none" && "$NEW_VERSION" != "$LOCKED_VERSION" ]]; then
         exit 1
     fi
 fi
-echo "✅ Done"
+echo "$DONE_MSG"
 
 # Installing PlantUML
 echo -e "\n🌱 Installing PlantUML..."
 run_command "sudo apt-get update"
 run_command "sudo apt-get install -y plantuml"
 run_command "sudo curl -L https://github.com/plantuml/plantuml/releases/latest/download/plantuml.jar -o /usr/share/plantuml/plantuml.jar"
-echo "✅ Done"
+echo "$DONE_MSG"
 
-if [ -f "$WORKSPACE_DIR/frontend/package.json" ]; then
+if [[ -f "$WORKSPACE_DIR/frontend/package.json" ]]; then
     # frontend/node_modules is a named Docker volume (see "mounts" in
     # devcontainer.json), so npm writes to the container's filesystem rather
     # than crawling over 9p/drvfs. A symlink to ~/.cache doesn't work: npm
@@ -224,10 +228,30 @@ if [ -f "$WORKSPACE_DIR/frontend/package.json" ]; then
     (
         cd "$WORKSPACE_DIR/frontend"
         npm config set bin-links false
-        npm install
-        node ./node_modules/playwright/cli.js install --with-deps chromium
+        # --ignore-scripts: no lifecycle script here needs to run — esbuild's
+        # prebuilt binary resolves via optionalDependencies, and Playwright's
+        # browsers are installed explicitly below via its CLI, not postinstall.
+        npm install --ignore-scripts
+
+        # Playwright is not in CI or the gate scripts yet, so a failure here
+        # warns and lets the rest of this script run rather than aborting it.
+        # The two halves of `install --with-deps` run separately, each bounded
+        # and with stdin closed, so a hang names the half that hung. Observed:
+        # apt-get installed every package, then never exited (no End-Date in
+        # /var/log/apt/history.log) until a single 15m timeout killed it.
+        local_node="$(command -v node)"   # sudo's secure_path lacks nvm's node
+        if ! timeout 10m sudo env DEBIAN_FRONTEND=noninteractive \
+                "$local_node" ./node_modules/playwright/cli.js install-deps chromium </dev/null; then
+            echo -e "\033[0;33m⚠️  Playwright system dependencies failed or timed out after 10m." >&2
+            echo -e "    Retry: cd frontend && sudo env DEBIAN_FRONTEND=noninteractive \"\$(command -v node)\" ./node_modules/playwright/cli.js install-deps chromium\033[0m" >&2
+        fi
+        # Already-installed browsers (~/.cache is a volume) make this a no-op.
+        if ! timeout 10m node ./node_modules/playwright/cli.js install chromium </dev/null; then
+            echo -e "\033[0;33m⚠️  Playwright Chromium download failed or timed out after 10m." >&2
+            echo -e "    Retry: cd frontend && node ./node_modules/playwright/cli.js install chromium\033[0m" >&2
+        fi
     )
-    echo "✅ Done"
+    echo "$DONE_MSG"
 fi
 
 # Architecture-model tooling: frictionless-architect's modelling-specification
@@ -235,18 +259,18 @@ fi
 # scripts/model.sh and the model-archimate / diagram-* skills.
 echo -e "\n🏛️  Installing architecture-model tooling..."
 run_command "poetry install --directory \"$WORKSPACE_DIR/architecture\" --no-interaction"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 # Installing commitizen
 echo -e "\n🛠️ Installing commitizen..."
 run_command "pip install commitizen"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 # Installing SonarQube Scanner dependencies
 echo -e "\n🔍 Installing SonarQube Scanner..."
 run_command "sudo apt-get update && sudo apt-get install -y default-jre"
 run_command "sudo apt-get install -y libatk1.0-0 at-spi2-common libatk-bridge2.0-0 libgtk-3-0 libgtk-4-1 libgdk-pixbuf-xlib-2.0-0 libasound2 libasound2-data libcups2 libx11-xcb1 libxcomposite1 libxrandr2 libxss1 libwayland-client0 libwayland-egl1 libxdamage1 libxkbcommon0 libxshmfence1 libdbus-1-3 libdrm2 libegl1 libgbm1 libgl1-mesa-dri libgstreamer1.0-0"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 # Installing Snyk CLI
 echo -e "\n🔒 Installing Snyk CLI..."
@@ -255,7 +279,7 @@ echo -e "\n🔒 Installing Snyk CLI..."
 # `bin-links=false` (set for the drvfs frontend install) would otherwise
 # leave no `snyk` on PATH.
 run_command "npm install -g --bin-links=true --allow-scripts=snyk snyk@latest"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 # Installing Claude Code Skills
 # Skills are pulled from each project's latest GitHub *release* tag (not a
@@ -299,12 +323,12 @@ install_skill_from_release() {
 
 install_skill_from_release "JuliusBrussee/caveman" "skills/caveman" ".claude/skills/caveman" "caveman"
 install_skill_from_release "REMvisual/claude-handoff" "skills/handoff" ".claude/skills/session-handoff" "session-handoff"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 # Installing project dependencies (all groups — tests, lint, docs, dev, wiki)
 echo -e "\n📦 Installing project dependencies..."
 run_command "poetry install --all-groups --no-interaction"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 # Installing Git Hooks
 echo -e "\n🪝 Installing Git Hooks..."
@@ -327,7 +351,7 @@ if [[ ! -L .git/hooks ]]; then
     run_command "ln -s \"$NATIVE_HOOKS_DIR\" .git/hooks"
 fi
 run_command "pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg"
-echo "✅ Done"
+echo "$DONE_MSG"
 
 echo -e "\n🧹 Cleaning cache..."
 run_command "sudo apt-get autoclean"
