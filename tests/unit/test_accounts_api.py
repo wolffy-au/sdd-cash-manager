@@ -103,9 +103,11 @@ def test_ensure_parent_account_exists_branch(monkeypatch):
     assert _ensure_parent_account_exists(
         cast(AccountService, _StubAccountService(None)), None
     ) is None
+    service = cast(AccountService, _StubAccountService(None))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         _ensure_parent_account_exists(
-            cast(AccountService, _StubAccountService(None)), uuid4()
+            service, account_id
         )
     assert excinfo.value.status_code == 400
 
@@ -133,24 +135,22 @@ class _ErrorAccountService:
 
 def test_create_account_value_error():
     payload = _build_account_payload()
+    account_service = cast(AccountService, _ErrorAccountService(ValueError("bad input")))
     with pytest.raises(HTTPException) as excinfo:
         create_account(
             payload,
-            account_service=cast(
-                AccountService, _ErrorAccountService(ValueError("bad input"))
-            ),
+            account_service=account_service,
         )
     assert excinfo.value.status_code == 400
     assert "bad input" in excinfo.value.detail
 
 def test_create_account_runtime_error():
     payload = _build_account_payload()
+    account_service = cast(AccountService, _ErrorAccountService(RuntimeError("boom")))
     with pytest.raises(HTTPException) as excinfo:
         create_account(
             payload,
-            account_service=cast(
-                AccountService, _ErrorAccountService(RuntimeError("boom"))
-            ),
+            account_service=account_service,
         )
     assert excinfo.value.status_code == 500
 
@@ -252,13 +252,13 @@ def test_update_account_returns_error_for_unsupported_field():
             assert "foo" in kwargs
             raise ValueError("Cannot update unsupported field 'foo'.")
 
+    account_service = cast(AccountService, UnsupportedFieldService())
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         update_account(
-            uuid4(),
+            account_id,
             payload,
-            account_service=cast(
-                AccountService, UnsupportedFieldService()
-            ),
+            account_service=account_service,
         )
     assert excinfo.value.status_code == 400
     assert "Cannot update unsupported field 'foo'." in str(excinfo.value.detail)
@@ -279,13 +279,13 @@ def test_update_account_returns_error_for_unsupported_field():
 )
 def test_update_account_validation_errors_surface(error_message):
     payload = _build_update_payload()
+    account_service = cast(AccountService, _ErrorAccountService(ValueError(error_message)))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         update_account(
-            uuid4(),
+            account_id,
             payload,
-            account_service=cast(
-                AccountService, _ErrorAccountService(ValueError(error_message))
-            ),
+            account_service=account_service,
         )
     assert excinfo.value.status_code == 400
     assert error_message in str(excinfo.value.detail)
@@ -323,52 +323,49 @@ class _UnsupportedFieldPayload(AccountUpdatePayload):
 
 def test_adjust_account_balance_no_change():
     payload = _build_balance_payload()
+    transaction_service = cast(TransactionService, _TransactionStub(result=None))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         adjust_account_balance(
-            uuid4(),
+            account_id,
             payload,
-            transaction_service=cast(
-                TransactionService, _TransactionStub(result=None)
-            ),
+            transaction_service=transaction_service,
         )
     assert excinfo.value.status_code == 400
     assert "No adjustment needed" in excinfo.value.detail
 
 def test_adjust_account_balance_value_error():
     payload = _build_balance_payload()
+    transaction_service = cast(TransactionService, _TransactionStub(exc=ValueError("bad")))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         adjust_account_balance(
-            uuid4(),
+            account_id,
             payload,
-            transaction_service=cast(
-                TransactionService,
-                _TransactionStub(exc=ValueError("bad")),
-            ),
+            transaction_service=transaction_service,
         )
     assert excinfo.value.status_code == 400
 
 def test_adjust_account_balance_runtime_error():
     payload = _build_balance_payload()
+    transaction_service = cast(TransactionService, _TransactionStub(exc=RuntimeError("boom")))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         adjust_account_balance(
-            uuid4(),
+            account_id,
             payload,
-            transaction_service=cast(
-                TransactionService,
-                _TransactionStub(exc=RuntimeError("boom")),
-            ),
+            transaction_service=transaction_service,
         )
     assert excinfo.value.status_code == 500
 
 def test_adjust_account_balance_generic_error():
     payload = _build_balance_payload()
+    transaction_service = cast(TransactionService, _TransactionStub(exc=TypeError("oops")))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         adjust_account_balance(
-            uuid4(),
+            account_id,
             payload,
-            transaction_service=cast(
-                TransactionService,
-                _TransactionStub(exc=TypeError("oops")),
-            ),
+            transaction_service=transaction_service,
         )
     assert excinfo.value.status_code == 500

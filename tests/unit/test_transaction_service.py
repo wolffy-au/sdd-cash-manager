@@ -50,7 +50,7 @@ def mock_uuid(monkeypatch):
     monkeypatch.setattr(uuid, 'uuid4', MagicMock(side_effect=uuids_list))
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def db_session():
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(bind=engine)
