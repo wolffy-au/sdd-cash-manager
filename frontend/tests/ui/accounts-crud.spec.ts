@@ -32,5 +32,5 @@ test('deleting an account removes its row from the tree', async ({ page }) => {
   await page.getByRole('button', { name: 'Delete' }).click();
   await page.getByRole('button', { name: 'OK', exact: true }).click();
 
-  await expect(page.getByText('Checking', { exact: true })).not.toBeVisible();
+  await expect(page.getByTestId('account-tree').getByText('Checking', { exact: true })).not.toBeVisible();
 });

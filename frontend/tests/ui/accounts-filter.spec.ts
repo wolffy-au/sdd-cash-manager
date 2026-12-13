@@ -14,7 +14,7 @@ test('filtering by account type hides and restores rows, and persists across rel
   await expect(page.getByText('Expenses', { exact: true })).not.toBeVisible();
 
   await page.getByRole('button', { name: 'Filter' }).click();
-  await page.getByRole('button', { name: 'Default' }).click();
+  await page.getByRole('dialog', { name: 'Filter Accounts' }).getByRole('button', { name: 'Default' }).click();
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByText('Expenses', { exact: true })).toBeVisible();
 
