@@ -67,19 +67,17 @@ async def create_manual_balance_adjustment(
         logger.warning("Adjustment request failed for account %s: %s", account_id, exc)
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except RuntimeError as exc:
-        logger.error(
+        logger.exception(
             "Runtime failure creating balance adjustment for account %s: %s",
             account_id,
             exc,
-            exc_info=True,
         )
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)) from exc
     except Exception as exc:
-        logger.error(
+        logger.exception(
             "Unexpected error during balance adjustment for account %s: %s",
             account_id,
             exc,
-            exc_info=True,
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
