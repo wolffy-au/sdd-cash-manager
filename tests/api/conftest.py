@@ -65,7 +65,7 @@ async def authenticated_headers(api_security_enabled: bool) -> dict[str, str]:
         headers["Authorization"] = f"Bearer {token}"
     return headers
 
-@pytest.fixture(scope="function", autouse=True)
+@pytest.fixture(autouse=True)
 def cleanup_sqlite_db_file() -> Generator[None, None, None]:
     """Ensure the disk-backed SQLite database is recreated before each API test."""
     db_path = Path("sdd_cash_manager.db")

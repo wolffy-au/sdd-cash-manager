@@ -24,7 +24,8 @@ def test_track_account_and_mark_dirty():
     # Mark a tracked field as dirty
     mgr.mark_dirty(account_id, "available_balance", 150.0)
     s = mgr.get_state(account_id)
-    assert s is not None and s.has_unsaved_changes
+    assert s is not None
+    assert s.has_unsaved_changes
     changes = s.get_changes()
     assert "available_balance" in changes
     assert changes["available_balance"] == (100.0, 150.0)
@@ -68,10 +69,12 @@ def test_persist_and_discard_changes():
     # Mark dirty again and then discard
     mgr.mark_dirty(tx_id, "amount", 30.0)
     st3 = mgr.get_state(tx_id)
-    assert st3 is not None and st3.has_unsaved_changes
+    assert st3 is not None
+    assert st3.has_unsaved_changes
     mgr.discard_changes(tx_id)
     st4 = mgr.get_state(tx_id)
-    assert st4 is not None and not st4.has_unsaved_changes
+    assert st4 is not None
+    assert not st4.has_unsaved_changes
     # value reverts to previously persisted value 20.0
     assert st4.original_values["amount"] == 20.0
 
@@ -118,7 +121,8 @@ def test_entry_and_transaction_transitions_and_clear_all():
     assert e.lifecycle_state == EntryLifecycleState.DRAFT
     assert mgr.transition_entry_state("e1", EntryLifecycleState.PENDING)
     st = mgr.get_state("e1")
-    assert st is not None and st.lifecycle_state == EntryLifecycleState.PENDING
+    assert st is not None
+    assert st.lifecycle_state == EntryLifecycleState.PENDING
     # Invalid transition from PENDING -> DRAFT
     with pytest.raises(ValueError):
         mgr.transition_entry_state("e1", EntryLifecycleState.DRAFT)
@@ -128,7 +132,8 @@ def test_entry_and_transaction_transitions_and_clear_all():
     assert t.lifecycle_state == TransactionLifecycleState.DRAFT
     assert mgr.transition_transaction_state("t1", TransactionLifecycleState.PENDING)
     stt = mgr.get_state("t1")
-    assert stt is not None and stt.lifecycle_state == TransactionLifecycleState.PENDING
+    assert stt is not None
+    assert stt.lifecycle_state == TransactionLifecycleState.PENDING
     with pytest.raises(ValueError):
         mgr.transition_transaction_state("t1", TransactionLifecycleState.DRAFT)
 

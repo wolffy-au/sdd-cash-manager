@@ -76,7 +76,7 @@ def _assert_update_error(
     return cause
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def db_session():
     engine = create_engine(
         "sqlite:///:memory:",
