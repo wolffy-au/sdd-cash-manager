@@ -19,6 +19,15 @@ run_quiet "pre-commit checks"    poetry run scripts/pre_commit_checks.sh
 run_quiet "layer boundaries"      python scripts/check_layer_boundaries.py
 run_quiet "api tests" poetry run scripts/run_api_tests.sh
 
+# Frontend UI harness (Vitest + Playwright). node_modules is a named Docker
+# volume in the devcontainer (not the drvfs-mounted workspace), so `npm`
+# writes to the container filesystem and `install --with-deps` can chmod.
+if [ -f frontend/package.json ]; then
+    run_quiet "frontend: npm ci" bash -c 'cd frontend && npm ci'
+    run_quiet "frontend: playwright install" bash -c 'cd frontend && node ./node_modules/playwright/cli.js install --with-deps chromium'
+    run_quiet "frontend: test:ui (vitest + playwright)" bash -c 'cd frontend && npm run test:ui'
+fi
+
 # --- Code Quality Checks ---
 # poetry run pysonar --sonar-token=<token> --exclude .git || true
 
