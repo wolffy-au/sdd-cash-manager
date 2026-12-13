@@ -54,7 +54,18 @@ agent's branch back onto the real target branch itself once they finish.
 2. Work through `RELEASE.md` §1–§10 in order:
    - §1 branch sync; the `develop` → `main` merge is made via a PR that a **human** merges
      (see step 4, the human merge gate) — never merge into `main` yourself
-   - §2 SonarCloud: no `OPEN` issues — hard gate
+   - §2 SonarCloud: no `OPEN` issues — hard gate, but query the `main` branch's own
+     analysis only to see whether it's current, not as a verdict: `main` only gets
+     re-scanned when a PR targeting it runs CI, so right after `develop` picks up fixes
+     for issues `main` was last scanned with, `main`'s analysis is stale and will still
+     list them as `OPEN` even though they're already gone from the code. (`develop`
+     itself has no standalone analysis — it's a SonarCloud "SHORT" branch, scanned only
+     as part of a PR's CI.) Before treating any listed issue as real, check whether its
+     file:line still matches on `develop` (`git log`/`git show` for the fixing commit, or
+     just read the current code) — if the code's already fixed, it's a stale reading, not
+     a gate failure, and `quality-uplift` would just redo already-done work. The
+     authoritative, current-code check is the `develop` → `main` PR's own SonarCloud
+     quality-gate CI check, which step 4 already waits on before the human merge
    - §3 Snyk (run locally; CI doesn't) + Dependabot: no open high/critical — hard gate.
      A scan that fails on account quota rather than findings goes to the human
    - §4 doc/spec refresh: hand back for `docs-uplift` and `spec-alignment`;
