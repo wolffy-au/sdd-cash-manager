@@ -1,6 +1,6 @@
 [project]
 name = "sdd-cash-manager"
-version = "0.5.0"
+version = "0.6.0"
 description = "A project for managing cash movements and reconciliation."
 authors = [
     { name = "Stephan Borg", email = "wolffborg1@gmail.com" }
