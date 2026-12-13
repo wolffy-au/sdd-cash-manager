@@ -1,0 +1,35 @@
+@startuml
+!include <archimate/Archimate>
+
+title Business Process Cooperation
+
+Business_Actor(e_iddbdb6ec905c05e, "Account Holder") {
+  Business_Process(e_id4b0befe2db4452, "Manage Accounts")
+  Business_Process(e_id975ce15c98485c, "Record Transaction")
+  Business_Process(e_id5f59183ff59654, "Adjust Balance")
+  Business_Process(e_idfd75c613b70257, "Reconcile Account")
+}
+Business_Object(e_idb733a6972bd55c, "Account")
+Business_Object(e_idf75056a9661050, "Bank Statement")
+Business_Object(e_idf518e8450e9951, "Reconciliation Record") {
+  Business_Object(e_id13350d69d47e52, "Transaction")
+}
+Application_Service(e_id14835e094bac52, "Account Management Service")
+Application_Service(e_idc7da9543adcc54, "Transaction Entry Service")
+Application_Service(e_id4bf5c804e42c50, "Balance Adjustment Service")
+Application_Service(e_ide8c879bb172f5c, "Reconciliation Service")
+
+Rel_Triggering_Right(e_id975ce15c98485c, e_idfd75c613b70257, "")
+Rel_Access_rw(e_id4b0befe2db4452, e_idb733a6972bd55c, "")
+Rel_Access_w(e_id975ce15c98485c, e_id13350d69d47e52, "")
+Rel_Access_w(e_id5f59183ff59654, e_id13350d69d47e52, "")
+Rel_Access_r(e_idfd75c613b70257, e_idf75056a9661050, "")
+Rel_Access_rw(e_idfd75c613b70257, e_id13350d69d47e52, "")
+Rel_Access_w(e_idfd75c613b70257, e_idf518e8450e9951, "")
+Rel_Association(e_id13350d69d47e52, e_idb733a6972bd55c, "debits / credits")
+Rel_Serving_Up(e_id14835e094bac52, e_id4b0befe2db4452, "")
+Rel_Serving_Up(e_idc7da9543adcc54, e_id975ce15c98485c, "")
+Rel_Serving_Up(e_id4bf5c804e42c50, e_id5f59183ff59654, "")
+Rel_Serving_Up(e_ide8c879bb172f5c, e_idfd75c613b70257, "")
+
+@enduml

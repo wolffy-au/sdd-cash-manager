@@ -186,6 +186,29 @@ def test_create_manual_balance_adjustment_integration_server_error():
         assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
         assert response.json() == {"detail": "An internal error occurred during balance adjustment."}
 
+def test_create_manual_balance_adjustment_integration_runtime_error():
+    payload = {
+        "target_balance": "1500.00",
+        "effective_date": "2026-03-31",
+        "submitted_by_user_id": TEST_USER_ID,
+    }
+
+    # A RuntimeError from the service (e.g. a persistence failure) should surface
+    # as a 500 carrying the error's own message, distinctly from the generic
+    # "unexpected error" branch used for other exception types.
+    with patch.object(
+        MockManualBalanceAdjustmentService,
+        "create_adjustment",
+        side_effect=RuntimeError("Failed to persist adjustment transaction"),
+    ):
+        response = client.post(
+            f"/accounts/{TEST_ACCOUNT_ID}/adjust-balance",
+            json=payload,
+            headers=auth_headers(),
+        )
+        assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+        assert response.json() == {"detail": "Failed to persist adjustment transaction"}
+
 def test_create_manual_balance_adjustment_invalid_date_validation_error():
     # Pydantic validation for effective_date occurs before service call
     payload = {

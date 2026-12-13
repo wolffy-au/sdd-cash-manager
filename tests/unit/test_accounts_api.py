@@ -10,14 +10,13 @@ from fastapi import HTTPException
 from sdd_cash_manager.api import accounts
 from sdd_cash_manager.api.accounts import (
     AccountCreatePayload,
-    AccountingCategory,
     AccountUpdatePayload,
     ActionType,
     BalanceAdjustmentPayload,
-    BankingProductType,
     _assert_no_control_chars,
     _ensure_parent_account_exists,
     _sanitize_search_term,
+    _validate_accounting_category_value,
     _validate_currency_value,
     _validate_name_value,
     _validate_text_field_no_special_chars,
@@ -41,6 +40,34 @@ def test_validate_name_value_rejects_disallowed_literal():
 def test_validate_currency_value_rejects_unknown():
     with pytest.raises(ValueError, match="unsupported currency"):
         _validate_currency_value("ZZZ")
+
+@pytest.mark.parametrize("value", ["ASSET", "asset", "Asset", "EXPENSE", "Revenue"])
+def test_validate_accounting_category_value_accepts_ui_supported_categories(value):
+    assert _validate_accounting_category_value(value) == value
+
+def test_validate_accounting_category_value_rejects_income():
+    # AccountingCategory.INCOME is a distinct member from .REVENUE in the
+    # canonical enum, but the account dialog and filter UI only know about
+    # REVENUE (labeled "Income"); INCOME must stay unreachable via the API.
+    with pytest.raises(ValueError, match="accounting_category must be one of"):
+        _validate_accounting_category_value("INCOME")
+
+def test_validate_accounting_category_value_rejects_unknown():
+    with pytest.raises(ValueError, match="accounting_category must be one of"):
+        _validate_accounting_category_value("NOT_A_CATEGORY")
+
+def test_account_update_payload_accepts_none_accounting_category():
+    # accounting_category is optional on an update; explicitly passing None
+    # (as opposed to omitting the field) must short-circuit the validator
+    # rather than reject it as an unsupported category.
+    payload = AccountUpdatePayload(accounting_category=None)
+    assert payload.accounting_category is None
+
+def test_account_update_payload_validates_non_none_accounting_category():
+    payload = AccountUpdatePayload(accounting_category="EXPENSE")
+    assert payload.accounting_category == "EXPENSE"
+    with pytest.raises(ValueError, match="accounting_category must be one of"):
+        AccountUpdatePayload(accounting_category="INCOME")
 
 def test_validate_text_field_no_special_chars_rejects_invalid_sequence():
     with pytest.raises(ValueError, match="notes contain invalid characters"):
@@ -76,9 +103,11 @@ def test_ensure_parent_account_exists_branch(monkeypatch):
     assert _ensure_parent_account_exists(
         cast(AccountService, _StubAccountService(None)), None
     ) is None
+    service = cast(AccountService, _StubAccountService(None))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         _ensure_parent_account_exists(
-            cast(AccountService, _StubAccountService(None)), uuid4()
+            service, account_id
         )
     assert excinfo.value.status_code == 400
 
@@ -86,8 +115,8 @@ def _build_account_payload():
     return AccountCreatePayload(
         name="Test Account",
         currency="USD",
-        accounting_category=AccountingCategory.ASSET,
-        banking_product_type=BankingProductType.BANK,
+        accounting_category="ASSET",
+        banking_product_type="BANK",
         available_balance=Decimal("100.00"),
     )
 
@@ -106,24 +135,22 @@ class _ErrorAccountService:
 
 def test_create_account_value_error():
     payload = _build_account_payload()
+    account_service = cast(AccountService, _ErrorAccountService(ValueError("bad input")))
     with pytest.raises(HTTPException) as excinfo:
         create_account(
             payload,
-            account_service=cast(
-                AccountService, _ErrorAccountService(ValueError("bad input"))
-            ),
+            account_service=account_service,
         )
     assert excinfo.value.status_code == 400
     assert "bad input" in excinfo.value.detail
 
 def test_create_account_runtime_error():
     payload = _build_account_payload()
+    account_service = cast(AccountService, _ErrorAccountService(RuntimeError("boom")))
     with pytest.raises(HTTPException) as excinfo:
         create_account(
             payload,
-            account_service=cast(
-                AccountService, _ErrorAccountService(RuntimeError("boom"))
-            ),
+            account_service=account_service,
         )
     assert excinfo.value.status_code == 500
 
@@ -225,13 +252,13 @@ def test_update_account_returns_error_for_unsupported_field():
             assert "foo" in kwargs
             raise ValueError("Cannot update unsupported field 'foo'.")
 
+    account_service = cast(AccountService, UnsupportedFieldService())
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         update_account(
-            uuid4(),
+            account_id,
             payload,
-            account_service=cast(
-                AccountService, UnsupportedFieldService()
-            ),
+            account_service=account_service,
         )
     assert excinfo.value.status_code == 400
     assert "Cannot update unsupported field 'foo'." in str(excinfo.value.detail)
@@ -252,13 +279,13 @@ def test_update_account_returns_error_for_unsupported_field():
 )
 def test_update_account_validation_errors_surface(error_message):
     payload = _build_update_payload()
+    account_service = cast(AccountService, _ErrorAccountService(ValueError(error_message)))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         update_account(
-            uuid4(),
+            account_id,
             payload,
-            account_service=cast(
-                AccountService, _ErrorAccountService(ValueError(error_message))
-            ),
+            account_service=account_service,
         )
     assert excinfo.value.status_code == 400
     assert error_message in str(excinfo.value.detail)
@@ -296,52 +323,49 @@ class _UnsupportedFieldPayload(AccountUpdatePayload):
 
 def test_adjust_account_balance_no_change():
     payload = _build_balance_payload()
+    transaction_service = cast(TransactionService, _TransactionStub(result=None))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         adjust_account_balance(
-            uuid4(),
+            account_id,
             payload,
-            transaction_service=cast(
-                TransactionService, _TransactionStub(result=None)
-            ),
+            transaction_service=transaction_service,
         )
     assert excinfo.value.status_code == 400
     assert "No adjustment needed" in excinfo.value.detail
 
 def test_adjust_account_balance_value_error():
     payload = _build_balance_payload()
+    transaction_service = cast(TransactionService, _TransactionStub(exc=ValueError("bad")))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         adjust_account_balance(
-            uuid4(),
+            account_id,
             payload,
-            transaction_service=cast(
-                TransactionService,
-                _TransactionStub(exc=ValueError("bad")),
-            ),
+            transaction_service=transaction_service,
         )
     assert excinfo.value.status_code == 400
 
 def test_adjust_account_balance_runtime_error():
     payload = _build_balance_payload()
+    transaction_service = cast(TransactionService, _TransactionStub(exc=RuntimeError("boom")))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         adjust_account_balance(
-            uuid4(),
+            account_id,
             payload,
-            transaction_service=cast(
-                TransactionService,
-                _TransactionStub(exc=RuntimeError("boom")),
-            ),
+            transaction_service=transaction_service,
         )
     assert excinfo.value.status_code == 500
 
 def test_adjust_account_balance_generic_error():
     payload = _build_balance_payload()
+    transaction_service = cast(TransactionService, _TransactionStub(exc=TypeError("oops")))
+    account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
         adjust_account_balance(
-            uuid4(),
+            account_id,
             payload,
-            transaction_service=cast(
-                TransactionService,
-                _TransactionStub(exc=TypeError("oops")),
-            ),
+            transaction_service=transaction_service,
         )
     assert excinfo.value.status_code == 500

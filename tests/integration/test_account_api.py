@@ -38,7 +38,7 @@ def event_loop() -> Generator[AbstractEventLoop, None, None]:
     yield loop
     loop.close()
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def override_get_db() -> Generator[Session, None, None]:
     """
     Provides an in-memory SQLite database session for testing.
@@ -58,7 +58,7 @@ def override_get_db() -> Generator[Session, None, None]:
         if os.path.exists("./test.db"):
             os.remove("./test.db")
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 async def async_client(override_get_db: Session) -> AsyncGenerator[TestClient, None]:
     """
     Provides an httpx.AsyncClient to make requests to a test FastAPI app.

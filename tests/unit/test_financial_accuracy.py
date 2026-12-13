@@ -13,7 +13,7 @@ from sdd_cash_manager.services.account_service import AccountService
 from sdd_cash_manager.services.transaction_service import BALANCING_ACCOUNT_ID, TransactionService
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def db_session():
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(bind=engine)

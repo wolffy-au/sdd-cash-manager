@@ -96,6 +96,20 @@ class TransactionResponse(BaseModel):
     entries: List[TransactionEntryResponse]
 
 
+class AccountLedgerRowResponse(BaseModel):
+    """One register row for a given account: the transaction leg that touches it,
+    the counterparty account's name, and its running balance after this row."""
+
+    id: str
+    date: DateType
+    num: str | None = None
+    description: str
+    transfer: str | None = None
+    reconciled: str | None = None
+    amount: Decimal
+    balance: Decimal
+
+
 class QuickFillTemplateResponse(BaseModel):
     """DTO returned for approved QuickFill templates."""
 

@@ -28,7 +28,7 @@ def mock_settings(monkeypatch):
     )
     monkeypatch.setattr("sdd_cash_manager.core.config.settings", mock_app_settings)
     # Ensure handlers are cleared for clean test runs
-    security_logger.handlers = []
+    monkeypatch.setattr(security_logger, "handlers", [])
 
 
 @pytest.fixture
@@ -159,7 +159,7 @@ def test_log_critical_application_error(mock_security_logger, mock_send_alert, m
 def test_security_logger_configuration(monkeypatch):
     """Test that the security logger is configured correctly with settings."""
     # Ensure handlers are re-initialized for this test
-    security_logger.handlers = []
+    monkeypatch.setattr(security_logger, "handlers", [])
 
     mock_app_settings = AppSettings(
         security_log_level="DEBUG",

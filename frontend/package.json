@@ -1,0 +1,47 @@
+{
+  "name": "sdd-ui-makeover",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ./node_modules/vite/bin/vite.js",
+    "build": "node ./node_modules/vite/bin/vite.js build",
+    "preview": "node ./node_modules/vite/bin/vite.js preview",
+    "test:unit": "NODE_OPTIONS=--no-experimental-webstorage node ./node_modules/vitest/vitest.mjs run",
+    "test:e2e": "node ./node_modules/playwright/cli.js test --config=tests/ui/playwright.config.ts",
+    "test:ui": "npm run test:unit && npm run test:e2e",
+    "lint": "node ./node_modules/eslint/bin/eslint.js --ext .ts,.tsx src",
+    "format": "node ./node_modules/prettier/bin/prettier.cjs --write src",
+    "check:deps": "npm run lint && npm run test:unit"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
+    "axios": "^1.15.2",
+    "classnames": "^2.3.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@testing-library/jest-dom": "^6.0.5",
+    "@testing-library/react": "^15.0.6",
+    "@testing-library/user-event": "^14.4.3",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "autoprefixer": "^10.4.18",
+    "eslint": "^9.9.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-react": "^7.34.1",
+    "eslint-plugin-testing-library": "^6.0.3",
+    "jsdom": "^29.0.1",
+    "playwright": "^1.66.0",
+    "postcss": "^8.4.33",
+    "prettier": "^3.0.4",
+    "tailwindcss": "^3.4.3",
+    "typescript": "^5.3.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -35,4 +35,3 @@
 - Each `API Test Case` must execute against a running local API instance using `SDD_CASH_MANAGER_SECURITY_ENABLED=true` and include a valid JWT in the `Authorization` header.
 - Fixtures must ensure fixture data is deterministic and isolated (create placeholders/accounts with known IDs, use dedicated balancing account) before tests execute and ensure cleanup after completion.
 - Assertions have to verify both HTTP status and critical domain fields (IDs, balances, search flags), so regressions are discernible without manual inspection.
-

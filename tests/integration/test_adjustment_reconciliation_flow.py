@@ -20,7 +20,7 @@ from sdd_cash_manager.models.enums import ReconciliationStatus
 from sdd_cash_manager.services.account_service import AccountService
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def override_get_db() -> Generator[Session, None, None]:
     db_path = f"./test_adjustment_flow_{uuid.uuid4().hex}.db"
     engine = create_engine(f"sqlite:///{db_path}", connect_args={"check_same_thread": False})
@@ -36,7 +36,7 @@ def override_get_db() -> Generator[Session, None, None]:
             os.remove(db_path)
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def adjustment_client(override_get_db: Session) -> Generator[TestClient, None, None]:
     app = FastAPI()
     app.include_router(accounts_router)
@@ -50,7 +50,7 @@ def adjustment_client(override_get_db: Session) -> Generator[TestClient, None, N
         yield client
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def seeded_account(override_get_db: Session) -> str:
     service = AccountService(override_get_db)
     account = service.create_account(

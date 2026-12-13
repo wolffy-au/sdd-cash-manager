@@ -1,0 +1,15 @@
+@startuml
+!include <archimate/Archimate>
+
+title CI Quality Gates
+
+Technology_Artifact(e_ida97271d074415c, "sdd_cash_manager package")
+Technology_Node(e_ida2b7d071930453, "GitHub Actions Runner") {
+  Technology_Process(e_id2f87eec5410c5b, "CI Quality Gates")
+}
+Technology_Artifact(e_id94e08a466d6750, "Architecture Model")
+
+Rel_Access_r(e_id2f87eec5410c5b, e_ida97271d074415c, "")
+Rel_Access_r(e_id2f87eec5410c5b, e_id94e08a466d6750, "")
+
+@enduml

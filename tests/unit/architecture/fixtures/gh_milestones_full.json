@@ -1,0 +1,50 @@
+[
+  {
+    "number": 1,
+    "title": "policy-to-oscal-mvp",
+    "description": "First MVP: policy documents to OSCAL.",
+    "state": "open",
+    "due_on": null,
+    "html_url": "https://github.com/o/r/milestone/1"
+  },
+  {
+    "number": 2,
+    "title": "multi-user-collaboration",
+    "description": "",
+    "state": "open",
+    "due_on": "2026-12-31T00:00:00Z",
+    "html_url": "https://github.com/o/r/milestone/2"
+  },
+  {
+    "number": 5,
+    "title": "drift-management-mvp",
+    "description": "MVP for the drift management business function (bfn-drift-management).",
+    "state": "open",
+    "due_on": null,
+    "html_url": "https://github.com/o/r/milestone/5"
+  },
+  {
+    "number": 7,
+    "title": "architecture-strategy-mvp",
+    "description": "",
+    "state": "open",
+    "due_on": null,
+    "html_url": "https://github.com/o/r/milestone/7"
+  },
+  {
+    "number": 8,
+    "title": "solution-design-mvp",
+    "description": "",
+    "state": "open",
+    "due_on": null,
+    "html_url": "https://github.com/o/r/milestone/8"
+  },
+  {
+    "number": 13,
+    "title": "architecture-strategy-future",
+    "description": "Deferred/parked architecture-strategy work, picked back up after the MVP milestone. Issues here are not committed to the current MVP scope.",
+    "state": "open",
+    "due_on": null,
+    "html_url": "https://github.com/o/r/milestone/13"
+  }
+]

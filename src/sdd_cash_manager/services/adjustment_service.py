@@ -164,8 +164,8 @@ class ManualBalanceAdjustmentService:
             return adjustment
         except SQLAlchemyError as exc:
             self.db.rollback()
-            logger.error("SQLAlchemy error while creating adjustment for account %s: %s",
-                         account_id_str, exc, exc_info=True)
+            logger.exception("SQLAlchemy error while creating adjustment for account %s: %s",
+                             account_id_str, exc)
             duration_ms = (perf_counter() - operation_start) * 1000
             self._log_adjustment_event(
                 account_id_str,
@@ -178,8 +178,8 @@ class ManualBalanceAdjustmentService:
             raise RuntimeError("Failed to create adjustment transaction") from exc
         except Exception as exc:
             self.db.rollback()
-            logger.error("Unexpected error while creating adjustment for account %s: %s",
-                         account_id_str, exc, exc_info=True)
+            logger.exception("Unexpected error while creating adjustment for account %s: %s",
+                             account_id_str, exc)
             duration_ms = (perf_counter() - operation_start) * 1000
             self._log_adjustment_event(
                 account_id_str,

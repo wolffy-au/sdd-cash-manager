@@ -1,0 +1,16 @@
+@startuml
+!include <archimate/Archimate>
+
+title Runtime Technology
+
+Technology_Node(e_idd408f612b03558, "Local Host") {
+  Technology_SystemSoftware(e_id13d2cd4d316453, "Uvicorn (Python 3.12)") {
+    Technology_Artifact(e_ida97271d074415c, "sdd_cash_manager package")
+  }
+  Technology_SystemSoftware(e_idf399da5234de5a, "SQLite / PostgreSQL") {
+    Technology_Artifact(e_id94ce0e784eea52, "Ledger Database")
+  }
+}
+
+
+@enduml

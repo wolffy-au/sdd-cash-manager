@@ -129,18 +129,21 @@ def test_transaction_model_required_fields_missing():
 
 
 def test_entry_rejects_negative_amounts() -> None:
+    common_kwargs = _build_common_entry_kwargs()
     with pytest.raises(ValueError):
-        Entry(debit_amount=-1.0, credit_amount=0.0, **_build_common_entry_kwargs())
+        Entry(debit_amount=-1.0, credit_amount=0.0, **common_kwargs)
 
 
 def test_entry_rejects_simultaneous_debit_and_credit() -> None:
+    common_kwargs = _build_common_entry_kwargs()
     with pytest.raises(ValueError):
-        Entry(debit_amount=50.0, credit_amount=50.0, **_build_common_entry_kwargs())
+        Entry(debit_amount=50.0, credit_amount=50.0, **common_kwargs)
 
 
 def test_entry_rejects_zero_amounts() -> None:
+    common_kwargs = _build_common_entry_kwargs()
     with pytest.raises(ValueError):
-        Entry(debit_amount=0.0, credit_amount=0.0, **_build_common_entry_kwargs())
+        Entry(debit_amount=0.0, credit_amount=0.0, **common_kwargs)
 
 
 def test_transaction_builds_balanced_entries() -> None:
@@ -165,10 +168,11 @@ def test_transaction_rejects_unbalanced_entries() -> None:
         Entry(transaction_id="tx", account_id="a", debit_amount=100.0, credit_amount=0.0),
         Entry(transaction_id="tx", account_id="b", debit_amount=0.0, credit_amount=40.0),
     ]
+    now = datetime.now(timezone.utc)
     with pytest.raises(ValueError):
         Transaction(
-            effective_date=datetime.now(timezone.utc),
-            booking_date=datetime.now(timezone.utc),
+            effective_date=now,
+            booking_date=now,
             description="Bad",
             amount=100.0,
             debit_account_id="a",

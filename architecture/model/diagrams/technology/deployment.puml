@@ -1,0 +1,31 @@
+@startuml
+!include <archimate/Archimate>
+
+title Implementation & Deployment
+
+Application_Component(e_idf085f4607c745f, "Cash Manager API")
+Application_DataObject(e_id6eb0e9f06d4953, "Account")
+Application_DataObject(e_idec4145c29ae955, "Transaction & Entries")
+Application_DataObject(e_idc430d78913045f, "Manual Balance Adjustment")
+Application_DataObject(e_id33f512fdd8065d, "Reconciliation Session")
+Application_DataObject(e_idfeffb2aab9445b, "QuickFill Template")
+Application_DataObject(e_id6b5464b75cc351, "Consolidation Candidates")
+Technology_SystemSoftware(e_id13d2cd4d316453, "Uvicorn (Python 3.12)") {
+  Technology_Artifact(e_ida97271d074415c, "sdd_cash_manager package")
+}
+Technology_SystemSoftware(e_idf399da5234de5a, "SQLite / PostgreSQL") {
+  Technology_Artifact(e_id94ce0e784eea52, "Ledger Database")
+}
+
+Rel_Access_rw(e_idf085f4607c745f, e_id94ce0e784eea52, "reads from and writes to")
+Rel_Association(e_idec4145c29ae955, e_id6eb0e9f06d4953, "entries post to")
+Rel_Association(e_idc430d78913045f, e_idec4145c29ae955, "books")
+Rel_Realization_Up(e_ida97271d074415c, e_idf085f4607c745f, "")
+Rel_Realization_Up(e_id94ce0e784eea52, e_id6eb0e9f06d4953, "")
+Rel_Realization_Up(e_id94ce0e784eea52, e_idec4145c29ae955, "")
+Rel_Realization_Up(e_id94ce0e784eea52, e_idc430d78913045f, "")
+Rel_Realization_Up(e_id94ce0e784eea52, e_id33f512fdd8065d, "")
+Rel_Realization_Up(e_id94ce0e784eea52, e_idfeffb2aab9445b, "")
+Rel_Realization_Up(e_id94ce0e784eea52, e_id6b5464b75cc351, "")
+
+@enduml

@@ -14,13 +14,16 @@ from sqlalchemy.orm import Session
 from sdd_cash_manager.database import get_db
 from sdd_cash_manager.lib.auth import Role, TokenPayload, require_role
 from sdd_cash_manager.lib.logging_config import get_logger
+from sdd_cash_manager.lib.utils import quantize_currency
 from sdd_cash_manager.models.account import Account
 from sdd_cash_manager.models.account_merge_plan import AccountMergePlan
 from sdd_cash_manager.models.duplicate_candidate import DuplicateCandidate
+from sdd_cash_manager.models.enums import AccountingCategory, ReconciliationStatus
 from sdd_cash_manager.models.quickfill_template import QuickFillTemplate
 from sdd_cash_manager.models.transaction import Transaction
 from sdd_cash_manager.schemas.account_schema import AccountResponse
 from sdd_cash_manager.schemas.transaction_schema import (
+    AccountLedgerRowResponse,
     AccountMergePlanRequest,
     AccountMergePlanResponse,
     ActionField,
@@ -105,21 +108,26 @@ def _validate_account_number_value(value: str | None) -> str | None:
         raise ValueError("account number contains invalid characters.")
     return normalized
 
-class AccountingCategory(str, Enum):
-    ASSET = "ASSET"
-    LIABILITY = "LIABILITY"
-    EQUITY = "EQUITY"
-    REVENUE = "REVENUE"
-    EXPENSE = "EXPENSE"
+# The account CRUD UI only offers these five categories (its dropdown and the
+# Filter dialog have no concept of AccountingCategory.INCOME, a distinct member
+# from .REVENUE in the canonical enum); reject anything else here rather than
+# let a 6th, unsupported category reach storage where the UI can't filter it.
+_SUPPORTED_ACCOUNTING_CATEGORIES = (
+    AccountingCategory.ASSET,
+    AccountingCategory.LIABILITY,
+    AccountingCategory.EQUITY,
+    AccountingCategory.REVENUE,
+    AccountingCategory.EXPENSE,
+)
 
-class BankingProductType(str, Enum):
-    BANK = "BANK"
-    CREDIT_CARD = "CREDIT_CARD"
-    LOAN = "LOAN"
-    CASH = "CASH"
-    INVESTMENT = "INVESTMENT"
-    OTHER = "OTHER"
-    CHECKING = "BANK"
+def _validate_accounting_category_value(value: str) -> str:
+    """Ensure accounting_category is one of the categories the UI supports."""
+    normalized = value.strip().casefold()
+    for member in _SUPPORTED_ACCOUNTING_CATEGORIES:
+        if normalized in (member.name.casefold(), member.value.casefold()):
+            return value
+    allowed = ", ".join(member.name for member in _SUPPORTED_ACCOUNTING_CATEGORIES)
+    raise ValueError(f"accounting_category must be one of {allowed}.")
 
 class ActionType(str, Enum):
     ADJUSTMENT = "ADJUSTMENT"
@@ -135,7 +143,7 @@ def _assert_no_control_chars(value: str, field_name: str) -> str:
 class AccountCreatePayload(BaseModel):
     name: NameField
     currency: CurrencyField
-    accounting_category: AccountingCategory
+    accounting_category: str
     banking_product_type: str
     account_number: AccountNumberField | None = None
     credit_limit: BalanceField | None = None
@@ -154,6 +162,10 @@ class AccountCreatePayload(BaseModel):
     def _validate_currency(cls, value: str) -> str:
         return _validate_currency_value(value)
 
+    @field_validator("accounting_category")
+    def _validate_accounting_category(cls, value: str) -> str:
+        return _validate_accounting_category_value(value)
+
     @field_validator("notes")
     def _validate_notes(cls, value: str | None) -> str | None:
         if value is None:
@@ -168,7 +180,7 @@ class AccountUpdatePayload(BaseModel):
     model_config = ConfigDict(extra="allow")
     name: NameField | None = None
     currency: CurrencyField | None = None
-    accounting_category: AccountingCategory | None = None
+    accounting_category: str | None = None
     banking_product_type: str | None = None
     account_number: AccountNumberField | None = None
     available_balance: BalanceField | None = None
@@ -177,6 +189,12 @@ class AccountUpdatePayload(BaseModel):
     parent_account_id: UUID | None = None
     hidden: bool | None = None
     placeholder: bool | None = None
+
+    @field_validator("accounting_category")
+    def _validate_accounting_category(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        return _validate_accounting_category_value(value)
 
     @field_validator("account_number")
     def _validate_account_number(cls, value: str | None) -> str | None:
@@ -243,7 +261,7 @@ def _build_account_creation_kwargs(
     return {
         "name": account_data.name,
         "currency": account_data.currency,
-        "accounting_category": account_data.accounting_category.value,
+        "accounting_category": account_data.accounting_category,
         "account_number": account_data.account_number,
         "banking_product_type": _normalize_banking_product_type(account_data.banking_product_type),
         "available_balance": _quantize_amount(account_data.available_balance),
@@ -615,6 +633,72 @@ def get_account_by_id(
         logger.warning("Account id=%s not found", account_id)
         raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND_DETAIL)
     return _account_response_from_model(account, account_service)
+
+_RECONCILED_LABELS = {
+    ReconciliationStatus.RECONCILED: "y",
+    ReconciliationStatus.CLEARED: "c",
+}
+
+def _signed_amount_for_account(transaction: Transaction, account_id: str) -> Decimal:
+    """Net debit minus credit this transaction posts to `account_id` (its register amount)."""
+    return sum(
+        (entry.debit_amount - entry.credit_amount for entry in transaction.entries if entry.account_id == account_id),
+        Decimal("0.0"),
+    )
+
+def _ledger_row_from_transaction(
+    transaction: Transaction,
+    account_id: str,
+    account_service: AccountService,
+    signed_amount: Decimal,
+    running_balance: Decimal,
+) -> AccountLedgerRowResponse:
+    """Build one register row for `account_id` from a transaction touching it."""
+    counterparty_id = (
+        transaction.credit_account_id if transaction.debit_account_id == account_id else transaction.debit_account_id
+    )
+    counterparty = account_service.get_account(counterparty_id)
+    reconciliation_status = ReconciliationStatus(transaction.reconciliation_status)
+    return AccountLedgerRowResponse(
+        id=transaction.id,
+        date=transaction.effective_date.date(),
+        description=transaction.description,
+        transfer=counterparty.name if counterparty else None,
+        reconciled=_RECONCILED_LABELS.get(reconciliation_status),
+        amount=quantize_currency(signed_amount),
+        balance=quantize_currency(running_balance),
+    )
+
+@router.get(
+    "/{account_id}/entries",
+    responses={
+        401: {"description": "Authentication required."},
+        404: {"description": ACCOUNT_NOT_FOUND_DETAIL},
+    },
+)
+def get_account_entries(
+    account_id: UUID,
+    account_service: AccountService = account_service_dependency,
+    transaction_service: TransactionService = transaction_service_dependency,
+    _current_user: TokenPayload = _viewer_dependency
+) -> list[AccountLedgerRowResponse]:
+    """Retrieve the register rows for an account, oldest first, with a running balance."""
+    current_user = _resolve_current_user(_current_user)
+    account_id_str = str(account_id)
+    if account_service.get_account(account_id_str) is None:
+        logger.warning("Account id=%s not found for entries lookup", account_id)
+        raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND_DETAIL)
+
+    logger.debug("Listing ledger entries for account=%s user=%s", account_id, current_user.subject)
+    transactions = transaction_service.get_transactions_by_account(account_id_str)
+
+    rows: list[AccountLedgerRowResponse] = []
+    running_balance = Decimal("0.0")
+    for transaction in transactions:
+        signed_amount = _signed_amount_for_account(transaction, account_id_str)
+        running_balance += signed_amount
+        rows.append(_ledger_row_from_transaction(transaction, account_id_str, account_service, signed_amount, running_balance))
+    return rows
 
 @router.put(
     "/{account_id}",

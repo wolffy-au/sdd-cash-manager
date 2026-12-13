@@ -18,7 +18,7 @@ The feature allows manual adjustment of account balances, creating an automated 
 **Project Type**: Web Service / REST API that enforces double-entry accounting invariants via services and database transactions.  
 **Performance Goals**: The manual adjustment endpoint should respond under 200 ms (95th percentile < 250 ms) when servicing ~100 concurrent adjustment requests, with reconciliation entry persistence completing before the API responds.  
 **Constraints**: JWT+RBAC enforced at the endpoint, atomic transaction creation (double-entry) to keep ledgers balanced, quantized currency math to 2 decimal places, and audit-friendly persistence of every adjustment attempt.  
-**Scale/Scope**: MVP supports ~500 manual adjustments/day per instance, with leaderboards submitting ~1k ledger transactions/minute during busy reconciliation windows; the pipeline must stay responsive while writing reconciliation entries immediately after adjustment. 
+**Scale/Scope**: MVP supports ~500 manual adjustments/day per instance, with leaderboards submitting ~1k ledger transactions/minute during busy reconciliation windows; the pipeline must stay responsive while writing reconciliation entries immediately after adjustment.
 
 ## Constitution Check
 

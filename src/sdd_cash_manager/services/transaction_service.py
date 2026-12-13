@@ -51,10 +51,15 @@ class TransactionService:
             log_critical_application_error(f"Failed to acquire database session for transaction service: {e}", metadata={"service": "TransactionService"})
             raise RuntimeError("Failed to acquire database session for transaction service due to unexpected error.") from e
 
-    def _ensure_account_service(self) -> None:
-        """Ensure an AccountService has been attached before touching balances."""
+    def _ensure_account_service(self) -> AccountService:
+        """Return the attached AccountService, raising if none has been set.
+
+        An explicit check rather than ``assert``: asserts are stripped under ``python -O``
+        and, inside ``try/except Exception`` blocks, would be swallowed as ordinary errors.
+        """
         if self.account_service is None:
             raise RuntimeError("AccountService is not set.")
+        return self.account_service
 
     @staticmethod
     def _ensure_account_active(account: Account) -> None:
@@ -137,9 +142,7 @@ class TransactionService:
         transaction_description: str,
     ) -> tuple[Account, Account]:
         """Load and validate both sides of the transaction plus optional currency."""
-        self._ensure_account_service()
-        account_service = self.account_service
-        assert account_service is not None
+        account_service = self._ensure_account_service()
         debit_account = account_service.get_account(debit_account_id)
         credit_account = account_service.get_account(credit_account_id)
         if debit_account is None or credit_account is None:
@@ -187,8 +190,7 @@ class TransactionService:
         session.flush()
         self._apply_account_balance_delta(debit_account, credit_account, amount)
         snapshot_reason = f"Transaction {transaction.id} posted"
-        account_service = self.account_service
-        assert account_service is not None
+        account_service = self._ensure_account_service()
         account_service.record_balance_snapshot(debit_account.id, reason=snapshot_reason)
         account_service.record_balance_snapshot(credit_account.id, reason=snapshot_reason)
         session.flush()
@@ -247,7 +249,6 @@ class TransactionService:
                 transaction.description,
             )
             currency_value = currency or debit_account.currency
-            assert currency_value is not None
             currency_to_use = currency_value.strip().upper()
             return self._persist_transaction(
                 session,
@@ -316,9 +317,14 @@ class TransactionService:
 
         session, should_close = self._acquire_session()
         try:
-            query = select(Transaction).where(
-                (Transaction.debit_account_id == account_id) |
-                (Transaction.credit_account_id == account_id)
+            query = (
+                select(Transaction)
+                .where(
+                    (Transaction.debit_account_id == account_id) |
+                    (Transaction.credit_account_id == account_id)
+                )
+                .options(selectinload(Transaction.entries))
+                .order_by(Transaction.effective_date, Transaction.created_at)
             )
             return list(session.scalars(query).all())
         except Exception as e:
@@ -366,9 +372,7 @@ class TransactionService:
     ) -> Transaction | None:
         """Adjust an account balance by creating a balancing transaction."""
         try:
-            self._ensure_account_service()
-            account_service = self.account_service
-            assert account_service is not None
+            account_service = self._ensure_account_service()
             account = account_service.get_account(account_id)
             if not account:
                 raise ValueError(f"Account with ID {account_id} not found.")
@@ -394,8 +398,7 @@ class TransactionService:
                 notes,
             )
 
-            account_service = self.account_service
-            assert account_service is not None
+            account_service = self._ensure_account_service()
             self._finalize_balance_adjustment(
                 account_id,
                 target_balance,
@@ -489,9 +492,7 @@ class TransactionService:
 
     def ensure_balancing_account_exists(self, currency: str) -> None:
         """Create the balancing account when it does not already exist."""
-        self._ensure_account_service()
-        account_service = self.account_service
-        assert account_service is not None
+        account_service = self._ensure_account_service()
         self._ensure_balancing_account(account_service, currency)
 
     def rank_quickfill_candidates(
@@ -808,9 +809,7 @@ class TransactionService:
         """Consolidate duplicate transactions and keep a single canonical entry."""
         if not self._use_db:
             raise RuntimeError("Duplicate merge requires a database session.")
-        self._ensure_account_service()
-        account_service = self.account_service
-        assert account_service is not None
+        account_service = self._ensure_account_service()
 
         session, should_close = self._acquire_session()
         try:
