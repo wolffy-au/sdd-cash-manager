@@ -1,0 +1,109 @@
+name: Wiki Weekly Maintenance
+
+# Runs the wiki-maintenance agent (.claude/agents/wiki-maintenance.md) unattended once a
+# week. Unlike scripts/wiki_audit_weekly.sh (which asks a human which findings to fix),
+# this workflow auto-fixes only the "mechanical" categories the agent itself treats as
+# safe to do without a human picking: missing index.md links, and NEW/STALE/ORPHAN pages
+# rebuilt through the wiki-librarian skill. Everything that is a judgement call --
+# sources.yaml edits (new topics, merges, splits, unmatched-glob fixes) -- is left
+# unfixed and only reported in the PR body for a human to decide.
+#
+# Needs two things set up once, both handled together by running `/install-github-app`
+# from Claude Code against this repo:
+#   - The Claude GitHub App installed on this repo, so the action authenticates git/gh
+#     as the app rather than the default GITHUB_TOKEN -- that's what lets its commits
+#     and the PR it opens trigger ci.yml normally.
+#   - A CLAUDE_CODE_OAUTH_TOKEN repo secret (from `claude setup-token`), billed against
+#     the Claude subscription, for the model calls themselves.
+#
+# GitHub only reads a scheduled workflow's cron off the default branch (main), so this
+# file has to reach main (via the usual develop -> main release PR) before the schedule
+# below takes effect; until then, trigger it by hand with workflow_dispatch.
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Monday 06:00 UTC
+  workflow_dispatch: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  wiki-maintenance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout develop
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Install dependencies
+        run: poetry install --no-interaction
+
+      - name: Compute branch name
+        id: vars
+        run: echo "branch=feature/wiki-uplift-$(date +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Configure git identity
+        run: |
+          git config --global user.name "claude[bot]"
+          git config --global user.email "claude[bot]@users.noreply.github.com"
+
+      - name: Run wiki-maintenance (audit + safe fixes)
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Run this repo's weekly wiki-maintenance pass. Read and follow
+            `.claude/agents/wiki-maintenance.md` for the checks, the tools to run, and
+            the rules (never hand-edit a `wiki/*.md` page, never edit `sources.yaml`
+            except as noted below, never touch a source file) -- with this run's fix
+            scope instead of its "Fixing chosen findings" section:
+
+            1. Run all 7 checks from that file, except check 5 (duplicate/overlapping
+               topics via semsearch.py) -- skip it, this run has no embedding deps
+               installed.
+            2. Auto-fix, each as its own commit on branch
+               `${{ steps.vars.outputs.branch }}` (create it from the current HEAD
+               first), using a Conventional Commits message per the commit-message
+               skill (`docs(wiki): ...`):
+               - A missing `index.md` link (check 4): fix directly.
+               - Every topic that came back NEW, STALE or ORPHAN (check 1), every dead
+                 citation and missing/unreferenced cache file (checks 4, 7): rebuild
+                 through the `wiki-librarian` skill (Skill tool), scoped to just that
+                 topic. After each, re-run build_status.py and verify_wiki.py and
+                 confirm the topic is FRESH and clean before moving to the next.
+            3. Do not edit `wiki/sources.yaml` and do not act on checks 2 (unmatched
+               globs), 3 (coverage gaps) or 6 (oversized pages) -- only flag them.
+            4. Write every flagged, non-auto-fixed finding (unmatched globs, coverage
+               gaps, oversized pages, and anything from check 5 you skipped) to
+               `.cache/wiki-audit/pending-decisions.md`, in full, or the single line
+               `None.` if there are none.
+            5. If step 2 produced at least one commit: push the branch
+               (`git push -u origin ${{ steps.vars.outputs.branch }}`) and open a PR
+               with `gh pr create --base develop --head ${{ steps.vars.outputs.branch }}
+               --title "docs(wiki): weekly maintenance $(date +%F)"`, with a `--body`
+               that lists what was fixed and then includes the full contents of
+               `.cache/wiki-audit/pending-decisions.md` under a "## Needs a decision"
+               heading. Do not mark it draft.
+            6. If step 2 produced no commits at all, make no branch, push nothing, and
+               say so plainly instead.
+          claude_args: |
+            --allowedTools "Read,Grep,Glob,Edit,Write,Skill,Bash(poetry run python .claude/skills/wiki-librarian/tools/*),Bash(git checkout:*),Bash(git branch:*),Bash(git add:*),Bash(git commit:*),Bash(git push:*),Bash(git status:*),Bash(git log:*),Bash(gh pr create:*),Bash(date:*),Bash(mkdir:*)"
+            --max-turns 60
+            --model claude-sonnet-5-5
