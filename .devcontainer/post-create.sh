@@ -11,6 +11,18 @@ set -euo pipefail
 # Belt-and-suspenders: postStartCommand still sets it too, for later shells.
 git config --global --replace-all --fixed-value safe.directory "$(pwd)" "$(pwd)"
 
+# Claude Code's `isolation: "worktree"` creates a fresh git worktree per agent
+# invocation under .claude/worktrees/<random-name>, owned by root rather than
+# this container's user, which trips the same dubious-ownership check above —
+# but each one has a different, unpredictable name, so a single safe.directory
+# entry can't name them all ahead of time. git's safe.directory does accept a
+# trailing `*` as a path-prefix wildcard (verified: it matches directories
+# created after this config is set, not just ones that already existed), so
+# one entry for the whole subtree covers every worktree a session creates,
+# without trusting every repository on the machine the way the bare `*` value
+# (safe.directory = all directories) would.
+git config --global --replace-all --fixed-value safe.directory "$(pwd)/.claude/worktrees/*" "$(pwd)/.claude/worktrees/*"
+
 readonly DONE_MSG="✅ Done"
 
 # Function to run a command and show logs only on error

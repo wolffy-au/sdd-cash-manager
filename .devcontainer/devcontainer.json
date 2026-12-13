@@ -32,7 +32,7 @@
     ],
     "onCreateCommand": "sudo chown -R devcontainer:devcontainer /home/devcontainer/.cache && sudo chown -R devcontainer:devcontainer /home/devcontainer/.npm && sudo chown -R devcontainer:devcontainer /home/devcontainer/.claude && sudo chown -R devcontainer:devcontainer ${containerWorkspaceFolder}/frontend/node_modules",
     "postCreateCommand": "sudo chown -R ${containerUser}:${containerUser} ${containerWorkspaceFolder} && sudo chmod +x .devcontainer/post-create.sh && .devcontainer/post-create.sh",
-    "postStartCommand": "git config --global --replace-all --fixed-value safe.directory ${containerWorkspaceFolder} ${containerWorkspaceFolder}",
+    "postStartCommand": "git config --global --replace-all --fixed-value safe.directory ${containerWorkspaceFolder} ${containerWorkspaceFolder} && git config --global --replace-all --fixed-value safe.directory '${containerWorkspaceFolder}/.claude/worktrees/*' '${containerWorkspaceFolder}/.claude/worktrees/*'",
     "customizations": {
         "vscode": {
             "extensions": [
