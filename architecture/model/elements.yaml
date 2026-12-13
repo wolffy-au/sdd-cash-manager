@@ -481,7 +481,8 @@
   id: as-transaction-entry
   context: transactions
   name: Transaction Entry Service
-  desc: Double-entry transactions and QuickFill suggestions (/transactions, /quickfill).
+  desc: Double-entry transactions, QuickFill suggestions and per-account register
+    entries (/transactions, /quickfill, /accounts/{id}/entries).
   props:
     c4: ignore
 
@@ -489,7 +490,7 @@
   id: as-balance-adjustment
   context: transactions
   name: Balance Adjustment Service
-  desc: Manual balance adjustment (/accounts/{id}/adjust_balance).
+  desc: Manual balance adjustment (/accounts/{id}/adjust-balance).
   props:
     c4: ignore
 

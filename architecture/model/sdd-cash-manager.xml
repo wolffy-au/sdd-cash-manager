@@ -600,7 +600,7 @@
     </element>
     <element identifier="id-c7da9543adcc54a4a05f4f3d8a606101" xsi:type="ApplicationService">
       <name>Transaction Entry Service</name>
-      <documentation>Double-entry transactions and QuickFill suggestions (/transactions, /quickfill).</documentation>
+      <documentation>Double-entry transactions, QuickFill suggestions and per-account register entries (/transactions, /quickfill, /accounts/{id}/entries).</documentation>
       <properties>
         <property propertyDefinitionRef="propid-3">
           <value>ignore</value>
@@ -612,7 +612,7 @@
     </element>
     <element identifier="id-4bf5c804e42c50eda56a0935d163552f" xsi:type="ApplicationService">
       <name>Balance Adjustment Service</name>
-      <documentation>Manual balance adjustment (/accounts/{id}/adjust_balance).</documentation>
+      <documentation>Manual balance adjustment (/accounts/{id}/adjust-balance).</documentation>
       <properties>
         <property propertyDefinitionRef="propid-3">
           <value>ignore</value>

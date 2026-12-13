@@ -109,7 +109,7 @@ participant "AdjustmentService" as Adjustment
 participant "AccountService" as Account
 database "Database" as DB
 
-User -> Router: POST /accounts/{id}/adjust_balance
+User -> Router: POST /accounts/{id}/adjust-balance
 Router -> Adjustment: validate payload; sanitize
 Adjustment -> Account: create/record ManualBalanceAdjustment
 Adjustment -> DB: insert AdjustmentTransaction + entry rows

@@ -11,9 +11,10 @@ That service is wired through the API routers, which also trigger `lib.security_
 
 ## Double-Entry Transactions & Balance Adjustments
 
-- `TransactionService` (`src/sdd_cash_manager/services/transaction_service.py`) enforces double-entry integrity with `_ensure_double_entry` and indexes entries per account. It owns transaction creation, status updates, and the balancing logic invoked by the `/accounts/{id}/adjust_balance` endpoint.
+- `TransactionService` (`src/sdd_cash_manager/services/transaction_service.py`) enforces double-entry integrity with `_ensure_double_entry` and indexes entries per account. It owns transaction creation, status updates, and the balancing logic invoked by the `/accounts/{id}/adjust-balance` endpoint.
 - API-level helpers assemble sanitized payloads, log each adjustment (`lib/logging_config.py`), and bubble user errors (e.g., `ValueError` when the target equals the current balance) as HTTP 400 responses with descriptive detail.
-`AdjustmentService` coordinates the creation of `ManualBalanceAdjustment` and `AdjustmentTransaction` rows, while `ReconciliationService` reads those entries to produce `ReconciliationViewEntry` records that feed the reconciliation endpoint (see upcoming `/specs/005-reconciliation/`). Transactions also inform quick-fill suggestions (`QuickFillTemplate`) to keep the register fast and predictable.
+- `GET /accounts/{id}/entries` (`api/accounts.py::get_account_entries`) returns that account's register: each transaction's signed leg against the account, oldest first, with a running balance and the counterparty account's name.
+`AdjustmentService` coordinates the creation of `ManualBalanceAdjustment` and `AdjustmentTransaction` rows, while `ReconciliationService` reads those entries to produce `ReconciliationViewEntry` records that feed the `/reconciliation/sessions` endpoints (`specs/005-add-reconcile-window/`). Transactions also inform quick-fill suggestions (`QuickFillTemplate`) to keep the register fast and predictable.
 
 ## Hierarchies & Aggregation
 
@@ -39,4 +40,4 @@ These hierarchy checks also keep the reconciliation process honest, ensuring the
 
 - Extend the coverage signal to confirm core logic for JWT/RBAC, encryption, and security hardening once those modules exist.
 - Use the structured logger and the coverage reports mentioned above to verify that every new rule added for Phase 6 (docstrings, validation, observability) gets an automated regression test alongside it.
-- Align the next `/specs/005-reconciliation/` deliverable with these flows so the reconciliation window, difference reporting, and status transitions plug directly into the services described above.
+- Wire `frontend/src/features/ledger.tsx`'s register tab to `GET /accounts/{id}/entries` (it still renders static sample rows — see `specs/006-ui-makeover/`).

@@ -1,7 +1,8 @@
 # API Contract: Accounts
 
 All endpoints are served by the existing FastAPI backend (`src/sdd_cash_manager/api/accounts.py`).
-Base URL: `http://localhost:8000` (dev) — configure via `VITE_API_BASE_URL` env var.
+Base URL: `http://127.0.0.1:8000`, hardcoded in `frontend/src/services/apiClient.ts` and
+`frontend/src/services/accountsApi.ts` (no `VITE_*` env var exists for this yet).
 Authentication: `Authorization: Bearer {token}` — attached by Axios interceptor reading `localStorage['auth-token']`.
 
 ---
@@ -116,6 +117,38 @@ Delete an account permanently.
 **Response** `204 No Content`.
 
 **Error responses**: `401`, `404` (account not found).
+
+---
+
+## GET /accounts/{account_id}/entries
+
+Retrieve the register rows for one account: each transaction touching it, signed as a
+debit-minus-credit leg against that account, oldest first, with a running balance and
+the counterparty account's name. Added for the ledger register (replaces the frontend's
+static sample rows; not yet wired up — see `frontend/src/features/ledger.tsx`).
+
+**Auth**: VIEWER role minimum.
+
+**Response** `200 OK`: `AccountLedgerRowResponse[]`
+
+```json
+[
+  {
+    "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+    "date": "2026-01-15",
+    "num": null,
+    "description": "Coffee",
+    "transfer": "Expenses:Dining",
+    "reconciled": "c",
+    "amount": "-4.50",
+    "balance": "12425.70"
+  }
+]
+```
+
+`reconciled` is `"y"` (reconciled), `"c"` (cleared), or `null` (uncleared).
+
+**Error responses**: `401` (unauthenticated), `404` (account not found).
 
 ---
 
