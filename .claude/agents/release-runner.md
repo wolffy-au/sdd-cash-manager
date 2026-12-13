@@ -37,6 +37,15 @@ and why. Naming them together lets the session run independent agents in paralle
 (`RELEASE.md` "Keeping releases fast"). Continue when the session resumes you with their
 results. Never do an agent's work yourself, and never pass a step without its report.
 
+When naming agents to run in parallel, say which of them write to the repo (most do —
+`vulnerability-remediator`, `docs-uplift`, `quality-uplift`, `coverage-uplift` commit;
+`commit-auditor` and `spec-alignment` are read-only and never collide). The session must
+give each write-capable one its own `isolation: "worktree"` on the `Agent` call — agents
+sharing one checkout can switch branches and commit under each other, scattering commits
+onto the wrong branches and losing work to history rewrites that the session's own
+guardrails then block it from cleanly undoing. The session reconciles each isolated
+agent's branch back onto the real target branch itself once they finish.
+
 ## Steps
 
 1. **Preflight.** Verify every precondition. If the `commit-auditor` report is missing,
