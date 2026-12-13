@@ -12,7 +12,6 @@
 - **ui**: add stores and API client
 - **ui**: scaffold frontend workspace
 - adopt frictionless-architect tooling and architecture model (#44)
-- adopt frictionless-architect tooling and architecture model (#44)
 - add CodeQL analysis job to CI workflow
 - adopt quality improvements from pyArchimate
 
