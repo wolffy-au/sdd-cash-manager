@@ -1,13 +1,19 @@
 
-# sdd-cash-manager Development Setup
+# sdd-cash-manager
 
-This document outlines the steps to set up the development environment for the sdd-cash-manager project.
+sdd-cash-manager is a single-user, locally run cash management and reconciliation
+system: a Python/FastAPI service over a SQL ledger, with a React web workspace
+(`frontend/`). This document covers running the project. For development conventions,
+the toolchain, and the quality gates, see [`AGENTS.md`](AGENTS.md) and
+[`CONTRIBUTING.md`](CONTRIBUTING.md); for the system design see
+[`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## Prerequisites
 
-- Python 3.12
-- pip
-- virtualenv (or equivalent)
+- Python (`>=3.11,<3.13`)
+- [Poetry](https://python-poetry.org/) — the only supported dependency manager for this
+  project (never `pip install` the dependencies directly, and never `uv`)
+- Node.js (for the web UI in `frontend/`)
 
 ## Installation
 
@@ -18,24 +24,18 @@ This document outlines the steps to set up the development environment for the s
     cd sdd-cash-manager
     ```
 
-2. **Set up a virtual environment:**
+2. **Install the API's dependencies with Poetry:**
 
     ```bash
-    python3 -m venv .venv
-    source .venv/bin/activate
+    poetry install --all-groups
     ```
 
-3. **Upgrade pip:**
+3. **Install the web UI's dependencies** (only needed if you want the frontend; see
+   [Web UI](#web-ui) below):
 
     ```bash
-    pip install --upgrade pip
+    cd frontend && npm install
     ```
-
-4. **Install core dependencies:**
-
-  ```bash
-  pip install fastapi uvicorn sqlalchemy psycopg2-binary python-accounting pydantic
-  ```
 
 ## Configuration
 
@@ -52,7 +52,8 @@ You can override the defaults by exporting these variables before running the ap
 Settings are automatically loaded from a `.env` file in the project root when present.
 
 1. **Configure Database:**
-    The project is configured to use SQLite for development purposes. The database connection string is defined in `src/core/config.py`.
+    The project is configured to use SQLite for development purposes. The default
+    connection settings are defined in `src/sdd_cash_manager/core/config.py`.
 
     **For Production Environments (Reliability & Recovery)**:
     For production deployments, a PostgreSQL database is highly recommended to meet reliability (T052) and recovery (T053) non-functional requirements. The `psycopg2-binary` driver is already included.
@@ -63,20 +64,23 @@ Settings are automatically loaded from a `.env` file in the project root when pr
     *Note: Ensure your PostgreSQL instance is properly secured and backed up according to your RPO/RTO requirements.*
 
 2. **Run Tests:**
-    All tests can be run using pytest:
+    All tests can be run using Poetry:
 
     ```bash
-    pytest
+    poetry run pytest
     ```
+
+    See [`AGENTS.md`](AGENTS.md#commands) for the fast (`scripts/pre_commit_checks.sh`) and
+    full (`scripts/pre_push_checks.sh`) local quality gates.
 
 ## API Pytest Quickstart
 
 The dedicated API regression suite lives under `tests/api` and exercises the FastAPI endpoints through `httpx` clients. Follow these steps to run it:
 
 1. **Prepare the environment**
-   - Activate your virtual environment (e.g., `source .venv/bin/activate`).
-   - Install project dependencies via the configured tooling (e.g., `poetry sync --all-groups` or `pip install -r requirements.txt`).
-   - Ensure the local API is running and reachable (`uvicorn src.main:app --reload` by default).
+   - Install project dependencies: `poetry install --all-groups`.
+   - These tests exercise the app in-process (`httpx.AsyncClient` + `ASGITransport`), so
+     you don't need a separately running server.
 
 2. **Set required environment variables**
    - `SDD_CASH_MANAGER_SECURITY_ENABLED=true` (enforces JWT auth during the suite).
@@ -86,7 +90,7 @@ The dedicated API regression suite lives under `tests/api` and exercises the Fas
 3. **Run the API tests**
 
    ```bash
-   pytest tests/api
+   poetry run pytest tests/api
    ```
 
    These tests seed deterministic accounts, rely on JWT-authenticated requests, and clean up after each scenario. Failures indicate regressions in account creation, listings, adjustments, or validation behavior.
@@ -105,21 +109,44 @@ The dedicated API regression suite lives under `tests/api` and exercises the Fas
    - Run individual tests for faster iteration: `pytest tests/api/test_accounts.py::test_create_and_get_account`.
    - Use `-k` filters (e.g., `pytest tests/api -k balance`) to scope the suite.
 
-Refer to `specs/002-add-api-pytests/quickstart.md` for further context.
+Refer to `specs/002-add-api-pytests/quickstart.md` and [`tests/api/README.md`](tests/api/README.md) for further context.
 
 ## Running the Application
 
-The application can be run using uvicorn:
+The API can be run using Poetry and uvicorn:
 
 ```bash
-uvicorn src.main:app --reload
+poetry run uvicorn sdd_cash_manager.main:app --reload
 ```
 
 The API will be available at `http://127.0.0.1:8000`.
 
+## Web UI
+
+A GnuCash-inspired web ledger workspace lives under `frontend/` (React, TypeScript,
+Vite, Tailwind, TanStack Query, zustand; see `specs/006-ui-makeover/`, status:
+partially implemented). It talks to the FastAPI backend at `http://127.0.0.1:8000`, so
+start the API first:
+
+```bash
+poetry run uvicorn sdd_cash_manager.main:app --reload
+cd frontend
+npm install   # first run only
+npm run dev   # serves the workspace at http://127.0.0.1:4173
+```
+
+Run `npm run test:ui` from `frontend/` for the Vitest unit suite and the Playwright
+end-to-end suite (API responses mocked via `frontend/tests/ui/fixtures.ts`). See
+[`specs/006-ui-makeover/quickstart.md`](specs/006-ui-makeover/quickstart.md) for the
+full walkthrough, including the account management, ledger register and reconciliation
+tutorials.
+
 ## Benchmarking
 
-Use `python scripts/benchmark_account_workflow.py` to gather average timings for account creation, balance adjustments, and hierarchy queries. The script runs against an in-memory SQLite database and prints the per-operation latency so you can compare before/after tuning.
+Use `poetry run python scripts/benchmark_account_workflow.py` to gather average timings
+for account creation, balance adjustments, and hierarchy queries. The script runs
+against an in-memory SQLite database and prints the per-operation latency so you can
+compare before/after tuning.
 
 ## Manual Balance Adjustments
 
@@ -129,25 +156,6 @@ Every adjustment call is recorded via `log_security_event(SecurityEvent.SENSITIV
 
 To explore the feature manually:
 
-1. Start the app (`uvicorn src.sdd_cash_manager.main:app --reload`) and source a JWT for an operator (`Role.OPERATOR`).
+1. Start the app (`poetry run uvicorn sdd_cash_manager.main:app --reload`) and source a JWT for an operator (`Role.OPERATOR`).
 2. POST to `/accounts/{account_id}/adjust-balance` with `target_balance`, `effective_date`, and `submitted_by_user_id`.
 3. Check `/accounts/{account_id}/reconciliation` for the accompanying reconciliation entry and examine `security.log` for the structured audit record.
-
-## Notes on API Tests
-
-The API regression suite is located under `tests/api/` and utilizes `pytest` to exercise the FastAPI endpoints via `httpx` clients.
-
-To run these tests:
-1. Ensure your virtual environment is active and project dependencies are installed (e.g., `poetry sync --all-groups`).
-2. Set the required environment variables: `SDD_CASH_MANAGER_SECURITY_ENABLED=true`, `SDD_CASH_MANAGER_JWT_SECRET`, and `SDD_CASH_MANAGER_JWT_ALGORITHM=HS256`.
-3. Execute `pytest tests/api` in your project's root directory.
-
-Key API endpoints covered by tests include:
-- Transaction management (`POST /transactions/`)
-- QuickFill suggestions and approvals (`GET /quickfill/`, `POST /quickfill/templates/{template_id}/approve`)
-- Duplicate detection and merging (`GET /duplicates/`, `POST /duplicates/merge`)
-- Account merging (`POST /accounts/merge`)
-
-These tests seed deterministic accounts, rely on JWT-authenticated requests, and perform cleanup. Failures indicate regressions and should be investigated by inspecting the logged HTTP response payload. For more advanced filtering or running individual tests, refer to the `pytest` documentation or use its `-k` flag (e.g., `pytest tests/api -k balance`).
-
-Further context can be found in `specs/002-add-api-pytests/quickstart.md`.
