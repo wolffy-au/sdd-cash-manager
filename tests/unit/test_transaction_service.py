@@ -589,6 +589,22 @@ def test_perform_balance_adjustment_account_not_found_raises_error(transaction_s
     assert len(txs) == 0
 
 
+def test_ensure_account_service_returns_attached_service(db_session):
+    service = TransactionService(db_session=db_session)
+    account_service = AccountService(db_session=db_session)
+    service.set_account_service(account_service)
+
+    assert service._ensure_account_service() is account_service
+
+
+def test_ensure_account_service_raises_when_unset(db_session):
+    service = TransactionService(db_session=db_session)
+    service.account_service = None
+
+    with pytest.raises(RuntimeError, match="AccountService is not set."):
+        service._ensure_account_service()
+
+
 def test_perform_balance_adjustment_no_account_service_raises_error(db_session):
     service = TransactionService(db_session=db_session)
     # Ensure account_service is not set
