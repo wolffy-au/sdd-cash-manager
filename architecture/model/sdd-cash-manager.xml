@@ -1007,7 +1007,10 @@
           <value>52</value>
         </property>
         <property propertyDefinitionRef="propid-5">
-          <value>open</value>
+          <value>closed</value>
+        </property>
+        <property propertyDefinitionRef="propid-7">
+          <value>completed</value>
         </property>
         <property propertyDefinitionRef="propid-6">
           <value>https://github.com/wolffy-au/sdd-cash-manager/issues/52</value>

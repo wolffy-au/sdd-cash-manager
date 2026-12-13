@@ -64,7 +64,8 @@
   name: GH-52 Merge 006-ui-makeover (web UI) into develop
   props:
     gh-number: '52'
-    gh-state: open
+    gh-state: closed
+    gh-state-reason: completed
     gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/52
 - type: WorkPackage
   id: wp-remove-template-leftovers-from-specs-gh-47
