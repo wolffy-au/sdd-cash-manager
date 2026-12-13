@@ -38,3 +38,55 @@ ignore:
           frictionless-architect platform/.snyk. Re-review on expiry.
         expires: 2026-12-29T00:00:00.000Z
         created: 2026-11-29T00:00:00.000Z
+  # fastapi/httpx/markdown below (added 2026-12-13): all three are dev-tooling
+  # transitive dependencies pulled in by modelling-specification, never
+  # shipped in the deployed app. scripts/model.sh only invokes
+  # modelling_specification as a CLI (build/render/validate the YAML model);
+  # it never starts a FastAPI app, never makes an outbound HTTP request
+  # through litellm/httpx, and never renders attacker-supplied Markdown
+  # (model/diagram sources are authored in this repo, not fetched from an
+  # untrusted party). A fix was attempted for each before ignoring; see the
+  # reasons below.
+  SNYK-PYTHON-FASTAPI-23787148:
+    - '*':
+        reason: >-
+          CWE-407: request-parameter-extraction complexity DoS, fixed in
+          fastapi 0.163.2. Snyk's own "pin to fix" suggestion doesn't account
+          for the real dependency graph: frictionless-architect's
+          modelling-specification, llm-provider-config and pii-gateway all
+          hard-pin fastapi to >=0.141.0,<0.142.0 in their own pyproject.toml
+          (confirmed on their current main, commit 431b659); `poetry add
+          "fastapi>=0.163.2"` in this project fails to resolve ("version
+          solving failed") because of that upstream pin. No non-breaking fix
+          is possible here until upstream relaxes it. The tooling never
+          starts a FastAPI app (scripts/model.sh only imports
+          modelling_specification as a CLI), so the vulnerable request-path
+          code never runs. Re-review on expiry; revisit by bumping
+          modelling-specification once upstream moves its fastapi pin.
+        expires: 2027-01-12T00:00:00.000Z
+        created: 2026-12-13T00:00:00.000Z
+  SNYK-PYTHON-HTTPX-23352778:
+    - '*':
+        reason: >-
+          CVE-2026-142228 / CWE-409: decompression-bomb memory amplification
+          in httpx's response decoders. No fixed httpx release exists yet.
+          httpx reaches this lock only transitively via litellm, which this
+          tooling never calls (no LLM provider is configured and the litellm
+          proxy is never run; scripts/model.sh only imports
+          modelling_specification as a CLI), so no attacker-controlled HTTP
+          response is ever decoded through this path. Re-review on expiry.
+        expires: 2027-01-12T00:00:00.000Z
+        created: 2026-12-13T00:00:00.000Z
+  SNYK-PYTHON-MARKDOWN-23775785:
+    - '*':
+        reason: >-
+          CVE-2019-25781 / CWE-407: quadratic-time link-reference scanning in
+          python-markdown's LinkInlineProcessor. Snyk's own advisory states
+          there is no fixed version. markdown is a transitive dependency of
+          modelling-specification (used to render docs/comments embedded in
+          the architecture model); all Markdown processed here is authored
+          by this repo's own contributors in architecture/model/, never
+          attacker-supplied input, so the worst case is a slow local build,
+          not a remotely triggerable DoS. Re-review on expiry.
+        expires: 2027-01-12T00:00:00.000Z
+        created: 2026-12-13T00:00:00.000Z
