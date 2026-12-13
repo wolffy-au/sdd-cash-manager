@@ -210,7 +210,7 @@
 - {type: Association, source: do-transaction, target: do-account, label: entries post to}
 - {type: Association, source: do-adjustment, target: do-transaction, label: books}
 
-# Planned: the web workspace consumes the REST API (specs/006-ui-makeover).
+# Delivered: the web workspace consumes the REST API (specs/006-ui-makeover).
 - {type: Serving, source: ai-rest-api, target: ac-web-frontend}
 
 # =====================================================================

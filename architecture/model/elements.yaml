@@ -396,10 +396,10 @@
   name: Web Workspace
   desc: >-
     React/Vite ledger workspace (account tree, register, reconcile window).
-    Delivered by specs/006-ui-makeover; not yet on develop.
+    Delivered by specs/006-ui-makeover and shipped on develop under
+    frontend/src/, with Playwright coverage.
   props:
     c4: ignore
-    status: planned
 
 - type: ApplicationInterface
   id: ai-rest-api
@@ -647,8 +647,9 @@
   id: plat-baseline-api
   name: "Baseline: API Only"
   desc: >-
-    develop today — the FastAPI service with accounts, transactions,
-    adjustments and reconciliation; no bundled UI.
+    Historical baseline, before specs/006-ui-makeover shipped — the FastAPI
+    service with accounts, transactions, adjustments and reconciliation,
+    with no bundled UI.
 
 - type: Plateau
   id: plat-target-workspace
@@ -659,19 +660,23 @@
   id: gap-no-ui
   name: No User Interface
   desc: >-
-    The account holder can only reach the capabilities through the REST API.
+    Closed — the account holder could once only reach the capabilities
+    through the REST API; specs/006-ui-makeover shipped the web workspace
+    that closes this gap.
 
 - type: WorkPackage
   id: wp-006-ui-makeover
   name: 006 UI Makeover
   desc: >-
-    specs/006-ui-makeover — the React ledger workspace, account hierarchy and
-    reconcile window.
+    Delivered — specs/006-ui-makeover's React ledger workspace, account
+    hierarchy and reconcile window, with all tasks.md tasks checked off.
 
 - type: Deliverable
   id: del-web-workspace
   name: Web Workspace Release
-  desc: The frontend/ application and its Playwright UI harness.
+  desc: >-
+    Delivered — the frontend/ application and its passing Playwright UI
+    harness, shipped on develop.
 
 - type: WorkPackage
   id: wp-frictionless-tooling

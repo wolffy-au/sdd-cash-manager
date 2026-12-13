@@ -492,13 +492,10 @@
     </element>
     <element identifier="id-8cce93f16bd553f4a75c5159d12bce80" xsi:type="ApplicationComponent">
       <name>Web Workspace</name>
-      <documentation>React/Vite ledger workspace (account tree, register, reconcile window). Delivered by specs/006-ui-makeover; not yet on develop.</documentation>
+      <documentation>React/Vite ledger workspace (account tree, register, reconcile window). Delivered by specs/006-ui-makeover and shipped on develop under frontend/src/, with Playwright coverage.</documentation>
       <properties>
         <property propertyDefinitionRef="propid-3">
           <value>ignore</value>
-        </property>
-        <property propertyDefinitionRef="propid-2">
-          <value>planned</value>
         </property>
         <property propertyDefinitionRef="propid-1">
           <value>platform</value>
@@ -801,7 +798,7 @@
     </element>
     <element identifier="id-7b2b894bdd93584c81dc58103fe5bc32" xsi:type="Plateau">
       <name>Baseline: API Only</name>
-      <documentation>develop today — the FastAPI service with accounts, transactions, adjustments and reconciliation; no bundled UI.</documentation>
+      <documentation>Historical baseline, before specs/006-ui-makeover shipped — the FastAPI service with accounts, transactions, adjustments and reconciliation, with no bundled UI.</documentation>
       <properties>
         <property propertyDefinitionRef="propid-1">
           <value>platform</value>
@@ -819,7 +816,7 @@
     </element>
     <element identifier="id-aa0030e887d75ac9a7432ebdef106388" xsi:type="Gap">
       <name>No User Interface</name>
-      <documentation>The account holder can only reach the capabilities through the REST API.</documentation>
+      <documentation>Closed — the account holder could once only reach the capabilities through the REST API; specs/006-ui-makeover shipped the web workspace that closes this gap.</documentation>
       <properties>
         <property propertyDefinitionRef="propid-1">
           <value>platform</value>
@@ -828,7 +825,7 @@
     </element>
     <element identifier="id-3f61b9e61ccc57128581bfc7a1bf9567" xsi:type="WorkPackage">
       <name>006 UI Makeover</name>
-      <documentation>specs/006-ui-makeover — the React ledger workspace, account hierarchy and reconcile window.</documentation>
+      <documentation>Delivered — specs/006-ui-makeover's React ledger workspace, account hierarchy and reconcile window, with all tasks.md tasks checked off.</documentation>
       <properties>
         <property propertyDefinitionRef="propid-1">
           <value>platform</value>
@@ -837,7 +834,7 @@
     </element>
     <element identifier="id-87edb76f09515af6b2a3d18dc93ed4d2" xsi:type="Deliverable">
       <name>Web Workspace Release</name>
-      <documentation>The frontend/ application and its Playwright UI harness.</documentation>
+      <documentation>Delivered — the frontend/ application and its passing Playwright UI harness, shipped on develop.</documentation>
       <properties>
         <property propertyDefinitionRef="propid-1">
           <value>platform</value>
