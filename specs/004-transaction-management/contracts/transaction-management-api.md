@@ -13,6 +13,10 @@
   - Behavior: Must not mutate balances until the client confirms via POST.
 - **POST /quickfill/templates/{template_id}/approve**
   - Marks the template as approved; only approved templates surface to production users.
+- **POST /quickfill/templates/{template_id}/discard**
+  - Marks the template as discarded (`discarded_at` set, `is_approved` cleared) so it stops
+    surfacing as a suggestion, even with `include_unapproved`. Returns `404` if the template
+    does not exist.
 
 ## Duplicate Detection
 - **GET /duplicates/**
@@ -20,6 +24,10 @@
   - Response: List of `DuplicateCandidate` records with `matching_transaction_ids`, `amount`, `date`, `description`, `confidence`, and `recommended_action` (`merge`, `dismiss`).
 - **POST /duplicates/merge**
   - Body: `candidate_id`, optional `preserve_audit`. Performs safe consolidation under admin control; returns before/after balance snapshots.
+- **POST /duplicates/{candidate_id}/dismiss**
+  - Marks the candidate `status` as `dismissed` without touching its underlying transactions,
+    so it stops surfacing in `GET /duplicates/`. Returns `404` if not found, `400` if the
+    candidate has already been merged.
 
 ## Account Merges
 - **POST /accounts/merge**
