@@ -1,7 +1,7 @@
 ---
 title: Development Workflow and Tooling
-generated: 2026-12-12
-generator: claude-sonnet-5
+generated: 2026-12-14
+generator: claude-sonnet-5-5
 sources:
   - AGENTS.md
   - CONTRIBUTING.md
@@ -29,24 +29,29 @@ sources:
   `CONTRIBUTING.md` §Toolchain).
 - Python 3.12 in development; the supported range is `>=3.11,<3.13` and CI tests 3.11 and 3.12 (`AGENTS.md`
   §Active Technologies).
+- Web UI under `frontend/` (spec 006-ui-makeover): React 18 + TypeScript, Vite, Tailwind, TanStack Query and
+  zustand; Vitest for units and Playwright end to end with the API mocked in `frontend/tests/ui/fixtures.ts`.
+  `npm run test:ui` runs both, but the suite is not yet wired into CI or the gate scripts (`AGENTS.md` §Active
+  Technologies; `README.md` §Web UI). `README.md` calls the workspace partially implemented and runs it with
+  `npm run dev` against the API at `http://127.0.0.1:8000` (`README.md` §Web UI).
 - Lint and types: `ruff`, `pyright`, `mypy`, `pymarkdownlnt`; tests: `pytest` and `behave` (`AGENTS.md` §Active
   Technologies).
 - The architecture-model tooling has its own Poetry environment under `architecture/`, reached through
   `scripts/model.sh` (`AGENTS.md` §Toolchain). See [Architecture Overview](architecture.md).
 
-`specs/TECHNICAL.md` §Utilities and Frameworks still lists `uv`, Streamlit, Chainlit, CrewAI and LiteLLM as
-preferred tools; these read as inherited from a template and are not used by this repo, according to `AGENTS.md`.
-Its §SonarQube section, by contrast, now correctly targets this repo's own SonarCloud project
-(`projectKeys=wolffy-au_sdd-cash-manager`), with a remediation workflow (pull `main`, fetch open issues, fix,
-run `scripts/pre_commit_checks.sh`, commit, push) that predates and conflicts with the PR-based `develop` → `main`
-flow described below.
+`specs/TECHNICAL.md` now agrees with `AGENTS.md`: Poetry only, never `uv`, with `poetry.lock` as the single source of
+truth and no `requirements.txt` (`specs/TECHNICAL.md` §Build/Dependency Management). Its web frontend entry
+describes the React/Vite/Tailwind stack with Vitest and Playwright (`specs/TECHNICAL.md` §Web Frontend). Its
+§SonarQube section targets this repo's own SonarCloud project (`projectKeys=wolffy-au_sdd-cash-manager`), with a
+remediation workflow (pull `main`, fetch open issues, fix, run `scripts/pre_commit_checks.sh`, commit, push) that
+predates and conflicts with the PR-based `develop` → `main` flow described below.
 
 ## Running things
 
 | Command | What it does |
 |---|---|
 | `poetry run pytest` | Full suite: unit, API, integration, security; 90% coverage gate in CI |
-| `poetry run uvicorn src.main:app --reload` | Run the API on `http://127.0.0.1:8000` |
+| `poetry run uvicorn src.main:app --reload` | Run the API on `http://127.0.0.1:8000` (`README.md` uses `sdd_cash_manager.main:app`) |
 | `bash scripts/pre_commit_checks.sh` | Fast gate: lock sync, pymarkdown, ruff, pyright, mypy, unit tests |
 | `bash scripts/pre_push_checks.sh` | Full gate: adds layer boundaries, API suite, Snyk, behave, pytest at ≥90%, model check |
 | `scripts/model.sh all` | Build, validate and render the architecture model |
@@ -117,11 +122,14 @@ Spec 002 added httpx-based pytest modules covering account create/get/list, tran
 effects, and invalid-payload handling, run with JWT security enabled by default
 (`specs/002-add-api-pytests/spec.md` §User Scenarios, §Requirements FR-006). It must finish in under five minutes
 and document its environment variables (§Success Criteria). To run it, set `SDD_CASH_MANAGER_SECURITY_ENABLED=true`
-plus the JWT secret and algorithm, then `pytest tests/api` (`tests/api/README.md`; `README.md` §API Pytest
+plus the JWT secret and algorithm, then `poetry run pytest tests/api` (`tests/api/README.md`; `README.md` §API Pytest
 Quickstart); `scripts/run_api_tests.sh` supplies defaults.
 
-`tests/api/README.md` and `README.md` describe the suite running against a live `uvicorn` server, while
-`specs/TECHNICAL.md` §API Testing Patterns describes in-process ASGI testing without a server.
+`tests/api/README.md` and `README.md` now agree with `specs/TECHNICAL.md` §API Testing Patterns: the `api_client`
+fixture runs the app in-process through `httpx.ASGITransport`, so no separate server is needed. It falls back to a
+real HTTP client against `SDD_CASH_MANAGER_API_URL` (default `http://127.0.0.1:8000`) only if the in-process
+transport can't be built (`tests/api/README.md`; `README.md` §API Pytest Quickstart). The older spec 002
+quickstart wording may still mention a running server (`specs/002-add-api-pytests/quickstart.md`).
 
 ## Releases
 
