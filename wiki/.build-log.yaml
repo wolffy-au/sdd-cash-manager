@@ -165,18 +165,18 @@ topics:
   development-workflow:
     title: Development Workflow and Tooling
     page: wiki/development-workflow.md
-    built: '2026-12-12'
+    built: '2026-12-14'
     sources:
       files:
         AGENTS.md:
-          sha256: 6f7471f2fe6b84cba2d47db96aa0bb8b4a70c728f8f2943b477ef900ac08f567
-          lines: 137
+          sha256: 4f3c5700a181b47bf0fd4378361dbbb154692e4ae1318f0f9bf10d726d9a59a7
+          lines: 141
         CONTRIBUTING.md:
           sha256: 28601e9776b1d6dd1a31ac6eccc1715b506d0ee4aff02cadf690b51575a433fa
           lines: 107
         README.md:
-          sha256: af8da4b839d5dfa7af868f40d0f56a9291f0499d6479ad9494644d23312a6753
-          lines: 153
+          sha256: 5789659707b2b6e92b330d35062f355f939badb39b28d92bd50c8e6aea56b72f
+          lines: 161
         RELEASE.md:
           sha256: 1777f02e93737295791f6fb26d1de783b97f632d8554024ec9b11ae6338babb3
           lines: 182
@@ -208,9 +208,9 @@ topics:
           sha256: 621a54b3108dee0e1137695a282cebb76e556ba3270574a21ac04f034ae05afc
           lines: 158
         specs/TECHNICAL.md:
-          sha256: 31fdc1c71410a12b0ee9bf6fac054fb4d1d4334eb4cb80f9f853f12f08940ecb
+          sha256: 4f1f01c432fcc0d2876b30ba6d90b8be55c4e99a7ded654c54021b2eb7680d79
           lines: 473
         tests/api/README.md:
-          sha256: adbb4f131c42696f61f4cd186ddae2529e23d4abba8c0f98abedf81b74c0ad5f
-          lines: 11
+          sha256: 89be8b83980654a1c776284d43f0cc53775ed00ab73167218a5f648aa661621c
+          lines: 15
       urls: {}
