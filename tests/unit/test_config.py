@@ -29,6 +29,7 @@ def test_load_dotenv_populates_environment(tmp_path, monkeypatch):
         env_file.unlink()
         importlib.reload(config)
 
+
 def test_load_dotenv_no_env_file(tmp_path, monkeypatch):
     project_root = Path.cwd()
     monkeypatch.chdir(tmp_path)
@@ -44,26 +45,18 @@ def test_load_dotenv_no_env_file(tmp_path, monkeypatch):
         assert os.environ == original_env
     finally:
         monkeypatch.chdir(project_root)
-        importlib.reload(config) # Reload original config
+        importlib.reload(config)  # Reload original config
+
 
 def test_load_dotenv_empty_and_commented_lines(tmp_path, monkeypatch):
     project_root = Path.cwd()
     env_file = tmp_path / ".env"
-    env_file.write_text(
-        "\n".join(
-            [
-                "",
-                "# This is a comment",
-                "    ",
-                "KEY=VALUE_SHOULD_BE_LOADED"
-            ]
-        )
-    )
+    env_file.write_text("\n".join(["", "# This is a comment", "    ", "KEY=VALUE_SHOULD_BE_LOADED"]))
     monkeypatch.chdir(tmp_path)
     original_env_keys = set(os.environ.keys())
     importlib.reload(config)
     try:
-        assert os.environ.get("KEY") == "VALUE_SHOULD_BE_LOADED" # Check if the one valid line was loaded
+        assert os.environ.get("KEY") == "VALUE_SHOULD_BE_LOADED"  # Check if the one valid line was loaded
         # Assert no other keys were added from empty/commented lines
         new_env_keys = set(os.environ.keys())
         assert len(new_env_keys - original_env_keys) == 1
@@ -71,6 +64,7 @@ def test_load_dotenv_empty_and_commented_lines(tmp_path, monkeypatch):
         monkeypatch.chdir(project_root)
         env_file.unlink()
         importlib.reload(config)
+
 
 def test_load_dotenv_malformed_lines(tmp_path, monkeypatch):
     project_root = Path.cwd()
@@ -80,7 +74,7 @@ def test_load_dotenv_malformed_lines(tmp_path, monkeypatch):
             [
                 "MALFORMED_LINE_NO_EQUALS",
                 "=VALUE_NO_KEY",
-                "  KEY_SPACE = VALUE_SPACE  " # This should still be parsed correctly
+                "  KEY_SPACE = VALUE_SPACE  ",  # This should still be parsed correctly
             ]
         )
     )

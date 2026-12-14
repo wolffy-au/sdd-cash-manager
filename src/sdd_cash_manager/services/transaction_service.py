@@ -48,8 +48,13 @@ class TransactionService:
                 raise ValueError("Database session is required for transaction operations.")
             return self.db_session, False
         except Exception as e:
-            log_critical_application_error(f"Failed to acquire database session for transaction service: {e}", metadata={"service": "TransactionService"})
-            raise RuntimeError("Failed to acquire database session for transaction service due to unexpected error.") from e
+            log_critical_application_error(
+                f"Failed to acquire database session for transaction service: {e}",
+                metadata={"service": "TransactionService"},
+            )
+            raise RuntimeError(
+                "Failed to acquire database session for transaction service due to unexpected error."
+            ) from e
 
     def _ensure_account_service(self) -> AccountService:
         """Return the attached AccountService, raising if none has been set.
@@ -67,12 +72,7 @@ class TransactionService:
         if getattr(account, "hidden", False) or getattr(account, "placeholder", False):
             raise ValueError(f"Account {account.id} is not available for transactions.")
 
-    def _apply_account_balance_delta(
-        self,
-        debit_account: Account,
-        credit_account: Account,
-        amount: Decimal
-    ) -> None:
+    def _apply_account_balance_delta(self, debit_account: Account, credit_account: Account, amount: Decimal) -> None:
         """Adjust the source and destination account balances atomically."""
         debit_balance = quantize_currency(debit_account.available_balance - amount)
         credit_balance = quantize_currency(credit_account.available_balance + amount)
@@ -89,7 +89,7 @@ class TransactionService:
         account_id: str,
         debit_amount: Decimal,
         credit_amount: Decimal,
-        notes: str | None = None
+        notes: str | None = None,
     ) -> Entry:
         """Create a single ledger entry for a transaction."""
         return Entry(
@@ -97,7 +97,7 @@ class TransactionService:
             account_id=account_id,
             debit_amount=debit_amount,
             credit_amount=credit_amount,
-            notes=notes
+            notes=notes,
         )
 
     def _ensure_double_entry(self, entries: list[Entry]) -> None:
@@ -115,7 +115,7 @@ class TransactionService:
         min_length: int = 1,
         max_length: int | None = None,
         allowed_chars_regex: str | None = None,
-        forbidden_chars_regex: str | None = FORBIDDEN_CHAR_PATTERN
+        forbidden_chars_regex: str | None = FORBIDDEN_CHAR_PATTERN,
     ) -> str:
         import re
 
@@ -147,7 +147,8 @@ class TransactionService:
         credit_account = account_service.get_account(credit_account_id)
         if debit_account is None or credit_account is None:
             missing = [
-                identifier for identifier, account in (
+                identifier
+                for identifier, account in (
                     (debit_account_id, debit_account),
                     (credit_account_id, credit_account),
                 )
@@ -210,7 +211,7 @@ class TransactionService:
         action_type: str,
         notes: str | None = None,
         currency: str | None = None,
-        entries: list[Entry] | None = None
+        entries: list[Entry] | None = None,
     ) -> Transaction:
         """Create a new transaction record backed by ledger entries and persist it."""
         validated_description, validated_notes = self._validate_transaction_metadata(description, notes)
@@ -236,7 +237,7 @@ class TransactionService:
             entries=ledger_entries,
             notes=validated_notes,
             processing_status=ProcessingStatus.POSTED,
-            reconciliation_status=ReconciliationStatus.PENDING_RECONCILIATION
+            reconciliation_status=ReconciliationStatus.PENDING_RECONCILIATION,
         )
 
         session, should_close = self._acquire_session()
@@ -259,17 +260,26 @@ class TransactionService:
                 currency_to_use,
             )
         except Exception as e:
-            log_critical_application_error(f"Failed to create transaction {transaction.description}: {e}", metadata={"service": "TransactionService"})
-            raise RuntimeError(f"Failed to create transaction {transaction.description} due to unexpected error.") from e
+            log_critical_application_error(
+                f"Failed to create transaction {transaction.description}: {e}",
+                metadata={"service": "TransactionService"},
+            )
+            raise RuntimeError(
+                f"Failed to create transaction {transaction.description} due to unexpected error."
+            ) from e
         finally:
             if should_close and session is not None:
                 session.close()
 
     def _validate_transaction_metadata(self, description: str, notes: str | None) -> tuple[str, str | None]:
-        validated_description = self._validate_string_field(description, "description", max_length=255, forbidden_chars_regex=FORBIDDEN_CHAR_PATTERN)
+        validated_description = self._validate_string_field(
+            description, "description", max_length=255, forbidden_chars_regex=FORBIDDEN_CHAR_PATTERN
+        )
         validated_notes = None
         if notes is not None:
-            validated_notes = self._validate_string_field(notes, "notes", max_length=500, forbidden_chars_regex=FORBIDDEN_CHAR_PATTERN)
+            validated_notes = self._validate_string_field(
+                notes, "notes", max_length=500, forbidden_chars_regex=FORBIDDEN_CHAR_PATTERN
+            )
         return validated_description, validated_notes
 
     @staticmethod
@@ -285,11 +295,7 @@ class TransactionService:
             raise ValueError("Transaction amount must be greater than zero.")
 
     def _build_default_entries(
-        self,
-        debit_account_id: str,
-        credit_account_id: str,
-        amount: Decimal,
-        notes: str | None
+        self, debit_account_id: str, credit_account_id: str, amount: Decimal, notes: str | None
     ) -> list[Entry]:
         return [
             self._build_entry(None, debit_account_id, amount, Decimal(0.0), notes),
@@ -307,29 +313,38 @@ class TransactionService:
         try:
             return active_session.get(Transaction, transaction_id)
         except Exception as e:
-            log_critical_application_error(f"Failed to retrieve transaction {transaction_id}: {e}", account_id=transaction_id, metadata={"service": "TransactionService"})
+            log_critical_application_error(
+                f"Failed to retrieve transaction {transaction_id}: {e}",
+                account_id=transaction_id,
+                metadata={"service": "TransactionService"},
+            )
             raise RuntimeError(f"Failed to retrieve transaction {transaction_id} due to unexpected error.") from e
 
     def get_transactions_by_account(self, account_id: str) -> list[Transaction]:
         """Return all transactions involving the given account from the database."""
         if not self._use_db:
-            raise RuntimeError("TransactionService must be used with a database session to get transactions by account.")
+            raise RuntimeError(
+                "TransactionService must be used with a database session to get transactions by account."
+            )
 
         session, should_close = self._acquire_session()
         try:
             query = (
                 select(Transaction)
-                .where(
-                    (Transaction.debit_account_id == account_id) |
-                    (Transaction.credit_account_id == account_id)
-                )
+                .where((Transaction.debit_account_id == account_id) | (Transaction.credit_account_id == account_id))
                 .options(selectinload(Transaction.entries))
                 .order_by(Transaction.effective_date, Transaction.created_at)
             )
             return list(session.scalars(query).all())
         except Exception as e:
-            log_critical_application_error(f"Failed to retrieve transactions for account {account_id}: {e}", account_id=account_id, metadata={"service": "TransactionService"})
-            raise RuntimeError(f"Failed to retrieve transactions for account {account_id} due to unexpected error.") from e
+            log_critical_application_error(
+                f"Failed to retrieve transactions for account {account_id}: {e}",
+                account_id=account_id,
+                metadata={"service": "TransactionService"},
+            )
+            raise RuntimeError(
+                f"Failed to retrieve transactions for account {account_id} due to unexpected error."
+            ) from e
         finally:
             if should_close and session is not None:
                 session.close()
@@ -338,7 +353,7 @@ class TransactionService:
         self,
         transaction_id: str,
         processing_status: ProcessingStatus | None = None,
-        reconciliation_status: ReconciliationStatus | None = None
+        reconciliation_status: ReconciliationStatus | None = None,
     ) -> Transaction | None:
         """Update processing or reconciliation status for a transaction in the database."""
         if not self._use_db:
@@ -355,8 +370,13 @@ class TransactionService:
                 session.flush()
             return transaction
         except Exception as e:
-            log_critical_application_error(f"Failed to update status for transaction {transaction_id}: {e}", metadata={"service": "TransactionService"})
-            raise RuntimeError(f"Failed to update status for transaction {transaction_id} due to unexpected error.") from e
+            log_critical_application_error(
+                f"Failed to update status for transaction {transaction_id}: {e}",
+                metadata={"service": "TransactionService"},
+            )
+            raise RuntimeError(
+                f"Failed to update status for transaction {transaction_id} due to unexpected error."
+            ) from e
         finally:
             if should_close and session is not None:
                 session.close()
@@ -368,7 +388,7 @@ class TransactionService:
         adjustment_date: datetime,
         description: str,
         action_type: str,
-        notes: str | None = None
+        notes: str | None = None,
     ) -> Transaction | None:
         """Adjust an account balance by creating a balancing transaction."""
         try:
@@ -413,11 +433,23 @@ class TransactionService:
         except RuntimeError as exc:
             if str(exc) == "AccountService is not set.":
                 raise
-            log_critical_application_error(f"Failed to perform balance adjustment for account {account_id}: {exc}", account_id=account_id, metadata={"service": "TransactionService"})
-            raise RuntimeError(f"Failed to perform balance adjustment for account {account_id} due to unexpected error.") from exc
+            log_critical_application_error(
+                f"Failed to perform balance adjustment for account {account_id}: {exc}",
+                account_id=account_id,
+                metadata={"service": "TransactionService"},
+            )
+            raise RuntimeError(
+                f"Failed to perform balance adjustment for account {account_id} due to unexpected error."
+            ) from exc
         except Exception as exc:
-            log_critical_application_error(f"Failed to perform balance adjustment for account {account_id}: {exc}", account_id=account_id, metadata={"service": "TransactionService"})
-            raise RuntimeError(f"Failed to perform balance adjustment for account {account_id} due to unexpected error.") from exc
+            log_critical_application_error(
+                f"Failed to perform balance adjustment for account {account_id}: {exc}",
+                account_id=account_id,
+                metadata={"service": "TransactionService"},
+            )
+            raise RuntimeError(
+                f"Failed to perform balance adjustment for account {account_id} due to unexpected error."
+            ) from exc
 
     def _determine_adjustment_accounts(self, amount_difference: Decimal, account_id: str) -> tuple[str, str]:
         if amount_difference < 0:
@@ -448,8 +480,14 @@ class TransactionService:
                 notes=notes,
             )
         except RuntimeError as exc:
-            log_critical_application_error(f"Failed to create adjustment transaction for account {account.id}: {exc}", account_id=account.id, metadata={"service": "TransactionService"})
-            raise RuntimeError(f"Failed to perform balance adjustment for account {account.id} due to unexpected error.") from exc
+            log_critical_application_error(
+                f"Failed to create adjustment transaction for account {account.id}: {exc}",
+                account_id=account.id,
+                metadata={"service": "TransactionService"},
+            )
+            raise RuntimeError(
+                f"Failed to perform balance adjustment for account {account.id} due to unexpected error."
+            ) from exc
 
     def _finalize_balance_adjustment(
         self,
@@ -464,15 +502,13 @@ class TransactionService:
             raise ValueError(f"Account with ID {account_id} not found.")
 
         account_service.record_balance_snapshot(
-            account_id,
-            timestamp=adjustment_date,
-            reason=f"Balance adjustment to {target_balance}"
+            account_id, timestamp=adjustment_date, reason=f"Balance adjustment to {target_balance}"
         )
 
         self.update_transaction_status(
             created_transaction.id,
             processing_status=ProcessingStatus.POSTED,
-            reconciliation_status=ReconciliationStatus.PENDING_RECONCILIATION
+            reconciliation_status=ReconciliationStatus.PENDING_RECONCILIATION,
         )
 
     def _ensure_balancing_account(self, account_service: AccountService, currency: str) -> None:
@@ -485,7 +521,7 @@ class TransactionService:
                 currency=currency,
                 accounting_category=AccountingCategory.EQUITY,
                 available_balance=Decimal("0.0"),
-                id=BALANCING_ACCOUNT_ID
+                id=BALANCING_ACCOUNT_ID,
             )
         else:
             logger.debug("Balancing account %s already exists.", BALANCING_ACCOUNT_ID)
@@ -514,10 +550,14 @@ class TransactionService:
 
         session, should_close = self._acquire_session()
         try:
-            stmt = select(QuickFillTemplate).options(selectinload(QuickFillTemplate.source_transaction)).where(
-                QuickFillTemplate.action == normalized_action,
-                QuickFillTemplate.currency == normalized_currency,
-                QuickFillTemplate.last_used_at >= recent_cutoff,
+            stmt = (
+                select(QuickFillTemplate)
+                .options(selectinload(QuickFillTemplate.source_transaction))
+                .where(
+                    QuickFillTemplate.action == normalized_action,
+                    QuickFillTemplate.currency == normalized_currency,
+                    QuickFillTemplate.last_used_at >= recent_cutoff,
+                )
             )
             if not include_unapproved:
                 stmt = stmt.where(QuickFillTemplate.is_approved.is_(True))
@@ -534,7 +574,7 @@ class TransactionService:
             stmt = stmt.order_by(
                 QuickFillTemplate.confidence_score.desc(),
                 QuickFillTemplate.history_count.desc(),
-                QuickFillTemplate.last_used_at.desc()
+                QuickFillTemplate.last_used_at.desc(),
             )
 
             stmt = stmt.limit(limit)
@@ -542,18 +582,14 @@ class TransactionService:
         except Exception as exc:
             log_critical_application_error(
                 f"Failed to rank QuickFill templates for {action_type}/{currency}: {exc}",
-                metadata={"service": "TransactionService"}
+                metadata={"service": "TransactionService"},
             )
             raise RuntimeError("Failed to rank QuickFill templates due to unexpected error.") from exc
         finally:
             if should_close and session is not None:
                 session.close()
 
-    def approve_quickfill_template(
-        self,
-        template_id: str,
-        approved_by: str | None = None
-    ) -> QuickFillTemplate:
+    def approve_quickfill_template(self, template_id: str, approved_by: str | None = None) -> QuickFillTemplate:
         """Mark a QuickFill template as approved and emit an audit event."""
         if not self._use_db:
             raise RuntimeError("QuickFill approval requires an active database session.")
@@ -589,8 +625,7 @@ class TransactionService:
             raise
         except Exception as exc:
             log_critical_application_error(
-                f"Failed to approve QuickFill template {template_id}: {exc}",
-                metadata={"service": "TransactionService"}
+                f"Failed to approve QuickFill template {template_id}: {exc}", metadata={"service": "TransactionService"}
             )
             raise RuntimeError("Failed to approve QuickFill template due to unexpected error.") from exc
         finally:
@@ -654,21 +689,19 @@ class TransactionService:
         base_score = Decimal(base_hits) / Decimal(window_days)
         if last_used_at:
             normalized_last_used = (
-                last_used_at
-                if last_used_at.tzinfo is not None
-                else last_used_at.replace(tzinfo=timezone.utc)
+                last_used_at if last_used_at.tzinfo is not None else last_used_at.replace(tzinfo=timezone.utc)
             )
-            recency_bonus = Decimal("0.1") if datetime.now(timezone.utc) - normalized_last_used <= timedelta(days=7) else Decimal("0")
+            recency_bonus = (
+                Decimal("0.1")
+                if datetime.now(timezone.utc) - normalized_last_used <= timedelta(days=7)
+                else Decimal("0")
+            )
         else:
             recency_bonus = Decimal("0")
         return min(Decimal("1.0"), base_score + recency_bonus)
 
     def scan_duplicate_candidates(
-        self,
-        *,
-        account_id: str,
-        scope: str = "account",
-        limit: int = 25
+        self, *, account_id: str, scope: str = "account", limit: int = 25
     ) -> list[DuplicateCandidate]:
         """Scan recent transactions and persist candidates for manual review (account scope only)."""
         if scope not in {"account", "account_group"}:
@@ -697,10 +730,7 @@ class TransactionService:
 
             result_stmt = (
                 select(DuplicateCandidate)
-                .where(
-                    DuplicateCandidate.account_id == account_id,
-                    DuplicateCandidate.scope == scope
-                )
+                .where(DuplicateCandidate.account_id == account_id, DuplicateCandidate.scope == scope)
                 .order_by(DuplicateCandidate.confidence.desc(), DuplicateCandidate.updated_at.desc())
                 .limit(limit)
             )
@@ -709,7 +739,7 @@ class TransactionService:
             session.rollback()
             log_critical_application_error(
                 f"Failed to scan duplicate candidates for account {account_id}: {exc}",
-                metadata={"service": "TransactionService"}
+                metadata={"service": "TransactionService"},
             )
             raise RuntimeError("Failed to scan duplicate candidates due to unexpected error.") from exc
         finally:
@@ -719,10 +749,7 @@ class TransactionService:
     def _fetch_recent_transactions(self, session: Session, account_id: str) -> list[Transaction]:
         txn_query = (
             select(Transaction)
-            .where(
-                (Transaction.debit_account_id == account_id) |
-                (Transaction.credit_account_id == account_id)
-            )
+            .where((Transaction.debit_account_id == account_id) | (Transaction.credit_account_id == account_id))
             .order_by(Transaction.effective_date.desc())
             .limit(DUPLICATE_SCAN_LIMIT)
         )
@@ -756,13 +783,12 @@ class TransactionService:
             confidence = min(Decimal("1.0"), Decimal(len(matches)) / Decimal("5.0"))
 
             existing = session.scalars(
-                select(DuplicateCandidate)
-                .where(
+                select(DuplicateCandidate).where(
                     DuplicateCandidate.account_id == account_id,
                     DuplicateCandidate.scope == scope,
                     DuplicateCandidate.amount == amount,
                     DuplicateCandidate.date == txn_date,
-                    DuplicateCandidate.description == normalized_description
+                    DuplicateCandidate.description == normalized_description,
                 )
             ).one_or_none()
 
@@ -781,7 +807,7 @@ class TransactionService:
                     description=normalized_description or None,
                     confidence=confidence,
                     recommended_action="merge",
-                    status="review"
+                    status="review",
                 )
                 session.add(candidate)
 
@@ -790,21 +816,13 @@ class TransactionService:
         return candidates
 
     def list_duplicate_candidates(
-        self,
-        *,
-        account_id: str,
-        scope: str = "account",
-        limit: int = 25
+        self, *, account_id: str, scope: str = "account", limit: int = 25
     ) -> list[DuplicateCandidate]:
         """Return candidates for the provided account scope, refreshing the scan first."""
         return self.scan_duplicate_candidates(account_id=account_id, scope=scope, limit=limit)
 
     def merge_duplicate_candidate(
-        self,
-        candidate_id: str,
-        *,
-        preserve_audit: bool = False,
-        merged_by: str | None = None
+        self, candidate_id: str, *, preserve_audit: bool = False, merged_by: str | None = None
     ) -> tuple[DuplicateCandidate, str, list[str], Decimal, Decimal]:
         """Consolidate duplicate transactions and keep a single canonical entry."""
         if not self._use_db:
@@ -858,11 +876,7 @@ class TransactionService:
             if should_close and session is not None:
                 session.close()
 
-    def validate_merge_depth(
-        self,
-        source_account_id: str,
-        target_account_id: str
-    ) -> tuple[bool, str | None]:
+    def validate_merge_depth(self, source_account_id: str, target_account_id: str) -> tuple[bool, str | None]:
         """Ensure moving the source subtree under the target respects hierarchy depth limits."""
         if not self._use_db:
             raise RuntimeError("Account merge validation requires a database session.")
@@ -877,7 +891,9 @@ class TransactionService:
                 raise ValueError("Source or target account not found.")
 
             descendant_ids = self._collect_descendant_ids(session, source_account_id)
-            max_descendant_depth = max((depth_map.get(acc_id, source_depth) for acc_id in descendant_ids), default=source_depth)
+            max_descendant_depth = max(
+                (depth_map.get(acc_id, source_depth) for acc_id in descendant_ids), default=source_depth
+            )
             delta = max_descendant_depth - source_depth
             new_depth = target_depth + 1 + delta
 
@@ -894,7 +910,7 @@ class TransactionService:
         except Exception as exc:
             log_critical_application_error(
                 f"Failed to validate merge depth between {source_account_id} and {target_account_id}: {exc}",
-                metadata={"service": "TransactionService"}
+                metadata={"service": "TransactionService"},
             )
             raise RuntimeError("Failed to validate merge depth due to unexpected error.") from exc
         finally:
@@ -905,36 +921,26 @@ class TransactionService:
     def _account_depth_map(session: Session) -> dict[str, int]:
         """Return a mapping of account IDs to their depth within the hierarchy."""
         hierarchy_cte = (
-            select(
-                Account.id.label("account_id"),
-                literal(1).label("depth")
-            )
+            select(Account.id.label("account_id"), literal(1).label("depth"))
             .where(Account.parent_account_id.is_(None))
             .cte(name="account_depth", recursive=True)
         )
         hierarchy_cte = hierarchy_cte.union_all(
-            select(
-                Account.id,
-                (hierarchy_cte.c.depth + 1).label("depth")
+            select(Account.id, (hierarchy_cte.c.depth + 1).label("depth")).where(
+                Account.parent_account_id == hierarchy_cte.c.account_id
             )
-            .where(Account.parent_account_id == hierarchy_cte.c.account_id)
         )
-        rows = session.execute(
-            select(hierarchy_cte.c.account_id, hierarchy_cte.c.depth)
-        ).all()
+        rows = session.execute(select(hierarchy_cte.c.account_id, hierarchy_cte.c.depth)).all()
         return {row.account_id: row.depth for row in rows}
 
     @staticmethod
     def _collect_descendant_ids(session: Session, root_account_id: str) -> set[str]:
         """Return all account IDs in the subtree rooted at the provided account."""
         descendant_cte = (
-            select(Account.id)
-            .where(Account.id == root_account_id)
-            .cte(name="merge_descendants", recursive=True)
+            select(Account.id).where(Account.id == root_account_id).cte(name="merge_descendants", recursive=True)
         )
         descendant_cte = descendant_cte.union_all(
-            select(Account.id)
-            .where(Account.parent_account_id == descendant_cte.c.id)
+            select(Account.id).where(Account.parent_account_id == descendant_cte.c.id)
         )
         rows = session.scalars(select(descendant_cte.c.id)).all()
         return set(rows)

@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 
 MANUAL_ADJUSTMENT_ACTION = "MANUAL_BALANCE_ADJUSTMENT"
 
+
 class ManualBalanceAdjustmentService:
     """
     Service layer for handling manual balance adjustment logic.
@@ -35,12 +36,13 @@ class ManualBalanceAdjustmentService:
         self._logger = logging.getLogger(f"{__name__}.audit")
 
     def create_adjustment(
-        self,
-        account_id: UUID,
-        adjustment_data: ManualBalanceAdjustmentCreate
+        self, account_id: UUID, adjustment_data: ManualBalanceAdjustmentCreate
     ) -> ManualBalanceAdjustment:
-        logger.info("Starting manual balance adjustment for account %s with requested balance %s",
-                    account_id, adjustment_data.target_balance)
+        logger.info(
+            "Starting manual balance adjustment for account %s with requested balance %s",
+            account_id,
+            adjustment_data.target_balance,
+        )
 
         account_id_str = str(account_id)
         operation_start = perf_counter()
@@ -55,17 +57,20 @@ class ManualBalanceAdjustmentService:
                 difference,
                 "FAILED",
                 (perf_counter() - operation_start) * 1000,
-                error_message=f"Account {account_id} not found"
+                error_message=f"Account {account_id} not found",
             )
             raise ValueError(f"Account with id {account_id} not found")
 
         current_running_balance = self.account_service.calculate_running_balance_as_of(
-            account_id_str,
-            adjustment_data.effective_date
+            account_id_str, adjustment_data.effective_date
         )
         difference = quantize_currency(adjustment_data.target_balance - current_running_balance)
-        logger.debug("Calculated running balance as of %s: %s (difference: %s)",
-                     adjustment_data.effective_date, current_running_balance, difference)
+        logger.debug(
+            "Calculated running balance as of %s: %s (difference: %s)",
+            adjustment_data.effective_date,
+            current_running_balance,
+            difference,
+        )
 
         adjustment = ManualBalanceAdjustment(
             account_id=account_id_str,
@@ -102,11 +107,7 @@ class ManualBalanceAdjustmentService:
             currency = getattr(account, "currency", "USD")
             self.transaction_service.ensure_balancing_account_exists(currency)
             transaction_description = f"Manual adjustment to {adjustment_data.target_balance}"
-            effective_datetime = datetime.combine(
-                adjustment_data.effective_date,
-                time.min,
-                tzinfo=timezone.utc
-            )
+            effective_datetime = datetime.combine(adjustment_data.effective_date, time.min, tzinfo=timezone.utc)
 
             debit_account_id, credit_account_id = self._determine_entry_sides(account_id_str, difference)
             created_transaction = self.transaction_service.create_transaction(
@@ -160,12 +161,16 @@ class ManualBalanceAdjustmentService:
                 operation_status,
                 duration_ms,
             )
-            logger.info("Manual adjustment %s completed for account %s (duration=%0.2fms)", adjustment.id, account_id_str, duration_ms)
+            logger.info(
+                "Manual adjustment %s completed for account %s (duration=%0.2fms)",
+                adjustment.id,
+                account_id_str,
+                duration_ms,
+            )
             return adjustment
         except SQLAlchemyError as exc:
             self.db.rollback()
-            logger.exception("SQLAlchemy error while creating adjustment for account %s: %s",
-                             account_id_str, exc)
+            logger.exception("SQLAlchemy error while creating adjustment for account %s: %s", account_id_str, exc)
             duration_ms = (perf_counter() - operation_start) * 1000
             self._log_adjustment_event(
                 account_id_str,
@@ -178,8 +183,7 @@ class ManualBalanceAdjustmentService:
             raise RuntimeError("Failed to create adjustment transaction") from exc
         except Exception as exc:
             self.db.rollback()
-            logger.exception("Unexpected error while creating adjustment for account %s: %s",
-                             account_id_str, exc)
+            logger.exception("Unexpected error while creating adjustment for account %s: %s", account_id_str, exc)
             duration_ms = (perf_counter() - operation_start) * 1000
             self._log_adjustment_event(
                 account_id_str,
@@ -231,7 +235,9 @@ class ManualBalanceAdjustmentService:
 
     @staticmethod
     def _transaction_type_for_difference(difference: Decimal) -> str:
-        return BankingProductType.ADJUSTMENT_DEBIT.value if difference > 0 else BankingProductType.ADJUSTMENT_CREDIT.value
+        return (
+            BankingProductType.ADJUSTMENT_DEBIT.value if difference > 0 else BankingProductType.ADJUSTMENT_CREDIT.value
+        )
 
     @staticmethod
     def _determine_entry_sides(account_id: str, difference: Decimal) -> tuple[str, str]:

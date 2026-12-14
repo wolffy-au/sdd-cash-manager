@@ -9,7 +9,7 @@ from httpx import AsyncClient
 
 from tests.api.helpers import assert_payload_keys, assert_status
 
-logger = logging.getLogger(__name__) # Initialize logger
+logger = logging.getLogger(__name__)  # Initialize logger
 
 REQUIRED_CREATE_KEYS = {"id", "name", "currency", "available_balance", "hidden", "placeholder"}
 
@@ -160,9 +160,7 @@ async def test_get_account_entries_returns_register_rows_with_running_balance(
     second_resp = await api_client.post("/transactions/", json=second_txn, headers=authenticated_headers)
     assert_status(second_resp, 201)
 
-    source_entries_resp = await api_client.get(
-        f"/accounts/{source['id']}/entries", headers=authenticated_headers
-    )
+    source_entries_resp = await api_client.get(f"/accounts/{source['id']}/entries", headers=authenticated_headers)
     assert_status(source_entries_resp, 200)
     source_rows = source_entries_resp.json()
     assert len(source_rows) >= 2
@@ -191,9 +189,7 @@ async def test_get_account_entries_returns_register_rows_with_running_balance(
     )
     assert_status(destination_entries_resp, 200)
     destination_rows = destination_entries_resp.json()
-    destination_our_rows = [
-        row for row in destination_rows if row["description"].startswith("Register test")
-    ]
+    destination_our_rows = [row for row in destination_rows if row["description"].startswith("Register test")]
     # Destination's signs are the mirror image of source's for the same transactions.
     assert Decimal(str(destination_our_rows[0]["amount"])) == Decimal("-40.00")
     assert Decimal(str(destination_our_rows[1]["amount"])) == Decimal("15.00")

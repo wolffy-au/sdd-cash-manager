@@ -11,6 +11,7 @@ from sdd_cash_manager.services.reconciliation_service import ReconciliationServi
 router = APIRouter()
 _get_db_dependency = Depends(get_db)
 
+
 @router.get(
     "/accounts/{account_id}/reconciliation",
     summary="Get reconciliation view entries for an account",
@@ -28,13 +29,10 @@ async def get_reconciliation_view(
     try:
         reconciliation_service = ReconciliationService(db)
         reconciliation_models = reconciliation_service.get_reconciliation_entries_for_account(account_id)
-        return [
-            ReconciliationViewEntrySchema.model_validate(model)
-            for model in reconciliation_models
-        ]
+        return [ReconciliationViewEntrySchema.model_validate(model) for model in reconciliation_models]
     except Exception as e:
         print(f"Error fetching reconciliation view for account {account_id}: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="An internal error occurred while fetching reconciliation data."
+            detail="An internal error occurred while fetching reconciliation data.",
         ) from e

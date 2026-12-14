@@ -12,10 +12,7 @@ from sdd_cash_manager.models.transaction import Entry, Transaction
 @pytest.fixture(autouse=True)
 def mock_uuid(monkeypatch):
     mock_uuid = uuid.UUID("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
-    monkeypatch.setattr(
-        "sdd_cash_manager.models.transaction.uuid.uuid4",
-        MagicMock(return_value=mock_uuid)
-    )
+    monkeypatch.setattr("sdd_cash_manager.models.transaction.uuid.uuid4", MagicMock(return_value=mock_uuid))
 
 
 def _build_common_entry_kwargs() -> dict[str, Any]:
@@ -37,7 +34,7 @@ def test_transaction_model_creation():
         debit_account_id="acc-debit-123",
         credit_account_id="acc-credit-456",
         action_type="Test Action",
-        notes="Some test notes"
+        notes="Some test notes",
     )
 
     assert transaction.id == str(uuid.UUID("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"))
@@ -62,7 +59,7 @@ def test_transaction_model_defaults():
         amount=-50.00,
         debit_account_id="acc-debit-abc",
         credit_account_id="acc-credit-xyz",
-        action_type="Default"
+        action_type="Default",
     )
 
     assert transaction.id is not None
@@ -82,7 +79,7 @@ def test_transaction_model_enums():
         credit_account_id="acc-credit-012",
         processing_status=ProcessingStatus.POSTED,
         reconciliation_status=ReconciliationStatus.RECONCILED,
-        action_type="Test"
+        action_type="Test",
     )
 
     assert isinstance(transaction.processing_status, ProcessingStatus)
@@ -102,7 +99,7 @@ def test_transaction_model_required_fields_missing():
             amount=100.00,
             debit_account_id="acc-debit",
             credit_account_id="acc-credit",
-            action_type="Test"
+            action_type="Test",
         )
 
     with pytest.raises(ValueError, match="Debit account ID cannot be empty."):
@@ -113,7 +110,7 @@ def test_transaction_model_required_fields_missing():
             amount=100.00,
             debit_account_id="",
             credit_account_id="acc-credit",
-            action_type="Test"
+            action_type="Test",
         )
 
     with pytest.raises(ValueError, match="Credit account ID cannot be empty."):
@@ -124,7 +121,7 @@ def test_transaction_model_required_fields_missing():
             amount=100.00,
             debit_account_id="acc-debit",
             credit_account_id="",
-            action_type="Test"
+            action_type="Test",
         )
 
 
@@ -154,7 +151,7 @@ def test_transaction_builds_balanced_entries() -> None:
         amount=120.0,
         debit_account_id="debit-id",
         credit_account_id="credit-id",
-        action_type="ADJUSTMENT"
+        action_type="ADJUSTMENT",
     )
 
     assert len(transaction.entries) == 2
@@ -178,5 +175,5 @@ def test_transaction_rejects_unbalanced_entries() -> None:
             debit_account_id="a",
             credit_account_id="b",
             action_type="ADJUSTMENT",
-            entries=entries
+            entries=entries,
         )

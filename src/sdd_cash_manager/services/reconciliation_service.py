@@ -24,10 +24,7 @@ class ReconciliationService:
         self.db = db
 
     def create_reconciliation_entry_from_transaction(
-        self,
-        account_id: UUID,
-        transaction: AdjustmentTransaction,
-        auto_commit: bool = True
+        self, account_id: UUID, transaction: AdjustmentTransaction, auto_commit: bool = True
     ) -> ReconciliationViewEntry:
         """
         Creates a ReconciliationViewEntry from an AdjustmentTransaction.
@@ -42,8 +39,8 @@ class ReconciliationService:
                 entry_date=transaction.effective_date,
                 amount=transaction.amount,
                 description=transaction.description,
-                is_adjustment=True, # Explicitly mark as adjustment
-                reconciled_status=ReconciliationStatus.PENDING_RECONCILIATION.value, # Default status
+                is_adjustment=True,  # Explicitly mark as adjustment
+                reconciled_status=ReconciliationStatus.PENDING_RECONCILIATION.value,  # Default status
                 original_transaction_id=str(transaction.transaction_id),
             )
             self.db.add(reconciliation_entry)
@@ -54,17 +51,15 @@ class ReconciliationService:
 
         except SQLAlchemyError as e:
             self.db.rollback()
-            print(f"SQLAlchemyError creating reconciliation entry: {e}") # Log error
+            print(f"SQLAlchemyError creating reconciliation entry: {e}")  # Log error
             raise RuntimeError(f"Failed to create reconciliation entry: {e}") from e
         except Exception as e:
             self.db.rollback()
-            print(f"Unexpected error creating reconciliation entry: {e}") # Log error
+            print(f"Unexpected error creating reconciliation entry: {e}")  # Log error
             raise RuntimeError(f"An unexpected error occurred during reconciliation entry creation: {e}") from e
 
     def create_reconciliation_entry_for_manual_adjustment(
-        self,
-        manual_adjustment: ManualBalanceAdjustment,
-        auto_commit: bool = True
+        self, manual_adjustment: ManualBalanceAdjustment, auto_commit: bool = True
     ) -> ReconciliationViewEntry:
         """
         Creates a reconciliation view entry for a zero-difference manual adjustment.
@@ -102,9 +97,7 @@ class ReconciliationService:
         """
         account_id_value = str(account_id)
         return (
-            self.db.query(ReconciliationViewEntry)
-            .filter(ReconciliationViewEntry.account_id == account_id_value)
-            .all()
+            self.db.query(ReconciliationViewEntry).filter(ReconciliationViewEntry.account_id == account_id_value).all()
         )
 
     def _recalculate_difference(self, session_obj: ReconciliationSession) -> Decimal:
@@ -143,11 +136,7 @@ class ReconciliationService:
         if session_obj is None:
             raise ValueError(f"ReconciliationSession {reconciliation_session_id} not found")
 
-        transactions = (
-            session.query(Transaction)
-            .filter(Transaction.id.in_(transaction_ids))
-            .all()
-        )
+        transactions = session.query(Transaction).filter(Transaction.id.in_(transaction_ids)).all()
         for transaction in transactions:
             if transaction not in session_obj.transactions:
                 session_obj.transactions.append(transaction)
@@ -236,8 +225,10 @@ class ReconciliationService:
         return "Verify you have not overselected transactions or adjust the statement balance upward."
 
     def _count_remaining_uncleared(self, session: Session) -> int:
-        stmt = select(func.count()).select_from(Transaction).where(
-            Transaction.reconciliation_status == ReconciliationStatus.UNCLEARED
+        stmt = (
+            select(func.count())
+            .select_from(Transaction)
+            .where(Transaction.reconciliation_status == ReconciliationStatus.UNCLEARED)
         )
         result = session.scalar(stmt)
         return int(result or 0)

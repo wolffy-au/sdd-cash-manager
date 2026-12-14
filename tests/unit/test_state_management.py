@@ -1,4 +1,3 @@
-
 import pytest
 
 from sdd_cash_manager.lib.state_management import (

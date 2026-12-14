@@ -112,7 +112,7 @@ async def test_quickfill_submission_updates_balances(
         params={
             "action": "Transfer",
             "currency": "USD",
-            "query": description[:5], # Use part of description to find the seeded entry
+            "query": description[:5],  # Use part of description to find the seeded entry
             "include_unapproved": True,
             "limit": 1,
         },
@@ -162,11 +162,11 @@ async def test_quickfill_submission_updates_balances(
         "transfer_from": approved_template["transfer_from_account_id"],
         "transfer_to": approved_template["transfer_to_account_id"],
         "action": approved_template["action"],
-        "amount": str(Decimal(approved_template["amount"])), # Ensure it's string
+        "amount": str(Decimal(approved_template["amount"])),  # Ensure it's string
         "currency": approved_template["currency"],
         "description": approved_template["description"],
         "memo": approved_template["memo"],
-        "date": date.today().isoformat(), # Use today's date for consistency
+        "date": date.today().isoformat(),  # Use today's date for consistency
     }
 
     new_txn_response = await api_client.post("/transactions/", json=transaction_payload, headers=authenticated_headers)
@@ -180,10 +180,14 @@ async def test_quickfill_submission_updates_balances(
 
     # The balance should have decreased by the transaction amount
     expected_balance = source_balance_before_submission - Decimal(transaction_payload["amount"])
-    assert source_balance_after_submission == expected_balance, "Source account balance not updated correctly after QuickFill submission."
+    assert source_balance_after_submission == expected_balance, (
+        "Source account balance not updated correctly after QuickFill submission."
+    )
 
     # Optionally, check target account balance as well
-    target_note_after_submission = await api_client.get(f"/accounts/{target_account['id']}", headers=authenticated_headers)
+    target_note_after_submission = await api_client.get(
+        f"/accounts/{target_account['id']}", headers=authenticated_headers
+    )
     assert_status(target_note_after_submission, 200)
     # Assuming target account balance increases by the same amount (for a Transfer action)
     # Assuming target account balance increases by the same amount (for a Transfer action)

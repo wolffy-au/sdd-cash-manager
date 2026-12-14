@@ -15,6 +15,7 @@ from sdd_cash_manager.services.reconciliation_service import ReconciliationServi
 # Mock data
 TEST_ACCOUNT_ID = UUID(int=1)
 
+
 # Mock db session
 @pytest.fixture
 def mock_db_session():
@@ -22,10 +23,12 @@ def mock_db_session():
     mock_session.commit.return_value = None
     mock_session.flush.return_value = None
     mock_session.refresh.return_value = None
-    mock_session.query.return_value.filter.return_value.all.return_value = [] # Default for fetching
+    mock_session.query.return_value.filter.return_value.all.return_value = []  # Default for fetching
     return mock_session
 
+
 # --- Tests for ReconciliationService ---
+
 
 def test_create_reconciliation_entry_from_transaction(mock_db_session):
     # Mock data for an AdjustmentTransaction
@@ -45,8 +48,7 @@ def test_create_reconciliation_entry_from_transaction(mock_db_session):
 
     # Call the method to create reconciliation entry
     created_entry = reconciliation_service.create_reconciliation_entry_from_transaction(
-        account_id=TEST_ACCOUNT_ID,
-        transaction=mock_transaction
+        account_id=TEST_ACCOUNT_ID, transaction=mock_transaction
     )
 
     # Assertions
@@ -61,6 +63,7 @@ def test_create_reconciliation_entry_from_transaction(mock_db_session):
     mock_db_session.add.assert_called_once()
     mock_db_session.flush.assert_called_once()
     mock_db_session.commit.assert_called_once()
+
 
 def test_create_reconciliation_entry_from_transaction_with_metadata(mock_db_session):
     # Mock data for an AdjustmentTransaction with metadata
@@ -77,8 +80,7 @@ def test_create_reconciliation_entry_from_transaction_with_metadata(mock_db_sess
 
     reconciliation_service = ReconciliationService(mock_db_session)
     created_entry = reconciliation_service.create_reconciliation_entry_from_transaction(
-        account_id=TEST_ACCOUNT_ID,
-        transaction=mock_transaction
+        account_id=TEST_ACCOUNT_ID, transaction=mock_transaction
     )
 
     assert created_entry.description == mock_transaction.description
@@ -88,6 +90,7 @@ def test_create_reconciliation_entry_from_transaction_with_metadata(mock_db_sess
     mock_db_session.add.assert_called_once()
     mock_db_session.flush.assert_called_once()
     mock_db_session.commit.assert_called_once()
+
 
 def test_create_reconciliation_entry_sqlalchemy_error(mock_db_session):
     mock_transaction = AdjustmentTransaction(
@@ -106,13 +109,13 @@ def test_create_reconciliation_entry_sqlalchemy_error(mock_db_session):
 
     with pytest.raises(RuntimeError, match="Failed to create reconciliation entry"):
         reconciliation_service.create_reconciliation_entry_from_transaction(
-            account_id=TEST_ACCOUNT_ID,
-            transaction=mock_transaction
+            account_id=TEST_ACCOUNT_ID, transaction=mock_transaction
         )
 
     mock_db_session.add.assert_called_once()
     mock_db_session.rollback.assert_called_once()
     mock_db_session.commit.assert_not_called()
+
 
 def test_create_reconciliation_entry_unexpected_error(mock_db_session):
     mock_transaction = AdjustmentTransaction(
@@ -131,8 +134,7 @@ def test_create_reconciliation_entry_unexpected_error(mock_db_session):
 
     with pytest.raises(RuntimeError, match="An unexpected error occurred"):
         reconciliation_service.create_reconciliation_entry_from_transaction(
-            account_id=TEST_ACCOUNT_ID,
-            transaction=mock_transaction
+            account_id=TEST_ACCOUNT_ID, transaction=mock_transaction
         )
 
     mock_db_session.add.assert_called_once()

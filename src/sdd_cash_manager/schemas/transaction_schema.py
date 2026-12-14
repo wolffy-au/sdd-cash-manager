@@ -10,27 +10,30 @@ from pydantic import BaseModel, ConfigDict, condecimal, constr, field_validator
 
 class BalanceAdjustmentRequest(BaseModel):
     """Request schema for manually adjusting an account balance."""
-    target_balance: Decimal # Changed to Decimal
+
+    target_balance: Decimal  # Changed to Decimal
     adjustment_date: datetime
     description: str
     action_type: str
     action: str
     notes: str | None = None
 
+
 class BalanceAdjustmentResponse(BaseModel):
     """Response schema describing a balance adjustment transaction."""
+
     transaction_id: str
     account_id: str
-    new_balance: Decimal # Changed to Decimal
+    new_balance: Decimal  # Changed to Decimal
     id: str
     effective_date: datetime
     booking_date: datetime
     description: str
-    amount: Decimal # Changed to Decimal
+    amount: Decimal  # Changed to Decimal
     debit_account_id: str
     credit_account_id: str
-    processing_status: str # Use string to match enum value serialization
-    reconciliation_status: str # Use string to match enum value serialization
+    processing_status: str  # Use string to match enum value serialization
+    reconciliation_status: str  # Use string to match enum value serialization
     action_type: str
     notes: str | None = None
 
@@ -40,6 +43,7 @@ DateType = date
 AmountField = Annotated[Decimal, condecimal(gt=Decimal("0.00"), max_digits=18, decimal_places=2)]
 CurrencyField = Annotated[str, constr(min_length=3, max_length=3)]
 ActionField = Annotated[str, constr(strip_whitespace=True, min_length=1, max_length=64)]
+
 
 class TransactionRequest(BaseModel):
     """API payload for creating double-entry transactions."""

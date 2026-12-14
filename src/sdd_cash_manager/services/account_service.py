@@ -23,7 +23,9 @@ from sdd_cash_manager.schemas.transaction_schema import AccountMergePlanRequest
 if TYPE_CHECKING:
     from sdd_cash_manager.services.transaction_service import TransactionService
 
-AccountFieldValue: TypeAlias = str | Decimal | float | bool | None  # NOSONAR - TypeAlias needed for 3.10/3.11 compatibility
+AccountFieldValue: TypeAlias = (
+    str | Decimal | float | bool | None
+)  # NOSONAR - TypeAlias needed for 3.10/3.11 compatibility
 
 
 @dataclass
@@ -80,30 +82,22 @@ class AccountService:
                 raise ValueError("Database session is required for account operations.")
             return self.db_session, False
         except Exception as e:
-            log_critical_application_error(f"Failed to acquire database session: {e}", metadata={"service": "AccountService"})
+            log_critical_application_error(
+                f"Failed to acquire database session: {e}", metadata={"service": "AccountService"}
+            )
             raise RuntimeError("Failed to acquire database session due to unexpected error.") from e
 
     def _record_balance_snapshot(
-        self,
-        account: Account,
-        *,
-        reason: str | None = None,
-        timestamp: datetime | None = None
+        self, account: Account, *, reason: str | None = None, timestamp: datetime | None = None
     ) -> None:
         """Track the latest balance for an account along with optional metadata."""
         snapshot = AccountBalanceSnapshot(
-            timestamp=timestamp or datetime.now(timezone.utc),
-            balance=account.available_balance,
-            reason=reason
+            timestamp=timestamp or datetime.now(timezone.utc), balance=account.available_balance, reason=reason
         )
         self.balance_history.setdefault(account.id, []).append(snapshot)
 
     def record_balance_snapshot(
-        self,
-        account_id: str,
-        *,
-        reason: str | None = None,
-        timestamp: datetime | None = None
+        self, account_id: str, *, reason: str | None = None, timestamp: datetime | None = None
     ) -> None:
         """Expose historical balance tracking to external callers."""
         account = self.get_account(account_id)
@@ -142,15 +136,20 @@ class AccountService:
                 .cte(name="account_hierarchy", recursive=True)
             )
             hierarchy_cte = hierarchy_cte.union_all(
-                select(Account.id, Account.available_balance)
-                .where(Account.parent_account_id == hierarchy_cte.c.id)
+                select(Account.id, Account.available_balance).where(Account.parent_account_id == hierarchy_cte.c.id)
             )
             total_query = select(func.coalesce(func.sum(hierarchy_cte.c.available_balance), Decimal("0.0")))
             total = session.scalar(total_query)
             return total or Decimal("0.0")
         except Exception as e:
-            log_critical_application_error(f"Failed to calculate hierarchy balance for account {account_id}: {e}", account_id=account_id, metadata={"service": "AccountService"})
-            raise RuntimeError(f"Failed to calculate hierarchy balance for account {account_id} due to unexpected error.") from e
+            log_critical_application_error(
+                f"Failed to calculate hierarchy balance for account {account_id}: {e}",
+                account_id=account_id,
+                metadata={"service": "AccountService"},
+            )
+            raise RuntimeError(
+                f"Failed to calculate hierarchy balance for account {account_id} due to unexpected error."
+            ) from e
         finally:
             if should_close and session is not None:
                 session.close()
@@ -175,7 +174,6 @@ class AccountService:
             return self._cipher.decrypt(encrypted_value)
         except ValueError:
             return encrypted_value
-
 
     @staticmethod
     def _validate_currency(currency: str) -> str:
@@ -211,7 +209,7 @@ class AccountService:
         min_length: int = 1,
         max_length: int | None = None,
         allowed_chars_regex: str | None = None,
-        forbidden_chars_regex: str | None = r"[<>;]" # Default forbidden chars from spec
+        forbidden_chars_regex: str | None = r"[<>;]",  # Default forbidden chars from spec
     ) -> str:
         import re  # Import regex
 
@@ -230,11 +228,11 @@ class AccountService:
         return stripped_value
 
     @staticmethod
-    def _quantize_value(value: AccountFieldValue) -> Decimal | None: # Changed return type
+    def _quantize_value(value: AccountFieldValue) -> Decimal | None:  # Changed return type
         if value is None:
             return None
         # Ensure Decimal is used for quantization
-        return quantize_currency(Decimal(str(value))) # Cast to Decimal before quantizing
+        return quantize_currency(Decimal(str(value)))  # Cast to Decimal before quantizing
 
     def _get_update_handlers(self, account: Account) -> dict[str, Callable[[AccountFieldValue], None]]:
         return {
@@ -268,21 +266,13 @@ class AccountService:
     def _update_accounting_category(self, account: Account, value: AccountFieldValue) -> None:
         if value is None:
             raise ValueError("accounting_category cannot be null.")
-        account.accounting_category = self._validate_enum(
-            str(value),
-            AccountingCategory,
-            "accounting_category"
-        )
+        account.accounting_category = self._validate_enum(str(value), AccountingCategory, "accounting_category")
 
     def _update_banking_product_type(self, account: Account, value: AccountFieldValue) -> None:
         if value is None:
             account.banking_product_type = None
         else:
-            account.banking_product_type = self._validate_enum(
-                str(value),
-                BankingProductType,
-                "banking_product_type"
-            )
+            account.banking_product_type = self._validate_enum(str(value), BankingProductType, "banking_product_type")
 
     def _update_available_balance(self, account: Account, value: AccountFieldValue) -> None:
         quantized = self._quantize_value(value)
@@ -297,16 +287,30 @@ class AccountService:
     def _update_name(self, account: Account, value: AccountFieldValue) -> None:
         if value is None:
             raise ValueError("name cannot be null.")
-        account.name = self._validate_string_field(str(value), "name", max_length=100, allowed_chars_regex=r"^[a-zA-Z0-9\s.,\-_()&']+$")
+        account.name = self._validate_string_field(
+            str(value), "name", max_length=100, allowed_chars_regex=r"^[a-zA-Z0-9\s.,\-_()&']+$"
+        )
 
     def _update_account_number(self, account: Account, value: AccountFieldValue) -> None:
-        account.account_number = self._validate_string_field(str(value), "account_number", max_length=50, allowed_chars_regex=r"^[a-zA-Z0-9\-]+$") if value is not None else None
+        account.account_number = (
+            self._validate_string_field(
+                str(value), "account_number", max_length=50, allowed_chars_regex=r"^[a-zA-Z0-9\-]+$"
+            )
+            if value is not None
+            else None
+        )
 
     def _update_parent_account_id(self, account: Account, value: AccountFieldValue) -> None:
         account.parent_account_id = str(value) if value is not None else None
 
     def _update_notes(self, account: Account, value: AccountFieldValue) -> None:
-        account.notes = self._encrypt_notes(self._validate_string_field(str(value), "notes", max_length=500, forbidden_chars_regex=r"[<>;]")) if value is not None else None
+        account.notes = (
+            self._encrypt_notes(
+                self._validate_string_field(str(value), "notes", max_length=500, forbidden_chars_regex=r"[<>;]")
+            )
+            if value is not None
+            else None
+        )
 
     def _update_hidden(self, account: Account, value: AccountFieldValue) -> None:
         if not isinstance(value, bool):
@@ -331,7 +335,7 @@ class AccountService:
         parent_account_id: str | None = None,
         hidden: bool = False,
         placeholder: bool = False,
-        id: str | None = None # NEW OPTIONAL PARAMETER
+        id: str | None = None,  # NEW OPTIONAL PARAMETER
     ) -> Account:
         """Create and persist a new account with validated metadata and quantized balances."""
         if not name or not currency or not accounting_category:
@@ -342,9 +346,7 @@ class AccountService:
         validated_banking_type = None
         if banking_product_type is not None:
             validated_banking_type = self._validate_enum(
-                banking_product_type,
-                BankingProductType,
-                "banking_product_type"
+                banking_product_type, BankingProductType, "banking_product_type"
             )
 
         quantized_available_balance = self._quantize_value(available_balance)
@@ -352,13 +354,13 @@ class AccountService:
             quantized_available_balance = Decimal("0.0")
 
         # Use provided ID or generate a new one
-        account_id_to_use = id if id is not None else str(uuid.uuid4()) # Use new parameter
+        account_id_to_use = id if id is not None else str(uuid.uuid4())  # Use new parameter
 
         account = Account(
             name=name,
             currency=validated_currency,
             accounting_category=validated_category,
-            id=account_id_to_use, # Pass the chosen ID
+            id=account_id_to_use,  # Pass the chosen ID
             account_number=account_number,
             banking_product_type=validated_banking_type,
             available_balance=quantized_available_balance,
@@ -366,7 +368,7 @@ class AccountService:
             notes=self._encrypt_notes(notes),
             parent_account_id=parent_account_id,
             hidden=hidden,
-            placeholder=placeholder
+            placeholder=placeholder,
         )
 
         self._record_balance_snapshot(account, reason="account creation")
@@ -385,7 +387,11 @@ class AccountService:
             self._invalidate_hierarchy_cache()
             return account
         except Exception as e:
-            log_critical_application_error(f"Failed to create account {account_id_to_use}: {e}", account_id=account_id_to_use, metadata={"service": "AccountService"})
+            log_critical_application_error(
+                f"Failed to create account {account_id_to_use}: {e}",
+                account_id=account_id_to_use,
+                metadata={"service": "AccountService"},
+            )
             raise RuntimeError(f"Failed to create account {account_id_to_use} due to unexpected error.") from e
         finally:
             if should_close and session is not None:
@@ -400,24 +406,29 @@ class AccountService:
             try:
                 return session.get(Account, account_id)
             except Exception as e:
-                log_critical_application_error(f"Failed to retrieve account {account_id}: {e}", account_id=account_id, metadata={"service": "AccountService"})
+                log_critical_application_error(
+                    f"Failed to retrieve account {account_id}: {e}",
+                    account_id=account_id,
+                    metadata={"service": "AccountService"},
+                )
                 raise RuntimeError(f"Failed to retrieve account {account_id} due to unexpected error.") from e
 
         active_session, should_close = self._acquire_session()
         try:
             return active_session.get(Account, account_id)
         except Exception as e:
-            log_critical_application_error(f"Failed to retrieve account {account_id}: {e}", account_id=account_id, metadata={"service": "AccountService"})
+            log_critical_application_error(
+                f"Failed to retrieve account {account_id}: {e}",
+                account_id=account_id,
+                metadata={"service": "AccountService"},
+            )
             raise RuntimeError(f"Failed to retrieve account {account_id} due to unexpected error.") from e
         finally:
             if should_close:
                 active_session.close()
 
     def get_all_accounts(
-        self,
-        hidden: bool | None = None,
-        placeholder: bool | None = None,
-        search_term: str | None = None
+        self, hidden: bool | None = None, placeholder: bool | None = None, search_term: str | None = None
     ) -> list[Account]:
         """Return accounts matching the optional hidden/placeholder/search filters."""
         if not self._use_db:
@@ -428,10 +439,7 @@ class AccountService:
                 accounts = [acc for acc in accounts if acc.placeholder == placeholder]
             if search_term:
                 term = search_term.lower()
-                accounts = [
-                    acc for acc in accounts
-                    if term in acc.name.lower()
-                ]
+                accounts = [acc for acc in accounts if term in acc.name.lower()]
             return sorted(accounts, key=lambda acc: acc.name)
 
         criteria = AccountQueryCriteria(hidden=hidden, placeholder=placeholder, search_term=search_term)
@@ -441,7 +449,9 @@ class AccountService:
             query = self._build_account_query(criteria)
             return list(session.scalars(query).all())
         except Exception as e:
-            log_critical_application_error(f"Failed to retrieve all accounts: {e}", metadata={"service": "AccountService"})
+            log_critical_application_error(
+                f"Failed to retrieve all accounts: {e}", metadata={"service": "AccountService"}
+            )
             raise RuntimeError("Failed to retrieve all accounts due to unexpected error.") from e
         finally:
             if should_close and session is not None:
@@ -465,31 +475,33 @@ class AccountService:
             # Use with_for_update() to acquire a pessimistic lock on the account row
             if self._use_db and session is not None:
                 account = session.execute(
-                    select(Account)
-                    .filter_by(id=account_id)
-                    .with_for_update()  # Acquire pessimistic lock
+                    select(Account).filter_by(id=account_id).with_for_update()  # Acquire pessimistic lock
                 ).scalar_one_or_none()
             else:
-                account = self.get_account(account_id, session=session) # Fallback for non-db mode
+                account = self.get_account(account_id, session=session)  # Fallback for non-db mode
 
             if account is None:
                 return None
 
             self._apply_updates(account, kwargs)
-            self._invalidate_hierarchy_cache() # Invalidate cache after update
+            self._invalidate_hierarchy_cache()  # Invalidate cache after update
 
             if self._use_db and session is not None:
                 # Changes to the 'account' object are already tracked by the session
                 # No need for session.add(account) if it was already retrieved from the session
-                session.flush() # Persist changes within the transaction
+                session.flush()  # Persist changes within the transaction
                 session.commit()
-                session.refresh(account) # Reload fresh state after flush
-            self._invalidate_hierarchy_cache() # Invalidate cache after update
+                session.refresh(account)  # Reload fresh state after flush
+            self._invalidate_hierarchy_cache()  # Invalidate cache after update
             return account
         except ValueError:
             raise
         except Exception as e:
-            log_critical_application_error(f"Failed to update account {account_id}: {e}", account_id=account_id, metadata={"service": "AccountService"})
+            log_critical_application_error(
+                f"Failed to update account {account_id}: {e}",
+                account_id=account_id,
+                metadata={"service": "AccountService"},
+            )
             raise RuntimeError(f"Failed to update account {account_id} due to unexpected error.") from e
         finally:
             if should_close and session is not None:
@@ -503,8 +515,7 @@ class AccountService:
                 return False
 
             placeholder_children = [
-                child for child in self.accounts.values()
-                if child.parent_account_id == account_id and child.placeholder
+                child for child in self.accounts.values() if child.parent_account_id == account_id and child.placeholder
             ]
             if placeholder_children:
                 raise ValueError("Cannot delete an account that still has placeholder child accounts.")
@@ -521,14 +532,11 @@ class AccountService:
 
             placeholder_children_count = int(
                 session.scalar(
-                    select(func.count())
-                    .where(
-                        and_(
-                            Account.parent_account_id == account_id,
-                            Account.placeholder.is_(True)
-                        )
+                    select(func.count()).where(
+                        and_(Account.parent_account_id == account_id, Account.placeholder.is_(True))
                     )
-                ) or 0
+                )
+                or 0
             )
 
             if placeholder_children_count:
@@ -540,7 +548,11 @@ class AccountService:
             self._invalidate_hierarchy_cache()
             return True
         except Exception as e:
-            log_critical_application_error(f"Failed to delete account {account_id}: {e}", account_id=account_id, metadata={"service": "AccountService"})
+            log_critical_application_error(
+                f"Failed to delete account {account_id}: {e}",
+                account_id=account_id,
+                metadata={"service": "AccountService"},
+            )
             raise RuntimeError(f"Failed to delete account {account_id} due to unexpected error.") from e
         finally:
             if should_close:
@@ -548,36 +560,18 @@ class AccountService:
 
     def _remove_account_dependents(self, session: Session, account_id: str) -> None:
         """Remove records tied to the account before deleting the account itself."""
-        session.execute(
-            delete(ReconciliationViewEntry)
-            .where(ReconciliationViewEntry.account_id == account_id)
-        )
-        session.execute(
-            delete(ManualBalanceAdjustment)
-            .where(ManualBalanceAdjustment.account_id == account_id)
-        )
-        session.execute(
-            delete(AdjustmentTransaction)
-            .where(AdjustmentTransaction.account_id == account_id)
-        )
+        session.execute(delete(ReconciliationViewEntry).where(ReconciliationViewEntry.account_id == account_id))
+        session.execute(delete(ManualBalanceAdjustment).where(ManualBalanceAdjustment.account_id == account_id))
+        session.execute(delete(AdjustmentTransaction).where(AdjustmentTransaction.account_id == account_id))
         transaction_ids = session.scalars(
             select(Transaction.id).where(
-                or_(
-                    Transaction.debit_account_id == account_id,
-                    Transaction.credit_account_id == account_id
-                )
+                or_(Transaction.debit_account_id == account_id, Transaction.credit_account_id == account_id)
             )
         ).all()
 
         if transaction_ids:
-            session.execute(
-                delete(Entry)
-                .where(Entry.transaction_id.in_(transaction_ids))
-            )
-            session.execute(
-                delete(Transaction)
-                .where(Transaction.id.in_(transaction_ids))
-            )
+            session.execute(delete(Entry).where(Entry.transaction_id.in_(transaction_ids)))
+            session.execute(delete(Transaction).where(Transaction.id.in_(transaction_ids)))
         session.flush()
 
     def merge_accounts(  # noqa: C901
@@ -586,7 +580,7 @@ class AccountService:
         transaction_service: "TransactionService",
         *,
         executed_by: str | None = None,
-        session: Session | None = None
+        session: Session | None = None,
     ) -> AccountMergePlan:
         """Reparent accounts and reassign entries/transactions during a planned merge."""
         if not self._use_db:
@@ -697,9 +691,7 @@ class AccountService:
         target_id: str,
         excluded_children: set[str],
     ) -> None:
-        direct_children = session.scalars(
-            select(Account).where(Account.parent_account_id == source_id)
-        ).all()
+        direct_children = session.scalars(select(Account).where(Account.parent_account_id == source_id)).all()
         for child in direct_children:
             if child.id in excluded_children:
                 continue
@@ -711,13 +703,9 @@ class AccountService:
         source_id: str,
         target_id: str,
     ) -> int:
-        entry_count = session.scalar(
-            select(func.count()).where(Entry.account_id == source_id)
-        ) or 0
+        entry_count = session.scalar(select(func.count()).where(Entry.account_id == source_id)) or 0
 
-        session.execute(
-            update(Entry).where(Entry.account_id == source_id).values(account_id=target_id)
-        )
+        session.execute(update(Entry).where(Entry.account_id == source_id).values(account_id=target_id))
         session.execute(
             update(Transaction).where(Transaction.debit_account_id == source_id).values(debit_account_id=target_id)
         )
@@ -727,10 +715,7 @@ class AccountService:
         return int(entry_count)
 
     def search_accounts_by_name(
-        self,
-        name_query: str,
-        include_hidden: bool = False,
-        include_placeholder: bool = False
+        self, name_query: str, include_hidden: bool = False, include_placeholder: bool = False
     ) -> list[Account]:
         """Search accounts by name with optional visibility filters."""
         if not name_query:
@@ -739,10 +724,7 @@ class AccountService:
         term = name_query.lower()
 
         if not self._use_db:
-            matches = [
-                acc for acc in self.accounts.values()
-                if term in acc.name.lower()
-            ]
+            matches = [acc for acc in self.accounts.values() if term in acc.name.lower()]
             if not include_hidden:
                 matches = [acc for acc in matches if not acc.hidden]
             if not include_placeholder:
@@ -761,18 +743,17 @@ class AccountService:
             query = select(Account).where(and_(*filters)).order_by(Account.name)
             return list(session.scalars(query).all())
         except Exception as e:
-            log_critical_application_error(f"Failed to search accounts by name '{term}': {e}", metadata={"service": "AccountService", "search_term": term})
+            log_critical_application_error(
+                f"Failed to search accounts by name '{term}': {e}",
+                metadata={"service": "AccountService", "search_term": term},
+            )
             raise RuntimeError("Failed to search accounts due to unexpected error.") from e
         finally:
             if should_close:
                 session.close()
 
     def _aggregate_balance(
-        self,
-        account_id: str,
-        *,
-        effective_date: datetime | date | None = None,
-        reconciled_only: bool = False
+        self, account_id: str, *, effective_date: datetime | date | None = None, reconciled_only: bool = False
     ) -> Decimal:
         """Return the net balance for the account filtered by criteria."""
         session, should_close = self._acquire_session()
@@ -851,5 +832,5 @@ class AccountService:
         else:
             balance = self._calculate_hierarchy_balance_from_db(account_id)
 
-        self._hierarchy_balance_cache[account_id] = balance # Cache result
+        self._hierarchy_balance_cache[account_id] = balance  # Cache result
         return balance

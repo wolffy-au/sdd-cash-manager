@@ -33,17 +33,21 @@ def test_validate_name_value_rejects_unsupported_pattern():
     with pytest.raises(ValueError, match="unsupported characters"):
         _validate_name_value("bad@name")
 
+
 def test_validate_name_value_rejects_disallowed_literal():
     with pytest.raises(ValueError, match="unsupported characters"):
         _validate_name_value("bad<name")
+
 
 def test_validate_currency_value_rejects_unknown():
     with pytest.raises(ValueError, match="unsupported currency"):
         _validate_currency_value("ZZZ")
 
+
 @pytest.mark.parametrize("value", ["ASSET", "asset", "Asset", "EXPENSE", "Revenue"])
 def test_validate_accounting_category_value_accepts_ui_supported_categories(value):
     assert _validate_accounting_category_value(value) == value
+
 
 def test_validate_accounting_category_value_rejects_income():
     # AccountingCategory.INCOME is a distinct member from .REVENUE in the
@@ -52,9 +56,11 @@ def test_validate_accounting_category_value_rejects_income():
     with pytest.raises(ValueError, match="accounting_category must be one of"):
         _validate_accounting_category_value("INCOME")
 
+
 def test_validate_accounting_category_value_rejects_unknown():
     with pytest.raises(ValueError, match="accounting_category must be one of"):
         _validate_accounting_category_value("NOT_A_CATEGORY")
+
 
 def test_account_update_payload_accepts_none_accounting_category():
     # accounting_category is optional on an update; explicitly passing None
@@ -63,20 +69,24 @@ def test_account_update_payload_accepts_none_accounting_category():
     payload = AccountUpdatePayload(accounting_category=None)
     assert payload.accounting_category is None
 
+
 def test_account_update_payload_validates_non_none_accounting_category():
     payload = AccountUpdatePayload(accounting_category="EXPENSE")
     assert payload.accounting_category == "EXPENSE"
     with pytest.raises(ValueError, match="accounting_category must be one of"):
         AccountUpdatePayload(accounting_category="INCOME")
 
+
 def test_validate_text_field_no_special_chars_rejects_invalid_sequence():
     with pytest.raises(ValueError, match="notes contain invalid characters"):
         _validate_text_field_no_special_chars("invalid<>", "notes", "notes contain invalid characters")
+
 
 def test_assert_no_control_chars():
     with pytest.raises(ValueError, match="contains invalid characters"):
         _assert_no_control_chars("bad\x00name", "account name")
     assert _assert_no_control_chars("clean name", "account name") == "clean name"
+
 
 def test_sanitize_search_term_various_paths():
     assert _sanitize_search_term(None) is None
@@ -89,6 +99,7 @@ def test_sanitize_search_term_various_paths():
         _sanitize_search_term("bad\x00term")
     assert excinfo.value.status_code == 400
 
+
 class _StubAccountService:
     def __init__(self, result):
         self._result = result
@@ -99,17 +110,15 @@ class _StubAccountService:
     def get_account_hierarchy_balance(self, account_id):
         return 0.0
 
+
 def test_ensure_parent_account_exists_branch(monkeypatch):
-    assert _ensure_parent_account_exists(
-        cast(AccountService, _StubAccountService(None)), None
-    ) is None
+    assert _ensure_parent_account_exists(cast(AccountService, _StubAccountService(None)), None) is None
     service = cast(AccountService, _StubAccountService(None))
     account_id = uuid4()
     with pytest.raises(HTTPException) as excinfo:
-        _ensure_parent_account_exists(
-            service, account_id
-        )
+        _ensure_parent_account_exists(service, account_id)
     assert excinfo.value.status_code == 400
+
 
 def _build_account_payload():
     return AccountCreatePayload(
@@ -119,6 +128,7 @@ def _build_account_payload():
         banking_product_type="BANK",
         available_balance=Decimal("100.00"),
     )
+
 
 class _ErrorAccountService:
     def __init__(self, exc):
@@ -133,6 +143,7 @@ class _ErrorAccountService:
     def get_account_hierarchy_balance(self, account_id):
         return 0.0
 
+
 def test_create_account_value_error():
     payload = _build_account_payload()
     account_service = cast(AccountService, _ErrorAccountService(ValueError("bad input")))
@@ -144,6 +155,7 @@ def test_create_account_value_error():
     assert excinfo.value.status_code == 400
     assert "bad input" in excinfo.value.detail
 
+
 def test_create_account_runtime_error():
     payload = _build_account_payload()
     account_service = cast(AccountService, _ErrorAccountService(RuntimeError("boom")))
@@ -153,6 +165,7 @@ def test_create_account_runtime_error():
             account_service=account_service,
         )
     assert excinfo.value.status_code == 500
+
 
 def test_get_accounts_filters_by_search_term(monkeypatch):
     monkeypatch.setattr(accounts, "AccountResponse", lambda **kwargs: kwargs)
@@ -176,6 +189,7 @@ def test_get_accounts_filters_by_search_term(monkeypatch):
     )
     assert len(results) == 1
     assert results[0]["name"] == "Matching Account"
+
 
 def test_get_accounts_filters_hidden_placeholder(monkeypatch):
     monkeypatch.setattr(accounts, "AccountResponse", lambda **kwargs: kwargs)
@@ -201,6 +215,7 @@ def test_get_accounts_filters_hidden_placeholder(monkeypatch):
     )
     assert all(acc["hidden"] for acc in results)
     assert all(acc["placeholder"] is False for acc in results)
+
 
 def test_update_account_quantization(monkeypatch):
     monkeypatch.setattr(accounts, "AccountResponse", lambda **kwargs: kwargs)
@@ -238,6 +253,7 @@ def test_update_account_quantization(monkeypatch):
     assert response["available_balance"] == float(Decimal("123.46"))
     assert response["credit_limit"] == float(Decimal("456.79"))
 
+
 def test_update_account_returns_error_for_unsupported_field():
     payload = _UnsupportedFieldPayload(
         parent_account_id=uuid4(),
@@ -262,6 +278,7 @@ def test_update_account_returns_error_for_unsupported_field():
         )
     assert excinfo.value.status_code == 400
     assert "Cannot update unsupported field 'foo'." in str(excinfo.value.detail)
+
 
 @pytest.mark.parametrize(
     "error_message",
@@ -290,6 +307,7 @@ def test_update_account_validation_errors_surface(error_message):
     assert excinfo.value.status_code == 400
     assert error_message in str(excinfo.value.detail)
 
+
 class _TransactionStub:
     def __init__(self, result=None, exc=None):
         self._result = result
@@ -300,6 +318,7 @@ class _TransactionStub:
             raise self._exc
         return self._result
 
+
 def _build_balance_payload():
     return BalanceAdjustmentPayload(
         target_balance=Decimal("200.00"),
@@ -307,6 +326,7 @@ def _build_balance_payload():
         description="Valid desc",
         action_type=ActionType.ADJUSTMENT,
     )
+
 
 def _build_update_payload():
     return AccountUpdatePayload(
@@ -334,6 +354,7 @@ def test_adjust_account_balance_no_change():
     assert excinfo.value.status_code == 400
     assert "No adjustment needed" in excinfo.value.detail
 
+
 def test_adjust_account_balance_value_error():
     payload = _build_balance_payload()
     transaction_service = cast(TransactionService, _TransactionStub(exc=ValueError("bad")))
@@ -346,6 +367,7 @@ def test_adjust_account_balance_value_error():
         )
     assert excinfo.value.status_code == 400
 
+
 def test_adjust_account_balance_runtime_error():
     payload = _build_balance_payload()
     transaction_service = cast(TransactionService, _TransactionStub(exc=RuntimeError("boom")))
@@ -357,6 +379,7 @@ def test_adjust_account_balance_runtime_error():
             transaction_service=transaction_service,
         )
     assert excinfo.value.status_code == 500
+
 
 def test_adjust_account_balance_generic_error():
     payload = _build_balance_payload()

@@ -39,9 +39,7 @@ from sdd_cash_manager.schemas.transaction_schema import (
 from sdd_cash_manager.services.account_service import AccountService
 from sdd_cash_manager.services.transaction_service import TransactionService
 
-ALLOWED_CURRENCIES = {
-    "USD", "EUR", "GBP", "CAD", "AUD", "JPY", "CHF", "NZD", "SGD", "CNY"
-}
+ALLOWED_CURRENCIES = {"USD", "EUR", "GBP", "CAD", "AUD", "JPY", "CHF", "NZD", "SGD", "CNY"}
 CONTROL_CHAR_PATTERN = re.compile(r"[\x00-\x1F\x7F]")
 NAME_ALLOWED_PATTERN = re.compile(r"^[A-Za-z0-9\s\.\,\-\_\(\)\&']+$")
 ACCOUNT_NUMBER_PATTERN = re.compile(r"^[A-Za-z0-9-]+$")
@@ -61,6 +59,7 @@ OptionalAccountNumberField = AccountNumberField | None
 OptionalBalanceField = BalanceField | None
 OptionalNotesField = NotesField | None
 
+
 class _AccountCreationPayload(TypedDict):
     name: str
     currency: str
@@ -75,6 +74,7 @@ class _AccountCreationPayload(TypedDict):
     id: str | None
     available_balance: Decimal
 
+
 def _validate_name_value(value: str) -> str:
     """Validate that the provided account name contains only supported characters."""
     _assert_no_control_chars(value, "account name")
@@ -84,11 +84,13 @@ def _validate_name_value(value: str) -> str:
         raise ValueError("account name contains invalid characters")
     return value
 
+
 def _validate_currency_value(value: str) -> str:
     """Validate that the currency is one of the allowed ISO 4217 codes."""
     if value not in ALLOWED_CURRENCIES:
         raise ValueError("unsupported currency")
     return value
+
 
 def _validate_text_field_no_special_chars(value: str, field_name: str, invalid_message: str) -> str:
     """Ensure the specified text field does not contain control or disallowed characters."""
@@ -96,6 +98,7 @@ def _validate_text_field_no_special_chars(value: str, field_name: str, invalid_m
     if any(ch in value for ch in "<>;"):
         raise ValueError(invalid_message)
     return value
+
 
 def _validate_account_number_value(value: str | None) -> str | None:
     """Ensure account numbers are alphanumeric with dashes only."""
@@ -107,6 +110,7 @@ def _validate_account_number_value(value: str | None) -> str | None:
     if not ACCOUNT_NUMBER_PATTERN.fullmatch(normalized):
         raise ValueError("account number contains invalid characters.")
     return normalized
+
 
 # The account CRUD UI only offers these five categories (its dropdown and the
 # Filter dialog have no concept of AccountingCategory.INCOME, a distinct member
@@ -120,6 +124,7 @@ _SUPPORTED_ACCOUNTING_CATEGORIES = (
     AccountingCategory.EXPENSE,
 )
 
+
 def _validate_accounting_category_value(value: str) -> str:
     """Ensure accounting_category is one of the categories the UI supports."""
     normalized = value.strip().casefold()
@@ -129,16 +134,19 @@ def _validate_accounting_category_value(value: str) -> str:
     allowed = ", ".join(member.name for member in _SUPPORTED_ACCOUNTING_CATEGORIES)
     raise ValueError(f"accounting_category must be one of {allowed}.")
 
+
 class ActionType(str, Enum):
     ADJUSTMENT = "ADJUSTMENT"
     CORRECTION = "CORRECTION"
     REVERSAL = "REVERSAL"
+
 
 def _assert_no_control_chars(value: str, field_name: str) -> str:
     """Assert that the given value contains no Unicode control characters."""
     if CONTROL_CHAR_PATTERN.search(value):
         raise ValueError(f"{field_name} contains invalid characters")
     return value
+
 
 class AccountCreatePayload(BaseModel):
     name: NameField
@@ -176,6 +184,7 @@ class AccountCreatePayload(BaseModel):
     def _validate_account_number(cls, value: str | None) -> str | None:
         return _validate_account_number_value(value)
 
+
 class AccountUpdatePayload(BaseModel):
     model_config = ConfigDict(extra="allow")
     name: NameField | None = None
@@ -200,6 +209,7 @@ class AccountUpdatePayload(BaseModel):
     def _validate_account_number(cls, value: str | None) -> str | None:
         return _validate_account_number_value(value)
 
+
 class BalanceAdjustmentPayload(BaseModel):
     target_balance: BalanceField
     adjustment_date: date
@@ -217,6 +227,7 @@ class BalanceAdjustmentPayload(BaseModel):
             return value
         return _validate_text_field_no_special_chars(value, "adjustment notes", "notes contain invalid characters")
 
+
 def _sanitize_search_term(search_term: str | None) -> str | None:
     """Trim and validate an optional search term for account queries."""
     if search_term is None:
@@ -228,6 +239,7 @@ def _sanitize_search_term(search_term: str | None) -> str | None:
         raise HTTPException(status_code=400, detail="Search term contains invalid characters.")
     return trimmed
 
+
 def _ensure_parent_account_exists(account_service: AccountService, parent_account_id: UUID | None) -> str | None:
     """Verify that a parent account exists when an ID is provided."""
     if parent_account_id is None:
@@ -237,9 +249,11 @@ def _ensure_parent_account_exists(account_service: AccountService, parent_accoun
         raise HTTPException(status_code=400, detail="Parent account not found.")
     return str(parent_account_id)
 
+
 def _quantize_amount(value: Decimal) -> Decimal:
     """Quantize amounts to two decimal places for API consistency."""
     return value.quantize(Decimal("0.01"))
+
 
 def _normalize_banking_product_type(value: str | Enum) -> str:
     """Return the string representation of banking product type payloads."""
@@ -247,11 +261,13 @@ def _normalize_banking_product_type(value: str | Enum) -> str:
         return str(value.value)
     return value
 
+
 def _normalize_optional_balance(value: Decimal | None) -> Decimal | None:
     """Quantize optional balance fields when provided."""
     if value is None:
         return None
     return _quantize_amount(value)
+
 
 def _build_account_creation_kwargs(
     account_data: AccountCreatePayload,
@@ -273,6 +289,7 @@ def _build_account_creation_kwargs(
         "id": str(account_data.id) if account_data.id is not None else None,
     }
 
+
 def _account_response_from_model(account: Account, account_service: AccountService) -> AccountResponse:
     """Return an AccountResponse while decrypting sensitive fields."""
     payload = account.__dict__.copy()
@@ -290,6 +307,7 @@ def _account_response_from_model(account: Account, account_service: AccountServi
     hierarchy_balance = account_service.get_account_hierarchy_balance(account.id)
     payload["hierarchy_balance"] = float(hierarchy_balance)
     return AccountResponse(**payload)
+
 
 def _transaction_response_from_model(transaction: Transaction, currency: str) -> TransactionResponse:
     """Build a TransactionResponse that includes all ledger entries."""
@@ -323,6 +341,7 @@ def _transaction_response_from_model(transaction: Transaction, currency: str) ->
         entries=entries,
     )
 
+
 def _quickfill_template_response_from_model(template: QuickFillTemplate) -> QuickFillTemplateResponse:
     """Serialize a QuickFill template for API responses."""
     description_value = getattr(template, "memo", None)
@@ -345,6 +364,7 @@ def _quickfill_template_response_from_model(template: QuickFillTemplate) -> Quic
         approved_at=template.approved_at,
     )
 
+
 def _create_transaction_response_from_payload(
     payload: TransactionRequest,
     transaction_service: TransactionService,
@@ -352,7 +372,9 @@ def _create_transaction_response_from_payload(
 ) -> TransactionResponse:
     """Persist a transaction request and return the serialized response."""
     description = payload.description or payload.action
-    description = _validate_text_field_no_special_chars(description, "description", "description contains invalid characters")
+    description = _validate_text_field_no_special_chars(
+        description, "description", "description contains invalid characters"
+    )
     memo = payload.memo
     if memo is not None:
         memo = _validate_text_field_no_special_chars(memo, "memo", "memo contains invalid characters")
@@ -380,6 +402,7 @@ def _create_transaction_response_from_payload(
     )
     return _transaction_response_from_model(transaction, payload.currency)
 
+
 def _handle_transaction_request(
     payload: TransactionRequest,
     transaction_service: TransactionService,
@@ -395,13 +418,16 @@ def _handle_transaction_request(
         logger.exception("Transaction creation failed for user=%s", current_user.subject)
         raise HTTPException(status_code=500, detail="Unable to create transaction at this time.") from exc
 
+
 # --- Helper functions for dependency injection ---
 def _get_account_service_impl(db: Session) -> AccountService:
     """Instantiate the account service using the provided database session."""
     return AccountService(db)
 
+
 # --- Authentication helpers ---
 _SYSTEM_TOKEN = TokenPayload(subject="system", roles=[Role.ADMIN])
+
 
 def _resolve_current_user(current_user: TokenPayload | object | None) -> TokenPayload:
     """Ensure that dependency injection returned a valid token payload."""
@@ -413,21 +439,27 @@ def _resolve_current_user(current_user: TokenPayload | object | None) -> TokenPa
         return cast(TokenPayload, current_user)
     return _SYSTEM_TOKEN
 
+
 # Module-level dependency instances (these ARE the FastAPI providers)
 db_dependency = Depends(get_db)
 account_service_dependency = Depends(lambda db=db_dependency: _get_account_service_impl(db=db))
 
-def _get_transaction_service_impl(db: Session = db_dependency, account_service: AccountService = account_service_dependency) -> TransactionService:
+
+def _get_transaction_service_impl(
+    db: Session = db_dependency, account_service: AccountService = account_service_dependency
+) -> TransactionService:
     """Instantiate the transaction service and attach the account service."""
     ts = TransactionService(db_session=db)
     ts.set_account_service(account_service)
     return ts
+
 
 transaction_service_dependency = Depends(_get_transaction_service_impl)
 _operator_dependency = Depends(require_role(Role.OPERATOR))
 _viewer_dependency = Depends(require_role(Role.VIEWER))
 _admin_dependency = Depends(require_role(Role.ADMIN))
 logger = get_logger(__name__)
+
 
 def _duplicate_candidate_to_response(candidate: DuplicateCandidate) -> DuplicateCandidateResponse:
     return DuplicateCandidateResponse(
@@ -441,6 +473,7 @@ def _duplicate_candidate_to_response(candidate: DuplicateCandidate) -> Duplicate
         confidence=candidate.confidence,
         status=candidate.status,
     )
+
 
 def _duplicate_merge_response(
     candidate: DuplicateCandidate,
@@ -457,6 +490,7 @@ def _duplicate_merge_response(
         after_balance=after_balance,
         status=candidate.status,
     )
+
 
 def _account_merge_plan_response(plan: AccountMergePlan) -> AccountMergePlanResponse:
     return AccountMergePlanResponse(
@@ -475,11 +509,13 @@ def _account_merge_plan_response(plan: AccountMergePlan) -> AccountMergePlanResp
         executed_at=plan.executed_at,
     )
 
+
 # --- Helper Utilities for Filters ---
 def _parse_bool_flag(value: str | None) -> bool | None:
     if value is None:
         return None
     return str(value).strip().lower() in ("1", "true", "yes")
+
 
 def _resolve_visibility_filter(
     explicit_flag: bool | None,
@@ -492,6 +528,7 @@ def _resolve_visibility_filter(
         return default_value
     include_flag = _parse_bool_flag(include_flag_value)
     return None if include_flag else False
+
 
 def _apply_account_filters(
     accounts: list[Account],
@@ -509,10 +546,12 @@ def _apply_account_filters(
         filtered = [acc for acc in filtered if term in acc.name.lower()]
     return filtered
 
+
 # --- API Router ---
 router = APIRouter(prefix="/accounts", tags=["Accounts"])
 transactions_router = APIRouter(tags=["Transactions"])
 quickfill_router = APIRouter(prefix="/quickfill", tags=["QuickFill"])
+
 
 @router.get("/health", status_code=200, tags=["Monitoring"])
 def health_check():
@@ -520,17 +559,20 @@ def health_check():
     print("Health check endpoint hit!")
     return {"status": "ok"}
 
+
 def _handle_request_validation_error(request, exc):
     return JSONResponse(
         status_code=400,
         content={"detail": exc.errors()},
     )
 
+
 _exception_handler = getattr(router, "add_exception_handler", None)
 if _exception_handler is not None:
     _exception_handler(RequestValidationError, _handle_request_validation_error)
 
 # --- Account Endpoints ---
+
 
 @router.post(
     "/",
@@ -544,7 +586,7 @@ if _exception_handler is not None:
 def create_account(
     account_data: AccountCreatePayload,
     account_service: AccountService = account_service_dependency,
-    _current_user: TokenPayload = _operator_dependency
+    _current_user: TokenPayload = _operator_dependency,
 ) -> AccountResponse:
     """Create a new financial account."""
     current_user = _resolve_current_user(_current_user)
@@ -571,7 +613,10 @@ def create_account(
         raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception:
         logger.exception("Unexpected failure while creating account")
-        raise HTTPException(status_code=500, detail="An unexpected error occurred while creating the account.") from None
+        raise HTTPException(
+            status_code=500, detail="An unexpected error occurred while creating the account."
+        ) from None
+
 
 @router.get(
     "/",
@@ -587,7 +632,7 @@ def get_accounts(
     include_hidden: str | None = None,
     include_placeholder: str | None = None,
     account_service: AccountService = account_service_dependency,
-    _current_user: TokenPayload = _viewer_dependency
+    _current_user: TokenPayload = _viewer_dependency,
 ) -> list[AccountResponse]:
     """Retrieve a filtered list of accounts, respecting legacy query params."""
     hidden_filter = _resolve_visibility_filter(hidden, include_hidden, default_value=False)
@@ -613,6 +658,7 @@ def get_accounts(
 
     return [_account_response_from_model(acc, account_service) for acc in filtered_accounts]
 
+
 @router.get(
     "/{account_id}",
     responses={
@@ -623,7 +669,7 @@ def get_accounts(
 def get_account_by_id(
     account_id: UUID,
     account_service: AccountService = account_service_dependency,
-    _current_user: TokenPayload = _viewer_dependency
+    _current_user: TokenPayload = _viewer_dependency,
 ) -> AccountResponse:
     """Retrieve a specific account by its identifier."""
     current_user = _resolve_current_user(_current_user)
@@ -634,10 +680,12 @@ def get_account_by_id(
         raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND_DETAIL)
     return _account_response_from_model(account, account_service)
 
+
 _RECONCILED_LABELS = {
     ReconciliationStatus.RECONCILED: "y",
     ReconciliationStatus.CLEARED: "c",
 }
+
 
 def _signed_amount_for_account(transaction: Transaction, account_id: str) -> Decimal:
     """Net debit minus credit this transaction posts to `account_id` (its register amount)."""
@@ -645,6 +693,7 @@ def _signed_amount_for_account(transaction: Transaction, account_id: str) -> Dec
         (entry.debit_amount - entry.credit_amount for entry in transaction.entries if entry.account_id == account_id),
         Decimal("0.0"),
     )
+
 
 def _ledger_row_from_transaction(
     transaction: Transaction,
@@ -669,6 +718,7 @@ def _ledger_row_from_transaction(
         balance=quantize_currency(running_balance),
     )
 
+
 @router.get(
     "/{account_id}/entries",
     responses={
@@ -680,7 +730,7 @@ def get_account_entries(
     account_id: UUID,
     account_service: AccountService = account_service_dependency,
     transaction_service: TransactionService = transaction_service_dependency,
-    _current_user: TokenPayload = _viewer_dependency
+    _current_user: TokenPayload = _viewer_dependency,
 ) -> list[AccountLedgerRowResponse]:
     """Retrieve the register rows for an account, oldest first, with a running balance."""
     current_user = _resolve_current_user(_current_user)
@@ -697,8 +747,11 @@ def get_account_entries(
     for transaction in transactions:
         signed_amount = _signed_amount_for_account(transaction, account_id_str)
         running_balance += signed_amount
-        rows.append(_ledger_row_from_transaction(transaction, account_id_str, account_service, signed_amount, running_balance))
+        rows.append(
+            _ledger_row_from_transaction(transaction, account_id_str, account_service, signed_amount, running_balance)
+        )
     return rows
+
 
 @router.put(
     "/{account_id}",
@@ -713,7 +766,7 @@ def update_account(
     account_id: UUID,
     account_data: AccountUpdatePayload,
     account_service: AccountService = account_service_dependency,
-    _current_user: TokenPayload = _operator_dependency
+    _current_user: TokenPayload = _operator_dependency,
 ) -> AccountResponse:
     """Update an existing account."""
     current_user = _resolve_current_user(_current_user)
@@ -747,12 +800,15 @@ def update_account(
         raise HTTPException(status_code=500, detail=str(e)) from e
     except Exception:
         logger.exception("Unexpected failure updating account id=%s", account_id)
-        raise HTTPException(status_code=500, detail="An unexpected error occurred while updating the account.") from None
+        raise HTTPException(
+            status_code=500, detail="An unexpected error occurred while updating the account."
+        ) from None
 
     if updated_account is None:
         raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND_DETAIL)
 
     return _account_response_from_model(updated_account, account_service)
+
 
 @router.delete(
     "/{account_id}",
@@ -765,7 +821,7 @@ def update_account(
 def delete_account(
     account_id: UUID,
     account_service: AccountService = account_service_dependency,
-    _current_user: TokenPayload = _operator_dependency
+    _current_user: TokenPayload = _operator_dependency,
 ) -> None:
     """Delete an account by its ID."""
     current_user = _resolve_current_user(_current_user)
@@ -779,6 +835,7 @@ def delete_account(
         )
         raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND_DETAIL)
 
+
 @router.post(
     "/transactions/",
     status_code=201,
@@ -791,11 +848,12 @@ def delete_account(
 def create_transaction(
     payload: TransactionRequest,
     transaction_service: TransactionService = transaction_service_dependency,
-    _current_user: TokenPayload = _operator_dependency
+    _current_user: TokenPayload = _operator_dependency,
 ) -> TransactionResponse:
     """Create a balanced debit/credit transaction and update account balances atomically."""
     current_user = _resolve_current_user(_current_user)
     return _handle_transaction_request(payload, transaction_service, current_user)
+
 
 @transactions_router.post(
     "/transactions/",
@@ -809,11 +867,12 @@ def create_transaction(
 def create_transaction_root(
     payload: TransactionRequest,
     transaction_service: TransactionService = transaction_service_dependency,
-    _current_user: TokenPayload = _operator_dependency
+    _current_user: TokenPayload = _operator_dependency,
 ) -> TransactionResponse:
     """Create a balanced debit/credit transaction via the root-level contract endpoint."""
     current_user = _resolve_current_user(_current_user)
     return _handle_transaction_request(payload, transaction_service, current_user)
+
 
 @router.post(
     "/{account_id}/adjust_balance",
@@ -827,7 +886,7 @@ def adjust_account_balance(
     account_id: UUID,
     request_data: BalanceAdjustmentPayload,
     transaction_service: TransactionService = transaction_service_dependency,
-    _current_user: TokenPayload = _operator_dependency
+    _current_user: TokenPayload = _operator_dependency,
 ) -> BalanceAdjustmentResponse:
     """Manually adjust an account's balance via a transaction."""
     current_user = _resolve_current_user(_current_user)
@@ -846,12 +905,14 @@ def adjust_account_balance(
             adjustment_date=adjustment_datetime,
             description=request_data.description,
             action_type=request_data.action_type.value,
-            notes=request_data.notes
+            notes=request_data.notes,
         )
 
         if transaction is None:
             logger.debug("No adjustment needed for account=%s (target equals current)", account_id)
-            raise HTTPException(status_code=400, detail="No adjustment needed as target balance matches current balance.")
+            raise HTTPException(
+                status_code=400, detail="No adjustment needed as target balance matches current balance."
+            )
 
         transaction_data = transaction.__dict__.copy()
         logger.info(
@@ -865,7 +926,7 @@ def adjust_account_balance(
             transaction_id=transaction.id,
             account_id=str(account_id),
             new_balance=target_balance_decimal,
-            **transaction_data
+            **transaction_data,
         )
 
     except HTTPException as http_exc:
@@ -880,6 +941,7 @@ def adjust_account_balance(
         logger.exception("Unhandled error while adjusting balance for account=%s", account_id)
         raise HTTPException(status_code=500, detail="An unexpected error occurred during balance adjustment.") from None
 
+
 @router.post(
     "/{account_id}/adjustment",
     responses={
@@ -892,7 +954,7 @@ def adjust_account_balance_alias(
     account_id: UUID,
     request_data: BalanceAdjustmentPayload,
     transaction_service: TransactionService = transaction_service_dependency,
-    _current_user: TokenPayload = _operator_dependency
+    _current_user: TokenPayload = _operator_dependency,
 ) -> BalanceAdjustmentResponse:
     return adjust_account_balance(
         account_id=account_id,
@@ -900,6 +962,7 @@ def adjust_account_balance_alias(
         transaction_service=transaction_service,
         _current_user=_current_user,
     )
+
 
 @router.get(
     "/duplicates/",
@@ -921,6 +984,7 @@ def list_duplicate_candidates(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+
 @router.post(
     "/duplicates/merge",
     responses={
@@ -936,14 +1000,17 @@ def merge_duplicate_candidate(
     """Merge duplicate transactions into a single canonical entry."""
     current_user = _resolve_current_user(_current_user)
     try:
-        candidate, canonical_id, removed_ids, before_balance, after_balance = transaction_service.merge_duplicate_candidate(
-            payload.candidate_id,
-            preserve_audit=payload.preserve_audit,
-            merged_by=current_user.subject,
+        candidate, canonical_id, removed_ids, before_balance, after_balance = (
+            transaction_service.merge_duplicate_candidate(
+                payload.candidate_id,
+                preserve_audit=payload.preserve_audit,
+                merged_by=current_user.subject,
+            )
         )
         return _duplicate_merge_response(candidate, canonical_id, removed_ids, before_balance, after_balance)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
 
 @router.post(
     "/merge",
@@ -970,10 +1037,12 @@ def merge_accounts(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+
 # --- QuickFill Endpoints ---
 # Ensure quickfill_router is correctly defined and routes are added to it.
 # The previous logs indicated redefinition warnings, so consolidating is key.
 # The definition below assumes this is the intended instance.
+
 
 @quickfill_router.get(
     "/",
@@ -1014,6 +1083,7 @@ def get_quickfill_templates(
 
     return [_quickfill_template_response_from_model(template) for template in candidates]
 
+
 @quickfill_router.post(
     "/templates/{template_id}/approve",
     responses={
@@ -1042,6 +1112,7 @@ def approve_quickfill_template(
     except RuntimeError as exc:
         logger.exception("Failed to approve QuickFill template")
         raise HTTPException(status_code=500, detail="Unable to approve QuickFill template at this time.") from exc
+
 
 # --- Mount the routers ---
 # Ensure all defined routers are included in the main router.

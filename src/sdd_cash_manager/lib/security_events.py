@@ -24,6 +24,7 @@ if not security_logger.handlers:
         security_console_handler.setFormatter(logging.Formatter(settings.log_format))
         security_logger.addHandler(security_console_handler)
 
+
 class SecurityEvent(str, Enum):
     AUTHENTICATION_FAILURE = "AUTHENTICATION_FAILURE"
     AUTHORIZATION_FAILURE = "AUTHORIZATION_FAILURE"
@@ -45,7 +46,7 @@ def log_security_event(
     user_id: str | None = None,
     account_id: str | None = None,
     metadata: dict[str, Any] | None = None,
-    level: int = logging.INFO
+    level: int = logging.INFO,
 ) -> None:
     """Logs a security-relevant event with structured data.
 
@@ -63,7 +64,7 @@ def log_security_event(
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "user_id": user_id,
         "account_id": account_id,
-        "metadata": metadata or {}
+        "metadata": metadata or {},
     }
     security_logger.log(level, event_data)
 
@@ -210,12 +211,13 @@ def log_account_merge(
         metadata=event_metadata,
     )
 
+
 def log_critical_application_error(
     message: str,
     user_id: str | None = None,
     account_id: str | None = None,
     metadata: dict[str, Any] | None = None,
-    exc_info: bool = True # Capture exception info by default
+    exc_info: bool = True,  # Capture exception info by default
 ) -> None:
     """Logs a critical application error as a security event and triggers an alert.
 
@@ -233,7 +235,7 @@ def log_critical_application_error(
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "user_id": user_id,
         "account_id": account_id,
-        "metadata": metadata or {}
+        "metadata": metadata or {},
     }
     security_logger.error(
         "Critical application error recorded",
