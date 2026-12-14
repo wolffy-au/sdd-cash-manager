@@ -103,3 +103,4 @@ description: "Task list for implementing transaction management"
 ## Phase 7: Convergence
 
 - [x] T022 Add discard/reject endpoints and service methods for QuickFill templates and duplicate candidates (e.g. `POST /quickfill/templates/{template_id}/discard`, `POST /duplicates/{candidate_id}/dismiss`) so admins can decline a suggestion, not only approve/merge it, per FR-006 (partial)
+- [x] T023 Add an automated benchmark (script or test) that runs 1,000 repeat transactions with matching action/currency and measures the reduction in manual field edits with vs. without QuickFill, to demonstrate the 40% target per SC-002 (partial)
