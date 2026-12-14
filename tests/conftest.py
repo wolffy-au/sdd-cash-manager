@@ -1,4 +1,5 @@
 """Test configuration shared fixtures and helpers."""
+
 import pathlib
 import sys
 

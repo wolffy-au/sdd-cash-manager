@@ -21,33 +21,35 @@ from sdd_cash_manager.services.transaction_service import BALANCING_ACCOUNT_ID, 
 @pytest.fixture(autouse=True)
 def mock_uuid(monkeypatch):
     uuids_list = [
-        uuid.UUID('00000000-0000-0000-0000-000000000001'), # Acc1 in setup
-        uuid.UUID('00000000-0000-0000-0000-000000000002'), # Acc2 in setup
-        uuid.UUID('00000000-0000-0000-0000-000000000003'), # Balancing Acc in setup
-        uuid.UUID('00000000-0000-0000-0000-000000000004'), # Tx in test_create_transaction_persists_to_db
-        uuid.UUID('00000000-0000-0000-0000-000000000005'), # Entry 1 for above Tx
-        uuid.UUID('00000000-0000-0000-0000-000000000006'), # Entry 2 for above Tx
-        uuid.UUID('00000000-0000-0000-0000-000000000007'), # Tx in test_get_transaction_from_db
-        uuid.UUID('00000000-0000-0000-0000-000000000008'), # Entry 1 for above Tx
-        uuid.UUID('00000000-0000-0000-0000-000000000009'), # Entry 2 for above Tx
-        uuid.UUID('00000000-0000-0000-0000-000000000010'), # Tx1 in test_get_transactions_by_account_from_db
-        uuid.UUID('00000000-0000-0000-0000-000000000011'), # Entry 1 for Tx1
-        uuid.UUID('00000000-0000-0000-0000-000000000012'), # Entry 2 for Tx1
-        uuid.UUID('00000000-0000-0000-0000-000000000013'), # Tx2 in test_get_transactions_by_account_from_db
-        uuid.UUID('00000000-0000-0000-0000-000000000014'), # Entry 1 for Tx2
-        uuid.UUID('00000000-0000-0000-0000-000000000015'), # Entry 2 for Tx2
-        uuid.UUID('00000000-0000-0000-0000-000000000016'), # Tx3 in test_get_transactions_by_account_from_db
-        uuid.UUID('00000000-0000-0000-0000-000000000017'), # Tx in test_update_transaction_status_persists_to_db
-        uuid.UUID('00000000-0000-0000-0000-000000000018'), # Entry 1 for above Tx
-        uuid.UUID('00000000-0000-0000-0000-000000000019'), # Entry 2 for above Tx
-        uuid.UUID('00000000-0000-0000-0000-000000000020'), # Tx in test_perform_balance_adjustment_credit_persists_to_db
-        uuid.UUID('00000000-0000-0000-0000-000000000021'), # Entry 1 for above Tx
-        uuid.UUID('00000000-0000-0000-0000-000000000022'), # Entry 2 for above Tx
-        uuid.UUID('00000000-0000-0000-0000-000000000023'), # Tx in test_perform_balance_adjustment_debit_persists_to_db
-        uuid.UUID('00000000-0000-0000-0000-000000000024'), # Entry 1 for above Tx
-        uuid.UUID('00000000-0000-0000-0000-000000000025'), # Entry 2 for above Tx
+        uuid.UUID("00000000-0000-0000-0000-000000000001"),  # Acc1 in setup
+        uuid.UUID("00000000-0000-0000-0000-000000000002"),  # Acc2 in setup
+        uuid.UUID("00000000-0000-0000-0000-000000000003"),  # Balancing Acc in setup
+        uuid.UUID("00000000-0000-0000-0000-000000000004"),  # Tx in test_create_transaction_persists_to_db
+        uuid.UUID("00000000-0000-0000-0000-000000000005"),  # Entry 1 for above Tx
+        uuid.UUID("00000000-0000-0000-0000-000000000006"),  # Entry 2 for above Tx
+        uuid.UUID("00000000-0000-0000-0000-000000000007"),  # Tx in test_get_transaction_from_db
+        uuid.UUID("00000000-0000-0000-0000-000000000008"),  # Entry 1 for above Tx
+        uuid.UUID("00000000-0000-0000-0000-000000000009"),  # Entry 2 for above Tx
+        uuid.UUID("00000000-0000-0000-0000-000000000010"),  # Tx1 in test_get_transactions_by_account_from_db
+        uuid.UUID("00000000-0000-0000-0000-000000000011"),  # Entry 1 for Tx1
+        uuid.UUID("00000000-0000-0000-0000-000000000012"),  # Entry 2 for Tx1
+        uuid.UUID("00000000-0000-0000-0000-000000000013"),  # Tx2 in test_get_transactions_by_account_from_db
+        uuid.UUID("00000000-0000-0000-0000-000000000014"),  # Entry 1 for Tx2
+        uuid.UUID("00000000-0000-0000-0000-000000000015"),  # Entry 2 for Tx2
+        uuid.UUID("00000000-0000-0000-0000-000000000016"),  # Tx3 in test_get_transactions_by_account_from_db
+        uuid.UUID("00000000-0000-0000-0000-000000000017"),  # Tx in test_update_transaction_status_persists_to_db
+        uuid.UUID("00000000-0000-0000-0000-000000000018"),  # Entry 1 for above Tx
+        uuid.UUID("00000000-0000-0000-0000-000000000019"),  # Entry 2 for above Tx
+        uuid.UUID(
+            "00000000-0000-0000-0000-000000000020"
+        ),  # Tx in test_perform_balance_adjustment_credit_persists_to_db
+        uuid.UUID("00000000-0000-0000-0000-000000000021"),  # Entry 1 for above Tx
+        uuid.UUID("00000000-0000-0000-0000-000000000022"),  # Entry 2 for above Tx
+        uuid.UUID("00000000-0000-0000-0000-000000000023"),  # Tx in test_perform_balance_adjustment_debit_persists_to_db
+        uuid.UUID("00000000-0000-0000-0000-000000000024"),  # Entry 1 for above Tx
+        uuid.UUID("00000000-0000-0000-0000-000000000025"),  # Entry 2 for above Tx
     ]
-    monkeypatch.setattr(uuid, 'uuid4', MagicMock(side_effect=uuids_list))
+    monkeypatch.setattr(uuid, "uuid4", MagicMock(side_effect=uuids_list))
 
 
 @pytest.fixture
@@ -81,25 +83,26 @@ def setup_accounts(db_session, account_service):
         name="Checking Account",
         currency="USD",
         accounting_category=AccountingCategory.ASSET,
-        available_balance=Decimal("1000.00")
+        available_balance=Decimal("1000.00"),
     )
     acc2 = account_service.create_account(
         name="Savings Account",
         currency="USD",
         accounting_category=AccountingCategory.ASSET,
-        available_balance=Decimal("500.00")
+        available_balance=Decimal("500.00"),
     )
     # Create a balancing account for adjustments
     account_service.delete_account(BALANCING_ACCOUNT_ID)
     balancing_acc = account_service.create_account(
         name="Balancing Account",
         currency="USD",
-        accounting_category=AccountingCategory.EQUITY, # or appropriate category
+        accounting_category=AccountingCategory.EQUITY,  # or appropriate category
         available_balance=Decimal("0.00"),
-        id=BALANCING_ACCOUNT_ID # Use the predefined ID
+        id=BALANCING_ACCOUNT_ID,  # Use the predefined ID
     )
     db_session.commit()
     return acc1, acc2, balancing_acc
+
 
 def test_acquire_session_uses_factory():
     sentinel = MagicMock()
@@ -108,24 +111,21 @@ def test_acquire_session_uses_factory():
     assert session is sentinel
     assert should_close is True
 
+
 def test_validate_string_field_min_length():
     with pytest.raises(ValueError, match="field must be at least 2 characters long."):
         TransactionService._validate_string_field("x", "field", min_length=2)
 
+
 def test_validate_string_field_allowed_chars():
     with pytest.raises(ValueError, match="contains invalid characters"):
-        TransactionService._validate_string_field(
-            "abc-123",
-            "field",
-            allowed_chars_regex=r"[A-Za-z0-9]+"
-        )
+        TransactionService._validate_string_field("abc-123", "field", allowed_chars_regex=r"[A-Za-z0-9]+")
 
 
 def test_get_transaction_without_db_session_raises():
     service = TransactionService()
     with pytest.raises(
-        RuntimeError,
-        match="TransactionService must be used with a database session to get transactions."
+        RuntimeError, match="TransactionService must be used with a database session to get transactions."
     ):
         service.get_transaction("txn-id")
 
@@ -133,10 +133,7 @@ def test_get_transaction_without_db_session_raises():
 def test_get_transaction_requires_active_session():
     service = TransactionService(session_factory=lambda: MagicMock())
     service.db_session = None
-    with pytest.raises(
-        ValueError,
-        match="Database session is required to retrieve transactions."
-    ):
+    with pytest.raises(ValueError, match="Database session is required to retrieve transactions."):
         service.get_transaction("txn-id")
 
 
@@ -157,12 +154,10 @@ class _FailingSession:
 def test_transaction_service_acquire_session_without_db_raises(monkeypatch):
     service = TransactionService()
     monkeypatch.setattr(
-        "sdd_cash_manager.services.transaction_service.log_critical_application_error",
-        lambda *args, **kwargs: None
+        "sdd_cash_manager.services.transaction_service.log_critical_application_error", lambda *args, **kwargs: None
     )
     with pytest.raises(
-        RuntimeError,
-        match="Failed to acquire database session for transaction service due to unexpected error."
+        RuntimeError, match="Failed to acquire database session for transaction service due to unexpected error."
     ):
         service._acquire_session()
 
@@ -173,7 +168,7 @@ def test_transaction_service_acquire_session_without_db_raises(monkeypatch):
         ("same_accounts", "Debit and credit accounts cannot be the same."),
         ("non_positive_amount", "Transaction amount must be greater than zero."),
         ("missing_action_type", "Debit account ID, credit account ID, and action type are required."),
-    ]
+    ],
 )
 def test_create_transaction_validation_errors(transaction_service, setup_accounts, scenario, expected_match):
     acc1, acc2, _ = setup_accounts
@@ -203,14 +198,14 @@ def test_create_transaction_validation_errors(transaction_service, setup_account
             amount=amount,
             debit_account_id=debit_id,
             credit_account_id=credit_id,
-            action_type=action_type
+            action_type=action_type,
         )
 
 
 def test_ensure_double_entry_raises_when_unbalanced(transaction_service):
     entries = [
         Entry(transaction_id=None, account_id="acc-1", debit_amount=Decimal("100.00"), credit_amount=Decimal("0.0")),
-        Entry(transaction_id=None, account_id="acc-2", debit_amount=Decimal("0.0"), credit_amount=Decimal("50.00"))
+        Entry(transaction_id=None, account_id="acc-2", debit_amount=Decimal("0.0"), credit_amount=Decimal("50.00")),
     ]
     with pytest.raises(ValueError, match="Transaction entries must balance."):
         transaction_service._ensure_double_entry(entries)
@@ -228,7 +223,7 @@ def test_create_transaction_persists_to_db(transaction_service, db_session, setu
         amount=amount,
         debit_account_id=acc1.id,
         credit_account_id=acc2.id,
-        action_type="Deposit"
+        action_type="Deposit",
     )
     db_session.commit()
 
@@ -240,9 +235,7 @@ def test_create_transaction_persists_to_db(transaction_service, db_session, setu
     assert retrieved_tx.amount == amount
 
     # Verify entries are in DB
-    retrieved_entries = db_session.scalars(
-        select(Entry).where(Entry.transaction_id == transaction.id)
-    ).all()
+    retrieved_entries = db_session.scalars(select(Entry).where(Entry.transaction_id == transaction.id)).all()
     assert len(retrieved_entries) == 2
     assert any(e.account_id == acc1.id and e.debit_amount == amount for e in retrieved_entries)
     assert any(e.account_id == acc2.id and e.credit_amount == amount for e in retrieved_entries)
@@ -250,8 +243,7 @@ def test_create_transaction_persists_to_db(transaction_service, db_session, setu
 
 def test_create_transaction_session_failure(monkeypatch):
     monkeypatch.setattr(
-        "sdd_cash_manager.services.transaction_service.log_critical_application_error",
-        lambda *args, **kwargs: None
+        "sdd_cash_manager.services.transaction_service.log_critical_application_error", lambda *args, **kwargs: None
     )
     service = TransactionService(session_factory=lambda: cast(Session, _FailingSession()))
     now = datetime.now(timezone.utc)
@@ -263,7 +255,7 @@ def test_create_transaction_session_failure(monkeypatch):
             amount=Decimal("100.00"),
             debit_account_id="acc-debit",
             credit_account_id="acc-credit",
-            action_type="Test"
+            action_type="Test",
         )
 
 
@@ -277,7 +269,7 @@ def test_get_transaction_from_db(transaction_service, db_session, setup_accounts
         amount=Decimal("200.00"),
         debit_account_id=acc1.id,
         credit_account_id=acc2.id,
-        action_type="Transfer"
+        action_type="Transfer",
     )
     db_session.commit()
 
@@ -292,16 +284,14 @@ def test_get_transaction_from_db(transaction_service, db_session, setup_accounts
 def test_get_transactions_by_account_requires_db():
     service = TransactionService()
     with pytest.raises(
-        RuntimeError,
-        match="TransactionService must be used with a database session to get transactions by account."
+        RuntimeError, match="TransactionService must be used with a database session to get transactions by account."
     ):
         service.get_transactions_by_account("acc-1")
 
 
 def test_get_transactions_by_account_session_error(monkeypatch):
     monkeypatch.setattr(
-        "sdd_cash_manager.services.transaction_service.log_critical_application_error",
-        lambda *args, **kwargs: None
+        "sdd_cash_manager.services.transaction_service.log_critical_application_error", lambda *args, **kwargs: None
     )
 
     class _BadScaler:
@@ -312,10 +302,7 @@ def test_get_transactions_by_account_session_error(monkeypatch):
             pass
 
     service = TransactionService(session_factory=lambda: cast(Session, _BadScaler()))
-    with pytest.raises(
-        RuntimeError,
-        match="Failed to retrieve transactions for account acc-1"
-    ):
+    with pytest.raises(RuntimeError, match="Failed to retrieve transactions for account acc-1"):
         service.get_transactions_by_account("acc-1")
 
 
@@ -325,9 +312,19 @@ def test_get_transactions_by_account_from_db(transaction_service, db_session, se
 
     tx1 = transaction_service.create_transaction(now, now, "Tx1", Decimal("100.00"), acc1.id, acc2.id, "Type1")
     tx2 = transaction_service.create_transaction(now, now, "Tx2", Decimal("50.00"), acc2.id, acc1.id, "Type2")
-    tx3 = transaction_service.create_transaction(now, now, "Tx3", Decimal("25.00"), acc1.id, acc2.id, "Type3",
-                                                 entries=[Entry(transaction_id=None, account_id=acc1.id, debit_amount=Decimal("25.00"), credit_amount=Decimal("0.0")),
-                                                          Entry(transaction_id=None, account_id=acc2.id, debit_amount=Decimal("0.0"), credit_amount=Decimal("25.00"))]) # Balanced entries
+    tx3 = transaction_service.create_transaction(
+        now,
+        now,
+        "Tx3",
+        Decimal("25.00"),
+        acc1.id,
+        acc2.id,
+        "Type3",
+        entries=[
+            Entry(transaction_id=None, account_id=acc1.id, debit_amount=Decimal("25.00"), credit_amount=Decimal("0.0")),
+            Entry(transaction_id=None, account_id=acc2.id, debit_amount=Decimal("0.0"), credit_amount=Decimal("25.00")),
+        ],
+    )  # Balanced entries
     db_session.commit()
 
     txs_for_acc1 = transaction_service.get_transactions_by_account(acc1.id)
@@ -342,8 +339,7 @@ def test_get_transactions_by_account_from_db(transaction_service, db_session, se
 def test_update_transaction_status_requires_db():
     service = TransactionService()
     with pytest.raises(
-        RuntimeError,
-        match="TransactionService must be used with a database session to update transaction status."
+        RuntimeError, match="TransactionService must be used with a database session to update transaction status."
     ):
         service.update_transaction_status("txn-id", processing_status=ProcessingStatus.POSTED)
 
@@ -358,14 +354,12 @@ def test_update_transaction_status_persists_to_db(transaction_service, db_sessio
         amount=Decimal("300.00"),
         debit_account_id=acc1.id,
         credit_account_id=acc2.id,
-        action_type="Test"
+        action_type="Test",
     )
     db_session.commit()
 
     transaction_service.update_transaction_status(
-        transaction.id,
-        processing_status=ProcessingStatus.POSTED,
-        reconciliation_status=ReconciliationStatus.RECONCILED
+        transaction.id, processing_status=ProcessingStatus.POSTED, reconciliation_status=ReconciliationStatus.RECONCILED
     )
     db_session.commit()
 
@@ -375,10 +369,7 @@ def test_update_transaction_status_persists_to_db(transaction_service, db_sessio
     assert retrieved_tx.reconciliation_status == ReconciliationStatus.RECONCILED
 
     # Test updating only one status
-    transaction_service.update_transaction_status(
-        transaction.id,
-        processing_status=ProcessingStatus.FAILED
-    )
+    transaction_service.update_transaction_status(transaction.id, processing_status=ProcessingStatus.FAILED)
     db_session.commit()
 
     retrieved_tx_partially = db_session.get(Transaction, transaction.id)
@@ -387,10 +378,12 @@ def test_update_transaction_status_persists_to_db(transaction_service, db_sessio
     assert retrieved_tx_partially.reconciliation_status == ReconciliationStatus.RECONCILED
 
 
-def test_perform_balance_adjustment_credit_persists_to_db(transaction_service, account_service, db_session, setup_accounts):
+def test_perform_balance_adjustment_credit_persists_to_db(
+    transaction_service, account_service, db_session, setup_accounts
+):
     acc1, _, balancing_acc = setup_accounts
     initial_balance = account_service.get_account(acc1.id).available_balance
-    target_balance = initial_balance + Decimal("250.75") # Increase balance
+    target_balance = initial_balance + Decimal("250.75")  # Increase balance
     adjustment_date = datetime(2026, 2, 25, 10, 0, 0, tzinfo=timezone.utc)
     description = "Customer Payment Received"
 
@@ -399,14 +392,14 @@ def test_perform_balance_adjustment_credit_persists_to_db(transaction_service, a
         target_balance=target_balance,
         adjustment_date=adjustment_date,
         description=description,
-        action_type="Customer Payment"
+        action_type="Customer Payment",
     )
     db_session.commit()
 
     assert transaction is not None
     assert transaction.amount == Decimal("250.75")
-    assert transaction.debit_account_id == balancing_acc.id # Debited from balancing account
-    assert transaction.credit_account_id == acc1.id # Credited to acc1
+    assert transaction.debit_account_id == balancing_acc.id  # Debited from balancing account
+    assert transaction.credit_account_id == acc1.id  # Credited to acc1
     assert transaction.processing_status == ProcessingStatus.POSTED
 
     # Verify transaction and entries are in DB
@@ -415,9 +408,7 @@ def test_perform_balance_adjustment_credit_persists_to_db(transaction_service, a
     assert retrieved_tx.description == f"{description} for account {acc1.name}"
     assert retrieved_tx.amount == Decimal("250.75")
 
-    retrieved_entries = db_session.scalars(
-        select(Entry).where(Entry.transaction_id == transaction.id)
-    ).all()
+    retrieved_entries = db_session.scalars(select(Entry).where(Entry.transaction_id == transaction.id)).all()
     assert len(retrieved_entries) == 2
     assert any(e.account_id == balancing_acc.id and e.debit_amount == Decimal("250.75") for e in retrieved_entries)
     assert any(e.account_id == acc1.id and e.credit_amount == Decimal("250.75") for e in retrieved_entries)
@@ -427,10 +418,12 @@ def test_perform_balance_adjustment_credit_persists_to_db(transaction_service, a
     assert updated_account.available_balance == target_balance
 
 
-def test_perform_balance_adjustment_debit_persists_to_db(transaction_service, account_service, db_session, setup_accounts):
+def test_perform_balance_adjustment_debit_persists_to_db(
+    transaction_service, account_service, db_session, setup_accounts
+):
     _, acc2, balancing_acc = setup_accounts
     initial_balance = account_service.get_account(acc2.id).available_balance
-    target_balance = initial_balance - Decimal("250.00") # Decrease balance
+    target_balance = initial_balance - Decimal("250.00")  # Decrease balance
     adjustment_date = datetime(2026, 2, 25, 11, 0, 0, tzinfo=timezone.utc)
     description = "Customer Refund Issued"
 
@@ -439,14 +432,14 @@ def test_perform_balance_adjustment_debit_persists_to_db(transaction_service, ac
         target_balance=target_balance,
         adjustment_date=adjustment_date,
         description=description,
-        action_type="Customer Refund"
+        action_type="Customer Refund",
     )
     db_session.commit()
 
     assert transaction is not None
     assert transaction.amount == Decimal("250.00")
-    assert transaction.debit_account_id == acc2.id # Debited from acc2
-    assert transaction.credit_account_id == balancing_acc.id # Credited to balancing account
+    assert transaction.debit_account_id == acc2.id  # Debited from acc2
+    assert transaction.credit_account_id == balancing_acc.id  # Credited to balancing account
     assert transaction.processing_status == ProcessingStatus.POSTED
 
     # Verify transaction and entries are in DB
@@ -455,9 +448,7 @@ def test_perform_balance_adjustment_debit_persists_to_db(transaction_service, ac
     assert retrieved_tx.description == f"{description} for account {acc2.name}"
     assert retrieved_tx.amount == Decimal("250.00")
 
-    retrieved_entries = db_session.scalars(
-        select(Entry).where(Entry.transaction_id == transaction.id)
-    ).all()
+    retrieved_entries = db_session.scalars(select(Entry).where(Entry.transaction_id == transaction.id)).all()
     assert len(retrieved_entries) == 2
     assert any(e.account_id == acc2.id and e.debit_amount == Decimal("250.00") for e in retrieved_entries)
     assert any(e.account_id == balancing_acc.id and e.credit_amount == Decimal("250.00") for e in retrieved_entries)
@@ -467,7 +458,9 @@ def test_perform_balance_adjustment_debit_persists_to_db(transaction_service, ac
     assert updated_account.available_balance == target_balance
 
 
-def test_perform_balance_adjustment_no_change_persists(transaction_service, account_service, db_session, setup_accounts):
+def test_perform_balance_adjustment_no_change_persists(
+    transaction_service, account_service, db_session, setup_accounts
+):
     acc1, _, _ = setup_accounts
     initial_balance = account_service.get_account(acc1.id).available_balance
 
@@ -476,11 +469,11 @@ def test_perform_balance_adjustment_no_change_persists(transaction_service, acco
         target_balance=initial_balance,
         adjustment_date=datetime.now(timezone.utc),
         description="No change needed",
-        action_type="No Change"
+        action_type="No Change",
     )
     db_session.commit()
 
-    assert transaction is None # No transaction should be created
+    assert transaction is None  # No transaction should be created
 
     # Verify no transaction was created in DB
     txs = db_session.scalars(select(Transaction)).all()
@@ -491,11 +484,7 @@ def test_perform_balance_adjustment_no_change_persists(transaction_service, acco
     assert updated_account.available_balance == initial_balance
 
 
-def test_perform_balance_adjustment_no_net_change_returns_none(
-    transaction_service,
-    account_service,
-    setup_accounts
-):
+def test_perform_balance_adjustment_no_net_change_returns_none(transaction_service, account_service, setup_accounts):
     acc1, _, _ = setup_accounts
     current_balance = account_service.get_account(acc1.id).available_balance
 
@@ -504,7 +493,7 @@ def test_perform_balance_adjustment_no_net_change_returns_none(
         target_balance=current_balance,
         adjustment_date=datetime.now(timezone.utc),
         description="No net change",
-        action_type="No Change"
+        action_type="No Change",
     )
 
     assert result is None
@@ -523,7 +512,7 @@ def test_create_transaction_string_field_validation_description(transaction_serv
             amount=Decimal("10.00"),
             debit_account_id=acc1.id,
             credit_account_id=acc2.id,
-            action_type="Test"
+            action_type="Test",
         )
     db_session.rollback()
 
@@ -536,7 +525,7 @@ def test_create_transaction_string_field_validation_description(transaction_serv
             amount=Decimal("10.00"),
             debit_account_id=acc1.id,
             credit_account_id=acc2.id,
-            action_type="Test"
+            action_type="Test",
         )
     db_session.rollback()
 
@@ -555,7 +544,7 @@ def test_create_transaction_string_field_validation_notes(transaction_service, d
             debit_account_id=acc1.id,
             credit_account_id=acc2.id,
             action_type="Test",
-            notes="a" * 501
+            notes="a" * 501,
         )
     db_session.rollback()
 
@@ -569,7 +558,7 @@ def test_create_transaction_string_field_validation_notes(transaction_service, d
             debit_account_id=acc1.id,
             credit_account_id=acc2.id,
             action_type="Test",
-            notes="Notes with <script>"
+            notes="Notes with <script>",
         )
     db_session.rollback()
 
@@ -581,10 +570,10 @@ def test_perform_balance_adjustment_account_not_found_raises_error(transaction_s
             target_balance=Decimal("100.00"),
             adjustment_date=datetime.now(timezone.utc),
             description="Should fail",
-            action_type="Fail Test"
+            action_type="Fail Test",
         )
     # Ensure no transaction was created if account not found
-    db_session.rollback() # Rollback any pending operations
+    db_session.rollback()  # Rollback any pending operations
     txs = db_session.scalars(select(Transaction)).all()
     assert len(txs) == 0
 
@@ -616,12 +605,14 @@ def test_perform_balance_adjustment_no_account_service_raises_error(db_session):
             target_balance=Decimal("100.00"),
             adjustment_date=datetime.now(timezone.utc),
             description="Should fail",
-            action_type="Test Failure"
+            action_type="Test Failure",
         )
-    db_session.rollback() # Rollback any pending operations
+    db_session.rollback()  # Rollback any pending operations
 
 
-def test_perform_balance_adjustment_update_account_missing(transaction_service, account_service, db_session, setup_accounts, monkeypatch):
+def test_perform_balance_adjustment_update_account_missing(
+    transaction_service, account_service, db_session, setup_accounts, monkeypatch
+):
     acc1, _, _ = setup_accounts
     target_balance = account_service.get_account(acc1.id).available_balance + Decimal("50.00")
     monkeypatch.setattr(account_service, "update_account", MagicMock(return_value=None))
@@ -632,17 +623,18 @@ def test_perform_balance_adjustment_update_account_missing(transaction_service, 
             target_balance=target_balance,
             adjustment_date=datetime.now(timezone.utc),
             description="Missing update",
-            action_type="Adjust"
+            action_type="Adjust",
         )
     db_session.rollback()
 
 
-def test_perform_balance_adjustment_unexpected_error(transaction_service, account_service, db_session, setup_accounts, monkeypatch):
+def test_perform_balance_adjustment_unexpected_error(
+    transaction_service, account_service, db_session, setup_accounts, monkeypatch
+):
     acc1, _, _ = setup_accounts
     target_balance = account_service.get_account(acc1.id).available_balance + Decimal("25.00")
     monkeypatch.setattr(
-        "sdd_cash_manager.services.transaction_service.log_critical_application_error",
-        lambda *args, **kwargs: None
+        "sdd_cash_manager.services.transaction_service.log_critical_application_error", lambda *args, **kwargs: None
     )
     monkeypatch.setattr(account_service, "record_balance_snapshot", MagicMock(side_effect=TypeError("boom")))
 
@@ -652,7 +644,7 @@ def test_perform_balance_adjustment_unexpected_error(transaction_service, accoun
             target_balance=target_balance,
             adjustment_date=datetime.now(timezone.utc),
             description="Unexpected failure",
-            action_type="Adjust"
+            action_type="Adjust",
         )
     db_session.rollback()
 

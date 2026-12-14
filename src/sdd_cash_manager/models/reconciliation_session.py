@@ -38,7 +38,9 @@ class ReconciliationSession(Base):
     statement_date: Mapped[date] = mapped_column(Date, nullable=False)
     ending_balance: Mapped[Decimal] = mapped_column(SqlNumeric(18, 2), nullable=False)
     difference: Mapped[Decimal] = mapped_column(SqlNumeric(18, 2), nullable=False)
-    state: Mapped[ReconciliationSessionState] = mapped_column(String(32), default=ReconciliationSessionState.IN_PROGRESS.value)
+    state: Mapped[ReconciliationSessionState] = mapped_column(
+        String(32), default=ReconciliationSessionState.IN_PROGRESS.value
+    )
     created_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 

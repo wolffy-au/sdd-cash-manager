@@ -21,7 +21,9 @@ def _transaction_payload(debit_account: str, credit_account: str) -> dict[str, o
 
 
 @pytest.mark.asyncio
-async def test_duplicate_candidate_merge(api_client: AsyncClient, authenticated_headers: dict[str, str], seeded_accounts: dict[str, dict[str, object]]) -> None:
+async def test_duplicate_candidate_merge(
+    api_client: AsyncClient, authenticated_headers: dict[str, str], seeded_accounts: dict[str, dict[str, object]]
+) -> None:
     """Create identical transactions, list the candidate, and merge so only one transaction remains."""
     visible = seeded_accounts["visible"]
     balancing = seeded_accounts["balancing"]

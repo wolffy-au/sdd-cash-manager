@@ -65,9 +65,7 @@ class EntityState:
             ValueError: If the field is not in the original values
         """
         if field_name not in self.original_values:
-            raise ValueError(
-                f"Field '{field_name}' is not tracked for entity '{self.entity_id}'"
-            )
+            raise ValueError(f"Field '{field_name}' is not tracked for entity '{self.entity_id}'")
 
         self.current_values[field_name] = new_value
         self.has_unsaved_changes = True
@@ -154,9 +152,7 @@ class StateTransitionValidator:
     }
 
     @classmethod
-    def validate_account_transition(
-        cls, current_state: str, target_state: str
-    ) -> bool:
+    def validate_account_transition(cls, current_state: str, target_state: str) -> bool:
         """Validate if an account can transition from current to target state.
 
         Args:
@@ -181,9 +177,7 @@ class StateTransitionValidator:
         return target in cls.ACCOUNT_TRANSITIONS[current]
 
     @classmethod
-    def validate_transaction_transition(
-        cls, current_state: str, target_state: str
-    ) -> bool:
+    def validate_transaction_transition(cls, current_state: str, target_state: str) -> bool:
         """Validate if a transaction can transition from current to target state.
 
         Args:
@@ -208,9 +202,7 @@ class StateTransitionValidator:
         return target in cls.TRANSACTION_TRANSITIONS[current]
 
     @classmethod
-    def validate_entry_transition(
-        cls, current_state: str, target_state: str
-    ) -> bool:
+    def validate_entry_transition(cls, current_state: str, target_state: str) -> bool:
         """Validate if an entry can transition from current to target state.
 
         Args:
@@ -348,9 +340,7 @@ class StateManager:
             raise ValueError(f"Entity '{entity_id}' is not being tracked")
         state.mark_dirty(field_name, new_value)
 
-    def transition_account_state(
-        self, account_id: str, target_state: str
-    ) -> bool:
+    def transition_account_state(self, account_id: str, target_state: str) -> bool:
         """Transition an account to a new lifecycle state.
 
         Args:
@@ -367,20 +357,14 @@ class StateManager:
         if state is None:
             raise ValueError(f"Entity '{account_id}' is not being tracked")
 
-        if not self._transition_validator.validate_account_transition(
-            state.lifecycle_state, target_state
-        ):
-            raise ValueError(
-                f"Cannot transition account from {state.lifecycle_state} to {target_state}"
-            )
+        if not self._transition_validator.validate_account_transition(state.lifecycle_state, target_state):
+            raise ValueError(f"Cannot transition account from {state.lifecycle_state} to {target_state}")
 
         state.lifecycle_state = target_state
         state.updated_at = datetime.now(timezone.utc)
         return True
 
-    def transition_transaction_state(
-        self, transaction_id: str, target_state: str
-    ) -> bool:
+    def transition_transaction_state(self, transaction_id: str, target_state: str) -> bool:
         """Transition a transaction to a new lifecycle state.
 
         Args:
@@ -397,20 +381,14 @@ class StateManager:
         if state is None:
             raise ValueError(f"Entity '{transaction_id}' is not being tracked")
 
-        if not self._transition_validator.validate_transaction_transition(
-            state.lifecycle_state, target_state
-        ):
-            raise ValueError(
-                f"Cannot transition transaction from {state.lifecycle_state} to {target_state}"
-            )
+        if not self._transition_validator.validate_transaction_transition(state.lifecycle_state, target_state):
+            raise ValueError(f"Cannot transition transaction from {state.lifecycle_state} to {target_state}")
 
         state.lifecycle_state = target_state
         state.updated_at = datetime.now(timezone.utc)
         return True
 
-    def transition_entry_state(
-        self, entry_id: str, target_state: str
-    ) -> bool:
+    def transition_entry_state(self, entry_id: str, target_state: str) -> bool:
         """Transition an entry to a new lifecycle state.
 
         Args:
@@ -427,12 +405,8 @@ class StateManager:
         if state is None:
             raise ValueError(f"Entity '{entry_id}' is not being tracked")
 
-        if not self._transition_validator.validate_entry_transition(
-            state.lifecycle_state, target_state
-        ):
-            raise ValueError(
-                f"Cannot transition entry from {state.lifecycle_state} to {target_state}"
-            )
+        if not self._transition_validator.validate_entry_transition(state.lifecycle_state, target_state):
+            raise ValueError(f"Cannot transition entry from {state.lifecycle_state} to {target_state}")
 
         state.lifecycle_state = target_state
         state.updated_at = datetime.now(timezone.utc)
@@ -472,10 +446,7 @@ class StateManager:
         Returns:
             List of EntityState objects with unsaved changes
         """
-        return [
-            state for state in self._state_store.values()
-            if state.has_unsaved_changes
-        ]
+        return [state for state in self._state_store.values() if state.has_unsaved_changes]
 
     def clear_all(self) -> None:
         """Clear all tracked state."""

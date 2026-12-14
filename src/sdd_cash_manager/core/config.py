@@ -35,6 +35,7 @@ def _coerce_bool(env_key: str, default: bool) -> bool:
         return default
     return raw.strip().lower() in ("1", "true", "yes", "on")
 
+
 def _coerce_int(env_key: str, default: int) -> int:
     raw = os.environ.get(env_key)
     if raw is None:
@@ -55,27 +56,21 @@ class AppSettings:
     database_url: str = field(
         default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_DATABASE_URL", "sqlite:///./sdd_cash_manager.db")
     )
-    database_echo: bool = field(
-        default_factory=lambda: _coerce_bool("SDD_CASH_MANAGER_DATABASE_ECHO", False)
-    )
-    log_level: str = field(
-        default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_LOG_LEVEL", "INFO")
-    )
+    database_echo: bool = field(default_factory=lambda: _coerce_bool("SDD_CASH_MANAGER_DATABASE_ECHO", False))
+    log_level: str = field(default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_LOG_LEVEL", "INFO"))
     jwt_secret: str = field(
         default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_JWT_SECRET", "sdd-test-secret-32-bytes-long-tt")
     )
-    jwt_algorithm: str = field(
-        default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_JWT_ALGORITHM", "HS256")
-    )
+    jwt_algorithm: str = field(default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_JWT_ALGORITHM", "HS256"))
     encryption_key: str = field(
         default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_ENCRYPTION_KEY", "change-me-key")
     )
     # Security guard is enabled by default; opt-out explicitly via the env var if needed.
-    security_enabled: bool = field(
-        default_factory=lambda: _coerce_bool("SDD_CASH_MANAGER_SECURITY_ENABLED", True)
-    )
+    security_enabled: bool = field(default_factory=lambda: _coerce_bool("SDD_CASH_MANAGER_SECURITY_ENABLED", True))
     log_format: str = field(
-        default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_LOG_FORMAT", "%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+        default_factory=lambda: os.environ.get(
+            "SDD_CASH_MANAGER_LOG_FORMAT", "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+        )
     )
     security_log_level: str = field(
         default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_SECURITY_LOG_LEVEL", "INFO")

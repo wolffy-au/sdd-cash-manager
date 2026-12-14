@@ -47,8 +47,11 @@ async def api_client(api_base_url: str) -> AsyncGenerator[AsyncClient, None]:
     # Use ASGI transport so httpx sends requests directly to the FastAPI app
     try:
         from httpx import ASGITransport
+
         transport = ASGITransport(app=app)
-        async with AsyncClient(transport=transport, base_url="http://testserver", timeout=timeout, follow_redirects=True) as client:
+        async with AsyncClient(
+            transport=transport, base_url="http://testserver", timeout=timeout, follow_redirects=True
+        ) as client:
             yield client
     except Exception:
         # Fall back to a network client if ASGI transport fails
@@ -64,6 +67,7 @@ async def authenticated_headers(api_security_enabled: bool) -> dict[str, str]:
         token = generate_access_token()
         headers["Authorization"] = f"Bearer {token}"
     return headers
+
 
 @pytest.fixture(autouse=True)
 def cleanup_sqlite_db_file() -> Generator[None, None, None]:

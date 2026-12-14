@@ -24,7 +24,7 @@ def mock_settings(monkeypatch):
         security_log_file="/tmp/test_security.log",
         security_console_log_enabled=False,
         security_alerts_enabled=False,
-        log_format="%(message)s" # Simplified for testing
+        log_format="%(message)s",  # Simplified for testing
     )
     monkeypatch.setattr("sdd_cash_manager.core.config.settings", mock_app_settings)
     # Ensure handlers are cleared for clean test runs
@@ -53,7 +53,7 @@ def test_log_security_event_info_level(mock_security_logger, mock_send_alert):
         event_type=SecurityEvent.AUTHENTICATION_FAILURE,
         message="Failed login attempt",
         user_id="user123",
-        metadata={"ip_address": "192.168.1.1"}
+        metadata={"ip_address": "192.168.1.1"},
     )
     mock_security_logger.log.assert_called_once()
     args, _ = mock_security_logger.log.call_args
@@ -68,9 +68,7 @@ def test_log_security_event_info_level(mock_security_logger, mock_send_alert):
 def test_log_security_event_warning_level_alert_disabled(mock_security_logger, mock_send_alert):
     """Test logging a WARNING level event when alerts are disabled."""
     log_security_event(
-        event_type=SecurityEvent.DATA_TAMPERING_ATTEMPT,
-        message="Potential data tampering",
-        level=logging.WARNING
+        event_type=SecurityEvent.DATA_TAMPERING_ATTEMPT, message="Potential data tampering", level=logging.WARNING
     )
     mock_security_logger.log.assert_called_once()
     args, _ = mock_security_logger.log.call_args
@@ -85,8 +83,8 @@ def test_log_security_event_warning_level_alert_enabled(mock_security_logger, mo
         security_log_level="INFO",
         security_log_file="/tmp/test_security.log",
         security_console_log_enabled=False,
-        security_alerts_enabled=True, # Set to True
-        log_format="%(message)s"
+        security_alerts_enabled=True,  # Set to True
+        log_format="%(message)s",
     )
     monkeypatch.setattr("sdd_cash_manager.core.config.settings", mock_app_settings_with_alerts)
 
@@ -94,6 +92,7 @@ def test_log_security_event_warning_level_alert_enabled(mock_security_logger, mo
     from importlib import reload
 
     from sdd_cash_manager.lib import security_events
+
     reload(security_events)
     # Re-mock the security_logger after reload
     monkeypatch.setattr(security_events, "security_logger", mock_security_logger)
@@ -103,7 +102,7 @@ def test_log_security_event_warning_level_alert_enabled(mock_security_logger, mo
     security_events.log_security_event(
         event_type=security_events.SecurityEvent.BREACH_DETECTION,
         message="Critical breach detected",
-        level=logging.CRITICAL
+        level=logging.CRITICAL,
     )
     mock_security_logger.log.assert_called_once()
     mock_send_alert.assert_called_once()
@@ -116,11 +115,11 @@ def test_log_critical_application_error(mock_security_logger, mock_send_alert, m
     """Test logging a critical application error, ensuring ERROR level and alert triggering."""
     # Ensure settings are set to trigger alerts for critical errors
     mock_app_settings_with_alerts = AppSettings(
-        security_log_level="ERROR", # Log critical as ERROR
+        security_log_level="ERROR",  # Log critical as ERROR
         security_log_file="/tmp/test_security.log",
         security_console_log_enabled=False,
-        security_alerts_enabled=True, # Alerts enabled
-        log_format="%(message)s"
+        security_alerts_enabled=True,  # Alerts enabled
+        log_format="%(message)s",
     )
     monkeypatch.setattr("sdd_cash_manager.core.config.settings", mock_app_settings_with_alerts)
 
@@ -128,6 +127,7 @@ def test_log_critical_application_error(mock_security_logger, mock_send_alert, m
     from importlib import reload
 
     from sdd_cash_manager.lib import security_events
+
     reload(security_events)
     monkeypatch.setattr(security_events, "security_logger", mock_security_logger)
     monkeypatch.setattr(security_events, "_send_security_alert", mock_send_alert)
@@ -140,7 +140,7 @@ def test_log_critical_application_error(mock_security_logger, mock_send_alert, m
             message="An unexpected error occurred in service",
             user_id="test_user",
             metadata={"component": "test_component"},
-            exc_info=True # Capture exception info
+            exc_info=True,  # Capture exception info
         )
 
     mock_security_logger.error.assert_called_once()
@@ -166,7 +166,7 @@ def test_security_logger_configuration(monkeypatch):
         security_log_file="/tmp/test_security_debug.log",
         security_console_log_enabled=True,
         security_alerts_enabled=False,
-        log_format="%(levelname)s: %(message)s"
+        log_format="%(levelname)s: %(message)s",
     )
     monkeypatch.setattr("sdd_cash_manager.core.config.settings", mock_app_settings)
 
@@ -174,19 +174,29 @@ def test_security_logger_configuration(monkeypatch):
     from importlib import reload
 
     from sdd_cash_manager.lib import security_events
+
     reload(security_events)
 
     assert security_events.security_logger.level == logging.DEBUG
-    assert len(security_events.security_logger.handlers) == 2 # File and console
+    assert len(security_events.security_logger.handlers) == 2  # File and console
 
-    file_handler = next((h for h in security_events.security_logger.handlers if isinstance(h, logging.FileHandler)), None)
+    file_handler = next(
+        (h for h in security_events.security_logger.handlers if isinstance(h, logging.FileHandler)), None
+    )
     assert file_handler is not None
     assert file_handler.baseFilename.endswith("/tmp/test_security_debug.log")
     file_formatter = file_handler.formatter
     assert file_formatter is not None
     assert file_formatter._fmt == "%(levelname)s: %(message)s"
 
-    console_handler = next((h for h in security_events.security_logger.handlers if isinstance(h, logging.StreamHandler) and h != file_handler), None)
+    console_handler = next(
+        (
+            h
+            for h in security_events.security_logger.handlers
+            if isinstance(h, logging.StreamHandler) and h != file_handler
+        ),
+        None,
+    )
     assert console_handler is not None
     console_formatter = console_handler.formatter
     assert console_formatter is not None

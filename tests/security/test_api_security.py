@@ -20,9 +20,10 @@ from sdd_cash_manager.schemas.account_schema import AccountResponse
 # This model should ideally exist in your project's schema definitions.
 class BalanceAdjustmentRequest(BaseModel):
     target_balance: float
-    adjustment_date: str # Assuming string date input for API payload
+    adjustment_date: str  # Assuming string date input for API payload
     description: str
-    action_type: str # Added action_type as it's used in service
+    action_type: str  # Added action_type as it's used in service
+
 
 # --- Fixture for setting up mocks and test client ---
 @pytest.fixture(scope="module")
@@ -33,10 +34,9 @@ def mock_dependencies():
     # Global variable and assignment removed as they were unused and causing issues.
     # The mock_account_service is now created and yielded directly.
 
-
     # Mock AccountService and its methods
     # Removed 'spec=AccountService' to resolve potential introspection issues with MagicMock
-    mock_account_service: MagicMock = MagicMock() # pyright: ignore[reportUnusedVariable]
+    mock_account_service: MagicMock = MagicMock()  # pyright: ignore[reportUnusedVariable]
 
     # Mocking get_account to return None for non-existent accounts,
     # and a dummy account for existing ones to test responses.
@@ -53,11 +53,13 @@ def mock_dependencies():
         "notes": "Initial notes",
         "parent_account_id": None,
         "hidden": False,
-        "placeholder": False
+        "placeholder": False,
     }
     mock_account_response = AccountResponse(**mock_account_data)
 
-    mock_account_service.get_account.side_effect = lambda acc_id: mock_account_response if acc_id == "test-account-id" else None
+    mock_account_service.get_account.side_effect = lambda acc_id: (
+        mock_account_response if acc_id == "test-account-id" else None
+    )
     mock_account_service.get_all_accounts.return_value = [mock_account_response]
 
     mock_account_service.create_account.return_value = mock_account_response
@@ -69,10 +71,8 @@ def mock_dependencies():
         "account_id": "test-account-id",
         "new_balance": 1250.75,
         "amount": 250.75,
-        "description": "Adjustment made"
+        "description": "Adjustment made",
     }
-
-
 
     # Mocking get_db to return a mock session
     mock_db_session = MagicMock(spec=Session)
@@ -82,22 +82,26 @@ def mock_dependencies():
 
     # Patch get_db to yield the mock session
     original_get_db = get_db
+
     async def mock_get_db():
         yield mock_db_session
 
     # Corrected import for 'database' module
     from sdd_cash_manager import database
-    database.get_db = mock_get_db # Replace the function
 
-    yield mock_account_service, mock_db_session # Yield mocks
+    database.get_db = mock_get_db  # Replace the function
+
+    yield mock_account_service, mock_db_session  # Yield mocks
 
     # Restore original get_db after tests
     database.get_db = original_get_db
+
 
 # --- Test Cases for Input Validation and Sanitization ---
 
 TEST_MALICIOUS_CHARS = ["'", '"', ";", "--", "<", ">", "/*", "*/", "%", "&", "|", "`", "\0"]
 EXTREMELY_LONG_STRING = "A" * 5000
+
 
 @pytest.mark.asyncio
 async def test_create_account_malicious_inputs(mock_dependencies):
@@ -105,7 +109,7 @@ async def test_create_account_malicious_inputs(mock_dependencies):
     Test creating an account with various malicious and malformed inputs.
     Pydantic should reject these with 422 Unprocessable Entity.
     """
-    mock_account_service, _ = mock_dependencies # pyright: ignore[reportUnusedVariable]
+    mock_account_service, _ = mock_dependencies  # pyright: ignore[reportUnusedVariable]
 
     print("--- Testing create_account with malicious inputs ---")
 
@@ -117,7 +121,7 @@ async def test_create_account_malicious_inputs(mock_dependencies):
             "accounting_category": "ASSET",
             "banking_product_type": "BANK",
             "available_balance": "1000.00",
-            "notes": f"Notes with {char}"
+            "notes": f"Notes with {char}",
         }
         print(f"  Testing with malicious char '{char}': {payload}")
 
@@ -128,7 +132,7 @@ async def test_create_account_malicious_inputs(mock_dependencies):
         "accounting_category": "ASSET",
         "banking_product_type": "BANK",
         "available_balance": "1000.00",
-        "notes": EXTREMELY_LONG_STRING
+        "notes": EXTREMELY_LONG_STRING,
     }
     print(f"  Testing with long strings: {long_string_payload}")
 
@@ -139,7 +143,7 @@ async def test_create_account_malicious_inputs(mock_dependencies):
         "accounting_category": "ASSET",
         "banking_product_type": "BANK",
         "available_balance": "this is not a number",
-        "notes": "Testing type errors"
+        "notes": "Testing type errors",
     }
     print(f"  Testing with invalid type for balance: {invalid_type_payload}")
 
@@ -149,13 +153,28 @@ async def test_create_account_malicious_inputs(mock_dependencies):
     }
     print(f"  Testing with missing required fields: {missing_field_payload}")
 
-    non_numeric_balance_payload = {"target_balance": "not a float", "adjustment_date": "2026-02-26", "description": "Invalid balance", "action_type": "TEST_ADJ"}
+    non_numeric_balance_payload = {
+        "target_balance": "not a float",
+        "adjustment_date": "2026-02-26",
+        "description": "Invalid balance",
+        "action_type": "TEST_ADJ",
+    }
     print(f"  Testing adjust_balance with non-numeric target_balance: {non_numeric_balance_payload}")
 
-    large_balance_payload = {"target_balance": 1.8e308, "adjustment_date": "2026-02-26", "description": "Very large balance", "action_type": "TEST_ADJ"}
+    large_balance_payload = {
+        "target_balance": 1.8e308,
+        "adjustment_date": "2026-02-26",
+        "description": "Very large balance",
+        "action_type": "TEST_ADJ",
+    }
     print(f"  Testing adjust_balance with large target_balance: {large_balance_payload}")
 
-    invalid_date_payload = {"target_balance": 1200.0, "adjustment_date": "26-02-2026", "description": "Invalid date format", "action_type": "TEST_ADJ"}
+    invalid_date_payload = {
+        "target_balance": 1200.0,
+        "adjustment_date": "26-02-2026",
+        "description": "Invalid date format",
+        "action_type": "TEST_ADJ",
+    }
     print(f"  Testing adjust_balance with invalid date format: {invalid_date_payload}")
 
 
@@ -182,7 +201,7 @@ async def test_api_error_responses_no_sensitive_data(mock_dependencies):
     # --- Test case 3: Simulate an internal server error ---
     mock_account_service.create_account.side_effect = Exception("Simulated internal error for testing details")
 
-    #TODO : This would involve sending a valid request to the create account endpoint, which will trigger the exception.
+    # TODO : This would involve sending a valid request to the create account endpoint, which will trigger the exception.
     print("  Testing simulated internal server error response.")
     # Expected: API endpoint returns 500 Internal Server Error with a generic detail message.
 

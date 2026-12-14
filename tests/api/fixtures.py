@@ -113,8 +113,7 @@ async def _seed_all_accounts(client: AsyncClient, headers: dict[str, str]) -> di
 
 @pytest.fixture
 async def seeded_accounts(
-    api_client: AsyncClient,
-    authenticated_headers: dict[str, str]
+    api_client: AsyncClient, authenticated_headers: dict[str, str]
 ) -> AsyncGenerator[dict[str, dict[str, object]], None]:
     """Provide seeded accounts and ensure cleanup after the test."""
     accounts = await _seed_all_accounts(api_client, authenticated_headers)

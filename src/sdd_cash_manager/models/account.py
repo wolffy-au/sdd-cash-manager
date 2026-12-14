@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 
 class Account(Base):
     """Persistent model representing a financial account."""
+
     __tablename__ = "accounts"
     __table_args__ = (
         Index("ix_accounts_parent_account_id", "parent_account_id"),
@@ -57,7 +58,7 @@ class Account(Base):
         notes: str | None = None,
         parent_account_id: str | None = None,
         hidden: bool = False,
-        placeholder: bool = False
+        placeholder: bool = False,
     ):
         """Initialize an account instance.
 

@@ -11,11 +11,12 @@ from sqlalchemy import create_engine
 from sdd_cash_manager import database
 from sdd_cash_manager.models.base import Base
 
-logger = logging.getLogger(__name__) # Initialize logger
+logger = logging.getLogger(__name__)  # Initialize logger
 
 # --- Fixture to patch global SQLAlchemy objects ---
 
-@pytest.fixture(autouse=True) # autouse=True makes this fixture run for every test in this file
+
+@pytest.fixture(autouse=True)  # autouse=True makes this fixture run for every test in this file
 def patch_database_globals():
     """
     Patches global SQLAlchemy objects in database.py for testing purposes.
@@ -69,7 +70,9 @@ def patch_database_globals():
     database.DATABASE_URL = original_DATABASE_URL
     Base.metadata = original_Base_metadata
 
+
 # --- Test Cases ---
+
 
 def test_get_db_yields_session(patch_database_globals):
     """
@@ -92,6 +95,7 @@ def test_get_db_yields_session(patch_database_globals):
     # was called exactly once to create the session.
     mock_session_factory.assert_called_once()
 
+
 def test_get_db_closes_session(patch_database_globals):
     """
     Tests that the database session yielded by `get_db` is properly closed
@@ -113,6 +117,7 @@ def test_get_db_closes_session(patch_database_globals):
 
     # Assert that the `close` method on the mock session instance was called exactly once.
     mock_session_instance.close.assert_called_once()
+
 
 def test_create_tables_calls_metadata_create_all(patch_database_globals):
     """

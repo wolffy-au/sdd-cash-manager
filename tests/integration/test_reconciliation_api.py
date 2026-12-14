@@ -17,10 +17,12 @@ from sdd_cash_manager.models.reconciliation import ReconciliationViewEntry  # Im
 # Mock data
 TEST_ACCOUNT_ID = "a1b2c3d4-e5f6-7890-1234-567890abcdef"
 
+
 def build_mock_db_session() -> Session:
     mock_session = MagicMock(spec=Session)
     mock_session.query.return_value.filter.return_value.all.return_value = []
     return mock_session
+
 
 @pytest.fixture(autouse=True)
 def override_get_db(mock_db_session):
@@ -31,13 +33,16 @@ def override_get_db(mock_db_session):
     yield
     app.dependency_overrides.pop(get_db, None)
 
+
 @pytest.fixture
 def mock_db_session() -> Session:
     return build_mock_db_session()
 
+
 client = TestClient(app)
 
 # --- Integration Tests for Reconciliation API Endpoint ---
+
 
 def test_get_reconciliation_view_success(mock_db_session):
     mock_entries = [
@@ -49,7 +54,7 @@ def test_get_reconciliation_view_success(mock_db_session):
             description="Manual balance adjustment",
             is_adjustment=True,
             reconciled_status=ReconciliationStatus.PENDING_RECONCILIATION.value,
-            original_transaction_id=uuid.uuid4(), # Mock transaction ID
+            original_transaction_id=uuid.uuid4(),  # Mock transaction ID
         ),
         ReconciliationViewEntry(
             entry_id=uuid.uuid4(),
@@ -63,9 +68,7 @@ def test_get_reconciliation_view_success(mock_db_session):
         ),
     ]
 
-    with patch(
-        "sdd_cash_manager.api.v1.endpoints.reconciliation.ReconciliationService"
-    ) as MockReconciliationService:
+    with patch("sdd_cash_manager.api.v1.endpoints.reconciliation.ReconciliationService") as MockReconciliationService:
         mock_service = MagicMock()
         mock_service.get_reconciliation_entries_for_account.return_value = mock_entries
         MockReconciliationService.return_value = mock_service
@@ -91,10 +94,9 @@ def test_get_reconciliation_view_success(mock_db_session):
         MockReconciliationService.assert_called_once_with(mock_db_session)
         mock_service.get_reconciliation_entries_for_account.assert_called_once_with(UUID(TEST_ACCOUNT_ID))
 
+
 def test_get_reconciliation_view_no_entries(mock_db_session):
-    with patch(
-        "sdd_cash_manager.api.v1.endpoints.reconciliation.ReconciliationService"
-    ) as MockReconciliationService:
+    with patch("sdd_cash_manager.api.v1.endpoints.reconciliation.ReconciliationService") as MockReconciliationService:
         mock_service = MagicMock()
         mock_service.get_reconciliation_entries_for_account.return_value = []
         MockReconciliationService.return_value = mock_service
@@ -106,10 +108,9 @@ def test_get_reconciliation_view_no_entries(mock_db_session):
         MockReconciliationService.assert_called_once_with(mock_db_session)
         mock_service.get_reconciliation_entries_for_account.assert_called_once_with(UUID(TEST_ACCOUNT_ID))
 
+
 def test_get_reconciliation_view_server_error(mock_db_session):
-    with patch(
-        "sdd_cash_manager.api.v1.endpoints.reconciliation.ReconciliationService"
-    ) as MockReconciliationService:
+    with patch("sdd_cash_manager.api.v1.endpoints.reconciliation.ReconciliationService") as MockReconciliationService:
         mock_service = MagicMock()
         mock_service.get_reconciliation_entries_for_account.side_effect = Exception("Database connection error")
         MockReconciliationService.return_value = mock_service

@@ -62,7 +62,9 @@ def seeded_account(override_get_db: Session) -> str:
     return account.id
 
 
-def test_adjustment_creates_reconciliation_entry(adjustment_client: TestClient, override_get_db: Session, seeded_account: str) -> None:
+def test_adjustment_creates_reconciliation_entry(
+    adjustment_client: TestClient, override_get_db: Session, seeded_account: str
+) -> None:
     payload = {
         "target_balance": "1200.00",
         "effective_date": "2026-04-01",
@@ -87,9 +89,7 @@ def test_adjustment_creates_reconciliation_entry(adjustment_client: TestClient, 
     assert manual_adjustment.created_transaction_id is not None
 
     transactions = (
-        override_get_db.query(AdjustmentTransaction)
-        .filter(AdjustmentTransaction.account_id == seeded_account)
-        .all()
+        override_get_db.query(AdjustmentTransaction).filter(AdjustmentTransaction.account_id == seeded_account).all()
     )
     assert len(transactions) == 1
 
@@ -104,7 +104,9 @@ def test_adjustment_creates_reconciliation_entry(adjustment_client: TestClient, 
     assert entry["amount"] == transaction_amount
 
 
-def test_zero_difference_adjustment_tracks_manual_entry(adjustment_client: TestClient, override_get_db: Session, seeded_account: str) -> None:
+def test_zero_difference_adjustment_tracks_manual_entry(
+    adjustment_client: TestClient, override_get_db: Session, seeded_account: str
+) -> None:
     payload = {
         "target_balance": "0.00",
         "effective_date": "2026-03-15",

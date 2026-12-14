@@ -24,6 +24,5 @@ def assert_validation_error(response: Response, missing_fields: Iterable[str]) -
     detail = response.json().get("detail", [])
     flattened = {entry.get("loc", [None])[-1] for entry in detail if isinstance(entry, dict)}
     assert set(missing_fields).issubset(flattened), (
-        "Validation error missing expected fields:"
-        f" expected={set(missing_fields)} actual={flattened}"
+        f"Validation error missing expected fields: expected={set(missing_fields)} actual={flattened}"
     )

@@ -86,9 +86,7 @@ async def test_balance_endpoint_reflects_adjustments(
     )
     assert_status(post_resp, 200)
 
-    get_resp = await api_client.get(
-        f"/accounts/{target_account['id']}", headers=authenticated_headers
-    )
+    get_resp = await api_client.get(f"/accounts/{target_account['id']}", headers=authenticated_headers)
     assert_status(get_resp, 200)
     account_body = get_resp.json()
     updated_balance = Decimal(str(account_body["available_balance"]))
@@ -121,7 +119,9 @@ async def test_record_transaction_updates_both_accounts(
     response = await api_client.post("/transactions/", json=payload, headers=authenticated_headers)
     assert_status(response, 201)
     body = response.json()
-    assert_payload_keys(body, {"transaction_id", "amount", "entries", "processing_status", "reconciliation_status", "notes"})
+    assert_payload_keys(
+        body, {"transaction_id", "amount", "entries", "processing_status", "reconciliation_status", "notes"}
+    )
     assert Decimal(str(body["amount"])) == amount
     assert body["processing_status"] == "Posted"
     assert body["reconciliation_status"] == "Pending Reconciliation"
@@ -267,7 +267,9 @@ async def test_unreconciled_transactions_endpoint_filters_by_cutoff_and_status(
         "statement_date": today.isoformat(),
         "ending_balance": "0.00",
     }
-    session_resp = await api_client.post("/reconciliation/sessions", json=session_payload, headers=authenticated_headers)
+    session_resp = await api_client.post(
+        "/reconciliation/sessions", json=session_payload, headers=authenticated_headers
+    )
     assert_status(session_resp, 200)
 
     unreconciled_resp = await api_client.get("/reconciliation/sessions/unreconciled", headers=authenticated_headers)
@@ -324,7 +326,9 @@ async def test_reconcile_window_difference_insight(
         "statement_date": today.isoformat(),
         "ending_balance": "70.00",
     }
-    session_resp = await api_client.post("/reconciliation/sessions", json=session_payload, headers=authenticated_headers)
+    session_resp = await api_client.post(
+        "/reconciliation/sessions", json=session_payload, headers=authenticated_headers
+    )
     assert_status(session_resp, 200)
     session_body = session_resp.json()
 

@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 
 ACCOUNTS_ID_FOREIGN_KEY = "accounts.id"
 
+
 def _current_utc_time() -> datetime:
     """Return the current UTC time with timezone awareness."""
     return datetime.now(timezone.utc)
@@ -37,21 +38,17 @@ def _coerce_decimal_value(value: Any, *, allow_none: bool = False) -> Decimal:
     return Decimal(value)
 
 
-
 class Entry(Base):
     """SQLAlchemy model for a double-entry ledger row used by transactions."""
+
     __tablename__ = "entries"
 
-    id: Mapped[str] = mapped_column(
-        String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     transaction_id: Mapped[str] = mapped_column(ForeignKey("transactions.id"))
     account_id: Mapped[str] = mapped_column(ForeignKey(ACCOUNTS_ID_FOREIGN_KEY))
-    debit_amount: Mapped[Decimal] = mapped_column(
-        nullable=False, default=Decimal(0.0))
-    credit_amount: Mapped[Decimal] = mapped_column(
-        nullable=False, default=Decimal(0.0))
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_current_utc_time)
+    debit_amount: Mapped[Decimal] = mapped_column(nullable=False, default=Decimal(0.0))
+    credit_amount: Mapped[Decimal] = mapped_column(nullable=False, default=Decimal(0.0))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_current_utc_time)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     def __init__(self, **kwargs: Any):
@@ -72,20 +69,17 @@ class Entry(Base):
     # Relationships
     transaction: Mapped["Transaction"] = relationship(back_populates="entries")
     # Use string literal for forward reference
-    account: Mapped["Account"] = relationship(
-        "Account", back_populates="entries")
+    account: Mapped["Account"] = relationship("Account", back_populates="entries")
 
 
 class Transaction(Base):
     """SQLAlchemy model for an account transaction."""
+
     __tablename__ = "transactions"
 
-    id: Mapped[str] = mapped_column(
-        String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    effective_date: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False)
-    booking_date: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False)
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    effective_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    booking_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     description: Mapped[str] = mapped_column(String(255), nullable=False)
     # The amount of the transaction.
     amount: Mapped[Decimal] = mapped_column(nullable=False)
@@ -93,13 +87,12 @@ class Transaction(Base):
     credit_account_id: Mapped[str] = mapped_column(ForeignKey(ACCOUNTS_ID_FOREIGN_KEY))
     # e.g., "Manual Adjustment", "Payment"
     action_type: Mapped[str] = mapped_column(String(50), nullable=False)
-    processing_status: Mapped[ProcessingStatus] = mapped_column(
-        String(50), default=ProcessingStatus.PENDING)
+    processing_status: Mapped[ProcessingStatus] = mapped_column(String(50), default=ProcessingStatus.PENDING)
     reconciliation_status: Mapped[ReconciliationStatus] = mapped_column(
-        String(50), default=ReconciliationStatus.PENDING_RECONCILIATION)
+        String(50), default=ReconciliationStatus.PENDING_RECONCILIATION
+    )
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_current_utc_time)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_current_utc_time)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=_current_utc_time,
@@ -107,12 +100,13 @@ class Transaction(Base):
     )
 
     # Relationships
-    entries: Mapped[List["Entry"]] = relationship(
-        back_populates="transaction", cascade="all, delete-orphan")
-    debit_account: Mapped["Account"] = relationship("Account", foreign_keys=[
-                                                    debit_account_id], post_update=True)  # Explicit foreign_keys, string literal
-    credit_account: Mapped["Account"] = relationship("Account", foreign_keys=[
-                                                     credit_account_id], post_update=True)  # Explicit foreign_keys, string literal
+    entries: Mapped[List["Entry"]] = relationship(back_populates="transaction", cascade="all, delete-orphan")
+    debit_account: Mapped["Account"] = relationship(
+        "Account", foreign_keys=[debit_account_id], post_update=True
+    )  # Explicit foreign_keys, string literal
+    credit_account: Mapped["Account"] = relationship(
+        "Account", foreign_keys=[credit_account_id], post_update=True
+    )  # Explicit foreign_keys, string literal
     reconciliation_sessions: Mapped[List["ReconciliationSession"]] = relationship(
         "ReconciliationSession",
         secondary="reconciliation_session_transactions",
@@ -142,9 +136,7 @@ class Transaction(Base):
         )
 
     def _ensure_required_fields(self, kw: dict[str, Any]) -> None:
-        kw["description"] = self._validate_required_text(
-            kw.get("description"), "Description cannot be empty."
-        )
+        kw["description"] = self._validate_required_text(kw.get("description"), "Description cannot be empty.")
         kw["debit_account_id"] = self._validate_required_text(
             kw.get("debit_account_id"), "Debit account ID cannot be empty."
         )

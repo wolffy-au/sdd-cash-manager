@@ -39,9 +39,7 @@ async def create_manual_balance_adjustment(
     Requires operator-level permission and records the request in the audit trail.
     """
     submitted_by_user_id = current_user.subject or adjustment_data.submitted_by_user_id
-    adjustment_payload = adjustment_data.model_copy(
-        update={"submitted_by_user_id": submitted_by_user_id}
-    )
+    adjustment_payload = adjustment_data.model_copy(update={"submitted_by_user_id": submitted_by_user_id})
 
     logger.info(
         "Received manual adjustment for account %s (requested by %s) to %s",
