@@ -22,12 +22,13 @@ from sdd_cash_manager.models.transaction import Transaction
 class IneligibleTransactionError(ValueError):
     """Raised when a selection includes a transaction that cannot be reconciled."""
 
-    def __init__(self, transaction_ids: list[str]):
-        self.transaction_ids = transaction_ids
+    def __init__(self, ineligible: list[tuple[str, str]]):
+        self.transaction_ids = [transaction_id for transaction_id, _ in ineligible]
+        details = ", ".join(f"{transaction_id} ({status})" for transaction_id, status in ineligible)
         super().__init__(
             "Transaction(s) "
-            f"{', '.join(transaction_ids)} have a FAILED processing_status and cannot be "
-            "reconciled until they are retried or corrected."
+            f"{details} have an ineligible processing_status and cannot be "
+            "reconciled until they are retried, corrected, or otherwise resolved."
         )
 
 
@@ -155,11 +156,16 @@ class ReconciliationService:
             raise ValueError(f"ReconciliationSession {reconciliation_session_id} not found")
 
         transactions = session.query(Transaction).filter(Transaction.id.in_(transaction_ids)).all()
-        ineligible_ids = [
-            str(txn.id) for txn in transactions if txn.processing_status not in self._ELIGIBLE_PROCESSING_STATUSES
+        ineligible = [
+            (
+                str(txn.id),
+                txn.processing_status.value if hasattr(txn.processing_status, "value") else str(txn.processing_status),
+            )
+            for txn in transactions
+            if txn.processing_status not in self._ELIGIBLE_PROCESSING_STATUSES
         ]
-        if ineligible_ids:
-            raise IneligibleTransactionError(ineligible_ids)
+        if ineligible:
+            raise IneligibleTransactionError(ineligible)
 
         for transaction in transactions:
             if transaction not in session_obj.transactions:
@@ -192,13 +198,7 @@ class ReconciliationService:
         cutoff_date: date | None = None,
     ) -> list[Transaction]:
         stmt = select(Transaction).where(
-            Transaction.processing_status.in_(
-                [
-                    ProcessingStatus.PENDING,
-                    ProcessingStatus.COMPLETED,
-                    ProcessingStatus.POSTED,
-                ]
-            ),
+            Transaction.processing_status.in_(self._ELIGIBLE_PROCESSING_STATUSES),
             Transaction.reconciliation_status.in_(
                 [
                     ReconciliationStatus.UNCLEARED,
