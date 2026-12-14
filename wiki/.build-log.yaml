@@ -42,7 +42,7 @@ topics:
   accounts:
     title: Account Management
     page: wiki/accounts.md
-    built: '2026-12-12'
+    built: '2026-12-14'
     sources:
       files:
         docs/data-model.md:
@@ -55,8 +55,8 @@ topics:
           sha256: 3a0d62ab3d43886ce67c78a084c9bfa68588dccbfb68ce73992e22f691d4ae7a
           lines: 64
         specs/001-account-management/contracts/public_api.md:
-          sha256: 56f068a05d6857f865ecc6bca058391e4d53eb53f91d6cfa4fc0c1bd49df7a42
-          lines: 113
+          sha256: 7a127d967eb58c2a4176bc18f13264cd46d070ff172fe06f019957bbb2b6ce8b
+          lines: 118
         specs/001-account-management/data-model.md:
           sha256: da92e0722f29cae8978ed4a8a86de851610b542df58cb5dd46e57599c1e8bbeb
           lines: 87

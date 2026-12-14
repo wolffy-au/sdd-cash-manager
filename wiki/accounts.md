@@ -1,6 +1,6 @@
 ---
 title: Account Management
-generated: 2026-12-12
+generated: 2026-12-14
 generator: claude-sonnet-5
 sources:
   - specs/001-account-management/spec.md
@@ -74,7 +74,10 @@ Model, §Data Model Assumptions & Relationships Summary).
 The account endpoints are `POST /accounts/`, `GET /accounts/` (with `search_term`, `hidden`, `placeholder`
 filters), `GET`, `PUT` and `DELETE /accounts/{account_id}`, and `POST /accounts/{account_id}/adjust_balance`
 (`specs/001-account-management/contracts/public_api.md` §Endpoints). The available balance can't be set through `PUT`; balance changes go
-through transactions (§4. Update Account). Errors map to 400, 401, 403, 404 and 500 (§Error Handling).
+through transactions (§4. Update Account). Errors map to 401, 403, 404 and 500, plus two distinct client-error
+codes: 400 for service-level rejections (e.g. a missing/invalid parent account reference) and 422 for payloads
+that fail field-level validation — disallowed characters, unsupported currencies — which is FastAPI's default for
+schema validation and is not converted to 400 (§Error Handling).
 
 The quickstart lists a separate `GET /accounts/search?name=…` route (`specs/001-account-management/quickstart.md` §API Endpoints), while the
 contract puts search on `GET /accounts/` via `search_term`.
