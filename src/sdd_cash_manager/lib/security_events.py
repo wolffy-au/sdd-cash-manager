@@ -36,7 +36,9 @@ class SecurityEvent(str, Enum):
     CONCURRENCY_VIOLATION = "CONCURRENCY_VIOLATION"
     TRANSACTION_CREATED = "TRANSACTION_CREATED"
     QUICKFILL_APPROVED = "QUICKFILL_APPROVED"
+    QUICKFILL_DISCARDED = "QUICKFILL_DISCARDED"
     DUPLICATE_MERGED = "DUPLICATE_MERGED"
+    DUPLICATE_DISMISSED = "DUPLICATE_DISMISSED"
     ACCOUNT_MERGED = "ACCOUNT_MERGED"
 
 
@@ -151,6 +153,57 @@ def log_quickfill_template_approved(
         f"QuickFill template {template_id} approved",
         user_id=approved_by,
         account_id=transfer_from,
+        metadata=event_metadata,
+    )
+
+
+def log_quickfill_template_discarded(
+    template_id: str,
+    discarded_by: str | None,
+    action: str,
+    currency: str,
+    transfer_from: str,
+    transfer_to: str,
+    metadata: dict[str, Any] | None = None,
+) -> None:
+    """Log QuickFill discards so a suggestion's rejection is auditable."""
+    event_metadata: dict[str, Any] = {
+        "template_id": template_id,
+        "transfer_from": transfer_from,
+        "transfer_to": transfer_to,
+        "action": action,
+        "currency": currency,
+    }
+    if metadata:
+        event_metadata.update(metadata)
+
+    log_security_event(
+        SecurityEvent.QUICKFILL_DISCARDED,
+        f"QuickFill template {template_id} discarded",
+        user_id=discarded_by,
+        account_id=transfer_from,
+        metadata=event_metadata,
+    )
+
+
+def log_duplicate_candidate_dismissed(
+    candidate_id: str,
+    account_scope: str,
+    dismissed_by: str | None = None,
+    metadata: dict[str, Any] | None = None,
+) -> None:
+    """Log a manual decision not to merge a duplicate candidate."""
+    event_metadata: dict[str, Any] = {
+        "candidate_id": candidate_id,
+        "scope": account_scope,
+    }
+    if metadata:
+        event_metadata.update(metadata)
+
+    log_security_event(
+        SecurityEvent.DUPLICATE_DISMISSED,
+        f"Duplicate candidate {candidate_id} dismissed",
+        user_id=dismissed_by,
         metadata=event_metadata,
     )
 

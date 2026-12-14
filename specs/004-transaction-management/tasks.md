@@ -97,3 +97,9 @@ description: "Task list for implementing transaction management"
 2. Deliver US1 first (MVP) and validate via its independent test before enabling QuickFill and duplicates.  
 3. Complete US2 and US3 sequentially or in parallel, each with its own tests and API checks.  
 4. Polish docs/test run in Phase 6 to confirm everything matches the quickstart.
+
+---
+
+## Phase 7: Convergence
+
+- [x] T022 Add discard/reject endpoints and service methods for QuickFill templates and duplicate candidates (e.g. `POST /quickfill/templates/{template_id}/discard`, `POST /duplicates/{candidate_id}/dismiss`) so admins can decline a suggestion, not only approve/merge it, per FR-006 (partial)

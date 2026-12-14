@@ -80,6 +80,82 @@ async def test_quickfill_suggestion_and_approval_workflow(
 
 
 @pytest.mark.asyncio
+async def test_quickfill_discard_removes_template_from_suggestions(
+    api_client: AsyncClient,
+    authenticated_headers: dict[str, str],
+    seeded_accounts: dict[str, dict[str, object]],
+) -> None:
+    """Discarding a QuickFill template stops it from surfacing, even with include_unapproved."""
+    source_account = seeded_accounts["visible"]
+    target_account = seeded_accounts["balancing"]
+
+    payload = {
+        "transfer_from": source_account["id"],
+        "transfer_to": target_account["id"],
+        "action": "Transfer",
+        "amount": "33.00",
+        "currency": "USD",
+        "description": "QuickFill discard seed entry",
+        "memo": "discard test",
+        "date": date.today().isoformat(),
+    }
+    txn_response = await api_client.post("/transactions/", json=payload, headers=authenticated_headers)
+    assert_status(txn_response, 201)
+
+    suggestion_response = await api_client.get(
+        "/quickfill/",
+        params={
+            "action": "Transfer",
+            "currency": "USD",
+            "query": "discard",
+            "include_unapproved": True,
+            "limit": 1,
+        },
+        headers=authenticated_headers,
+    )
+    assert_status(suggestion_response, 200)
+    suggestions = suggestion_response.json()
+    assert suggestions, "Expected at least one QuickFill template after seeding history."
+    template_id = suggestions[0]["id"]
+
+    discard_response = await api_client.post(
+        f"/quickfill/templates/{template_id}/discard",
+        headers=authenticated_headers,
+    )
+    assert_status(discard_response, 200)
+    discarded_template = discard_response.json()
+    assert not discarded_template["is_approved"]
+    assert discarded_template["discarded_at"] is not None
+
+    refreshed_suggestions = await api_client.get(
+        "/quickfill/",
+        params={
+            "action": "Transfer",
+            "currency": "USD",
+            "query": "discard",
+            "include_unapproved": True,
+            "limit": 1,
+        },
+        headers=authenticated_headers,
+    )
+    assert_status(refreshed_suggestions, 200)
+    assert refreshed_suggestions.json() == [], "Discarded template must not surface even with include_unapproved."
+
+
+@pytest.mark.asyncio
+async def test_quickfill_discard_missing_template_returns_404(
+    api_client: AsyncClient,
+    authenticated_headers: dict[str, str],
+) -> None:
+    """Discarding a non-existent template returns 404 instead of a server error."""
+    discard_response = await api_client.post(
+        "/quickfill/templates/does-not-exist/discard",
+        headers=authenticated_headers,
+    )
+    assert_status(discard_response, 404)
+
+
+@pytest.mark.asyncio
 async def test_quickfill_submission_updates_balances(
     api_client: AsyncClient,
     authenticated_headers: dict[str, str],

@@ -9,8 +9,10 @@ from sdd_cash_manager.core.config import settings
 from sdd_cash_manager.lib.logging_config import get_logger
 from sdd_cash_manager.lib.security_events import (
     log_critical_application_error,
+    log_duplicate_candidate_dismissed,
     log_duplicate_merge,
     log_quickfill_template_approved,
+    log_quickfill_template_discarded,
 )
 from sdd_cash_manager.lib.utils import quantize_currency
 from sdd_cash_manager.models.account import Account
@@ -557,6 +559,7 @@ class TransactionService:
                     QuickFillTemplate.action == normalized_action,
                     QuickFillTemplate.currency == normalized_currency,
                     QuickFillTemplate.last_used_at >= recent_cutoff,
+                    QuickFillTemplate.discarded_at.is_(None),
                 )
             )
             if not include_unapproved:
@@ -601,6 +604,7 @@ class TransactionService:
                 raise ValueError("QuickFill template not found.")
 
             template.is_approved = True
+            template.discarded_at = None
             approved_at = datetime.now(timezone.utc)
             template.approved_at = approved_at
             template.last_used_at = template.last_used_at or approved_at
@@ -628,6 +632,42 @@ class TransactionService:
                 f"Failed to approve QuickFill template {template_id}: {exc}", metadata={"service": "TransactionService"}
             )
             raise RuntimeError("Failed to approve QuickFill template due to unexpected error.") from exc
+        finally:
+            if should_close and session is not None:
+                session.close()
+
+    def discard_quickfill_template(self, template_id: str, discarded_by: str | None = None) -> QuickFillTemplate:
+        """Mark a QuickFill template as discarded so it stops surfacing, and emit an audit event."""
+        if not self._use_db:
+            raise RuntimeError("QuickFill discard requires an active database session.")
+
+        session, should_close = self._acquire_session()
+        try:
+            template = session.get(QuickFillTemplate, template_id)
+            if template is None:
+                raise ValueError("QuickFill template not found.")
+
+            template.is_approved = False
+            template.discarded_at = datetime.now(timezone.utc)
+            session.flush()
+            session.commit()
+            session.refresh(template)
+            log_quickfill_template_discarded(
+                template_id=template.id,
+                discarded_by=discarded_by,
+                action=template.action,
+                currency=template.currency,
+                transfer_from=template.transfer_from_account_id,
+                transfer_to=template.transfer_to_account_id,
+            )
+            return template
+        except ValueError:
+            raise
+        except Exception as exc:
+            log_critical_application_error(
+                f"Failed to discard QuickFill template {template_id}: {exc}", metadata={"service": "TransactionService"}
+            )
+            raise RuntimeError("Failed to discard QuickFill template due to unexpected error.") from exc
         finally:
             if should_close and session is not None:
                 session.close()
@@ -730,7 +770,11 @@ class TransactionService:
 
             result_stmt = (
                 select(DuplicateCandidate)
-                .where(DuplicateCandidate.account_id == account_id, DuplicateCandidate.scope == scope)
+                .where(
+                    DuplicateCandidate.account_id == account_id,
+                    DuplicateCandidate.scope == scope,
+                    DuplicateCandidate.status != "dismissed",
+                )
                 .order_by(DuplicateCandidate.confidence.desc(), DuplicateCandidate.updated_at.desc())
                 .limit(limit)
             )
@@ -872,6 +916,45 @@ class TransactionService:
                 metadata={"service": "TransactionService", "candidate_id": candidate_id},
             )
             raise RuntimeError("Failed to merge duplicate candidate due to unexpected error.") from exc
+        finally:
+            if should_close and session is not None:
+                session.close()
+
+    def dismiss_duplicate_candidate(self, candidate_id: str, *, dismissed_by: str | None = None) -> DuplicateCandidate:
+        """Mark a duplicate candidate as reviewed and declined, without touching its transactions."""
+        if not self._use_db:
+            raise RuntimeError("Duplicate dismissal requires a database session.")
+
+        session, should_close = self._acquire_session()
+        try:
+            candidate = session.get(DuplicateCandidate, candidate_id)
+            if not candidate:
+                raise ValueError(f"Duplicate candidate {candidate_id} not found.")
+
+            if candidate.status == "merged":
+                raise ValueError(f"Duplicate candidate {candidate_id} has already been merged.")
+
+            candidate.status = "dismissed"
+            candidate.touch()
+            session.flush()
+            session.commit()
+            session.refresh(candidate)
+
+            log_duplicate_candidate_dismissed(
+                candidate.id,
+                candidate.scope,
+                dismissed_by=dismissed_by,
+            )
+
+            return candidate
+        except (ValueError, RuntimeError):
+            raise
+        except Exception as exc:
+            log_critical_application_error(
+                f"Failed to dismiss duplicate candidate {candidate_id}: {exc}",
+                metadata={"service": "TransactionService", "candidate_id": candidate_id},
+            )
+            raise RuntimeError("Failed to dismiss duplicate candidate due to unexpected error.") from exc
         finally:
             if should_close and session is not None:
                 session.close()

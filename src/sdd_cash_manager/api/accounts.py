@@ -360,6 +360,7 @@ def _quickfill_template_response_from_model(template: QuickFillTemplate) -> Quic
         last_used_at=template.last_used_at,
         is_approved=template.is_approved,
         approved_at=template.approved_at,
+        discarded_at=getattr(template, "discarded_at", None),
     )
 
 
@@ -1002,6 +1003,32 @@ def merge_duplicate_candidate(
 
 
 @router.post(
+    "/duplicates/{candidate_id}/dismiss",
+    responses={
+        400: {"description": "Invalid candidate or already merged."},
+        401: {"description": "Authentication required."},
+        404: {"description": "Duplicate candidate not found."},
+    },
+)
+def dismiss_duplicate_candidate(
+    candidate_id: str,
+    transaction_service: TransactionService = transaction_service_dependency,
+    _current_user: TokenPayload = _operator_dependency,
+) -> DuplicateCandidateResponse:
+    """Decline a duplicate candidate so it stops surfacing for consolidation."""
+    current_user = _resolve_current_user(_current_user)
+    try:
+        candidate = transaction_service.dismiss_duplicate_candidate(
+            candidate_id,
+            dismissed_by=current_user.subject,
+        )
+        return _duplicate_candidate_to_response(candidate)
+    except ValueError as exc:
+        status_code = 404 if "not found" in str(exc) else 400
+        raise HTTPException(status_code=status_code, detail=str(exc)) from exc
+
+
+@router.post(
     "/merge",
     responses={
         400: {"description": "Invalid merge plan or depth violation."},
@@ -1101,6 +1128,36 @@ def approve_quickfill_template(
     except RuntimeError as exc:
         logger.exception("Failed to approve QuickFill template")
         raise HTTPException(status_code=500, detail="Unable to approve QuickFill template at this time.") from exc
+
+
+@quickfill_router.post(
+    "/templates/{template_id}/discard",
+    responses={
+        400: {"description": "Invalid template identifier."},
+        401: {"description": "Authentication required."},
+        404: {"description": "QuickFill template not found."},
+        500: {"description": "Discard workflow failed."},
+    },
+)
+def discard_quickfill_template(
+    template_id: str,
+    transaction_service: TransactionService = transaction_service_dependency,
+    _current_user: TokenPayload = _admin_dependency,
+) -> QuickFillTemplateResponse:
+    """Discard a QuickFill template so it stops surfacing as a suggestion."""
+    current_user = _resolve_current_user(_current_user)
+    try:
+        template = transaction_service.discard_quickfill_template(
+            template_id,
+            discarded_by=current_user.subject,
+        )
+        logger.info("QuickFill template discard recorded via API")
+        return _quickfill_template_response_from_model(template)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        logger.exception("Failed to discard QuickFill template")
+        raise HTTPException(status_code=500, detail="Unable to discard QuickFill template at this time.") from exc
 
 
 # --- Mount the routers ---
