@@ -6,7 +6,7 @@ import uuid
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import JSON, Date, DateTime, ForeignKey, Numeric, String
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, Numeric, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from sdd_cash_manager.models.account import Account
@@ -23,6 +23,9 @@ class DuplicateCandidate(Base):
     """Represents a detected set of duplicate ledger entries for review."""
 
     __tablename__ = "duplicate_candidates"
+    __table_args__ = (
+        UniqueConstraint("account_id", "scope", "amount", "date", "description", name="uq_duplicate_candidate_group"),
+    )
 
     id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     account_id: Mapped[str] = mapped_column(ForeignKey(ACCOUNTS_ID_FOREIGN_KEY), nullable=False)

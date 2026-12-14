@@ -6,10 +6,12 @@ from unittest.mock import MagicMock
 
 import pytest
 from sqlalchemy import create_engine, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from sdd_cash_manager.models.account import Account
 from sdd_cash_manager.models.base import Base
+from sdd_cash_manager.models.duplicate_candidate import DuplicateCandidate
 from sdd_cash_manager.models.enums import AccountingCategory, ProcessingStatus, ReconciliationStatus
 from sdd_cash_manager.models.quickfill_template import QuickFillTemplate
 from sdd_cash_manager.models.transaction import Entry, Transaction
@@ -697,3 +699,89 @@ def test_quickfill_history_increments_and_can_be_approved(transaction_service, d
     assert approved_template.is_approved
     assert approved_template.approved_at is not None
     assert approved_template.confidence_score > Decimal("0")
+
+
+def _seed_duplicate_pair(transaction_service, acc1, acc2):
+    now = datetime.now(timezone.utc)
+    for _ in range(2):
+        transaction_service.create_transaction(
+            effective_date=now,
+            booking_date=now,
+            description="Concurrent duplicate scan entry",
+            amount=Decimal("17.50"),
+            debit_account_id=acc1.id,
+            credit_account_id=acc2.id,
+            action_type="Transfer",
+            currency="USD",
+            notes="dup",
+        )
+
+
+def test_merge_duplicate_candidate_twice_raises_on_second_attempt(transaction_service, setup_accounts):
+    """A candidate already merged must not be merged again, as if two concurrent requests raced."""
+    acc1, acc2, _ = setup_accounts
+    _seed_duplicate_pair(transaction_service, acc1, acc2)
+
+    candidates = transaction_service.scan_duplicate_candidates(account_id=acc1.id, scope="account")
+    assert candidates, "Expected a duplicate candidate to be detected."
+    candidate_id = candidates[0].id
+
+    transaction_service.merge_duplicate_candidate(candidate_id, merged_by="first-request")
+
+    with pytest.raises(ValueError, match="already"):
+        transaction_service.merge_duplicate_candidate(candidate_id, merged_by="second-request")
+
+
+def test_dismiss_duplicate_candidate_after_merge_raises(transaction_service, setup_accounts):
+    """Dismissing a candidate a concurrent request already merged must fail, not silently overwrite status."""
+    acc1, acc2, _ = setup_accounts
+    _seed_duplicate_pair(transaction_service, acc1, acc2)
+
+    candidates = transaction_service.scan_duplicate_candidates(account_id=acc1.id, scope="account")
+    candidate_id = candidates[0].id
+
+    transaction_service.merge_duplicate_candidate(candidate_id, merged_by="merger")
+
+    with pytest.raises(ValueError, match="already been merged"):
+        transaction_service.dismiss_duplicate_candidate(candidate_id, dismissed_by="latecomer")
+
+
+def test_duplicate_candidate_group_unique_constraint(db_session, setup_accounts):
+    """Two candidates for the same account/scope/amount/date/description must not both persist.
+
+    This is the DB-level guard behind the scan's retry-or-abort handling: if two concurrent
+    scans both try to insert a new candidate for the same group, the second insert must fail
+    with an IntegrityError rather than silently duplicating the group.
+    """
+    acc1, _, _ = setup_accounts
+    today = datetime.now(timezone.utc).date()
+
+    first = DuplicateCandidate(
+        account_id=acc1.id,
+        scope="account",
+        matching_transaction_ids=["a", "b"],
+        amount=Decimal("17.50"),
+        date=today,
+        description="Concurrent group",
+        confidence=Decimal("1.0"),
+        recommended_action="merge",
+        status="review",
+    )
+    db_session.add(first)
+    db_session.commit()
+
+    second = DuplicateCandidate(
+        account_id=acc1.id,
+        scope="account",
+        matching_transaction_ids=["c", "d"],
+        amount=Decimal("17.50"),
+        date=today,
+        description="Concurrent group",
+        confidence=Decimal("1.0"),
+        recommended_action="merge",
+        status="review",
+    )
+    db_session.add(second)
+    with pytest.raises(IntegrityError):
+        db_session.commit()
+    db_session.rollback()
