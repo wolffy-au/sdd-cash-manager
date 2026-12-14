@@ -58,10 +58,9 @@ class AppSettings:
     )
     database_echo: bool = field(default_factory=lambda: _coerce_bool("SDD_CASH_MANAGER_DATABASE_ECHO", False))
     log_level: str = field(default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_LOG_LEVEL", "INFO"))
-    jwt_secret: str = field(
-        default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_JWT_SECRET", "sdd-test-secret-32-bytes-long-tt")
-    )
-    jwt_algorithm: str = field(default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_JWT_ALGORITHM", "HS256"))
+    jwt_algorithm: str = field(default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_JWT_ALGORITHM", "RS256"))
+    jwt_private_key: str = field(default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_JWT_PRIVATE_KEY", ""))
+    jwt_public_key: str = field(default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_JWT_PUBLIC_KEY", ""))
     encryption_key: str = field(
         default_factory=lambda: os.environ.get("SDD_CASH_MANAGER_ENCRYPTION_KEY", "change-me-key")
     )

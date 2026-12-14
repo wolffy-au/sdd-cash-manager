@@ -15,7 +15,7 @@ This document records the end-to-end validation and security controls applied to
 ## Security Guards
 
 - Authentication and RBAC (Roles: `viewer`, `operator`, `admin`) live in `src/sdd_cash_manager/lib/auth.py`. FastAPI endpoints invoke `require_role` so that all CRUD and adjustment operations only succeed when JWT authentication is enabled (`SDD_CASH_MANAGER_SECURITY_ENABLED=true`). The default is `false` to keep the dev/test suites green.
-- JWTs are signed with `SDD_CASH_MANAGER_JWT_SECRET`/`SDD_CASH_MANAGER_JWT_ALGORITHM`, and helper `create_access_token` makes it trivial to generate tokens for integration tests or deploying clients.
+- JWTs are signed with RS256 using an RSA keypair (`SDD_CASH_MANAGER_JWT_PRIVATE_KEY`/`SDD_CASH_MANAGER_JWT_PUBLIC_KEY`, PEM-encoded; an ephemeral per-process keypair is generated when unset), and helper `create_access_token` makes it trivial to generate tokens for integration tests or deploying clients.
 - Endpoints log the calling subject when provided (`logger.info(... user=%s)`) to provide an audit trail.
 - `lib/security_events.py` captures critical operations (adjustments, reconciliations, duplicates) with contextual metadata, pairing with `lib/logging_config.py` so structured logs stay scrubbed and free of control characters or injection vectors (addressing pythonsecurity:S5145 style warnings recorded by SonarCloud).
 

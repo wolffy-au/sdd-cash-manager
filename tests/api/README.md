@@ -8,7 +8,7 @@ needed; it falls back to a real HTTP client against `SDD_CASH_MANAGER_API_URL`
 Follow the quickstart steps documented in `specs/002-add-api-pytests/quickstart.md`:
 
 1. Install project dependencies: `poetry install --all-groups`.
-2. Set `SDD_CASH_MANAGER_SECURITY_ENABLED=true`, `SDD_CASH_MANAGER_JWT_SECRET`, and `SDD_CASH_MANAGER_JWT_ALGORITHM` before running tests.
+2. Set `SDD_CASH_MANAGER_SECURITY_ENABLED=true` before running tests. JWT signing defaults to RS256 with an ephemeral in-process keypair; set `SDD_CASH_MANAGER_JWT_PRIVATE_KEY`/`SDD_CASH_MANAGER_JWT_PUBLIC_KEY` (PEM) if you need stable keys.
 3. Execute `poetry run pytest tests/api` to run the regression suite. Each test seeds deterministic accounts, posts transactions, or verifies validation errors with httpx clients.
 4. For the Reconcile Window flow, run `poetry run pytest tests/api/test_transactions.py::test_reconcile_window_flow -v` to focus on the new endpoints described in `specs/005-add-reconcile-window/contracts/reconcile.yaml`.
 
