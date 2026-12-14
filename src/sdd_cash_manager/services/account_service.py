@@ -397,13 +397,24 @@ class AccountService:
             if should_close and session is not None:
                 session.close()
 
-    def get_account(self, account_id: str, *, session: Session | None = None) -> Account | None:
-        """Return an account by ID when it exists, otherwise None."""
+    def get_account(
+        self, account_id: str, *, session: Session | None = None, for_update: bool = False
+    ) -> Account | None:
+        """Return an account by ID when it exists, otherwise None.
+
+        Pass `for_update=True` to acquire a pessimistic row lock (`SELECT ...
+        FOR UPDATE`) when the caller will read-modify-write the account's
+        balance, matching the locking already used by `update_account`.
+        """
         if not self._use_db:
             return self.accounts.get(account_id)
 
         if session is not None:
             try:
+                if for_update:
+                    return session.execute(
+                        select(Account).filter_by(id=account_id).with_for_update()
+                    ).scalar_one_or_none()
                 return session.get(Account, account_id)
             except Exception as e:
                 log_critical_application_error(
@@ -415,6 +426,10 @@ class AccountService:
 
         active_session, should_close = self._acquire_session()
         try:
+            if for_update:
+                return active_session.execute(
+                    select(Account).filter_by(id=account_id).with_for_update()
+                ).scalar_one_or_none()
             return active_session.get(Account, account_id)
         except Exception as e:
             log_critical_application_error(
