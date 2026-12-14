@@ -15,5 +15,6 @@ const decodeRoles = (token: string): string[] => {
 export const useCurrentRole = (): { roles: string[]; isOperator: boolean } => {
   const token = localStorage.getItem('auth-token');
   const roles = token ? decodeRoles(token) : [];
-  return { roles, isOperator: roles.includes('OPERATOR') || roles.includes('ADMIN') };
+  const normalizedRoles = roles.map((role) => role.toUpperCase());
+  return { roles, isOperator: normalizedRoles.includes('OPERATOR') || normalizedRoles.includes('ADMIN') };
 };

@@ -42,4 +42,12 @@ describe('useCurrentRole', () => {
     const { result } = renderHook(() => useCurrentRole());
     expect(result.current.isOperator).toBe(false);
   });
+
+  /* Role.OPERATOR.value is "operator" (lib/auth.py), so real tokens carry
+     lowercase role strings — not the uppercase literals used above. */
+  test('recognises the lowercase roles the backend actually issues', () => {
+    localStorage.setItem('auth-token', makeToken({ sub: 'user-1', roles: ['operator'] }));
+    const { result } = renderHook(() => useCurrentRole());
+    expect(result.current.isOperator).toBe(true);
+  });
 });

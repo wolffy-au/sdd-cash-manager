@@ -25,6 +25,7 @@ const isOutsideStatementRange = (effectiveDate: string, lastReconcileDate: strin
 const AdjustBalanceDialog: React.FC<Props> = ({ account, onClose }) => {
   const adjustBalance = useAdjustBalance();
   const [targetBalance, setTargetBalance] = useState(account.balance);
+  const [targetBalanceInput, setTargetBalanceInput] = useState(String(account.balance));
   const [effectiveDate, setEffectiveDate] = useState(todayIsoDate());
   const [validationError, setValidationError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<string | null>(null);
@@ -40,7 +41,7 @@ const AdjustBalanceDialog: React.FC<Props> = ({ account, onClose }) => {
   };
 
   const handleSubmit = () => {
-    if (targetBalance < 0 || Number.isNaN(targetBalance)) {
+    if (targetBalanceInput.trim() === '' || targetBalance < 0 || Number.isNaN(targetBalance)) {
       setValidationError('Target balance must be zero or greater');
       return;
     }
@@ -101,8 +102,11 @@ const AdjustBalanceDialog: React.FC<Props> = ({ account, onClose }) => {
             type="number"
             min={0}
             step="0.01"
-            value={targetBalance}
-            onChange={(e) => setTargetBalance(Number(e.target.value))}
+            value={targetBalanceInput}
+            onChange={(e) => {
+              setTargetBalanceInput(e.target.value);
+              setTargetBalance(Number(e.target.value));
+            }}
           />
         </label>
         <label>

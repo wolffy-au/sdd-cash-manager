@@ -48,6 +48,14 @@ describe('AdjustBalanceDialog', () => {
     expect(useAccountsModule.useAdjustBalance().mutate).not.toHaveBeenCalled();
   });
 
+  test('blocks submit when the target balance is cleared to empty', () => {
+    render(<AdjustBalanceDialog account={account} onClose={() => {}} />);
+    fireEvent.change(screen.getByLabelText(/target balance/i), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: /^OK$/i }));
+    expect(screen.getByText(/must be zero or greater/i)).toBeInTheDocument();
+    expect(useAccountsModule.useAdjustBalance().mutate).not.toHaveBeenCalled();
+  });
+
   test('submits the target balance and effective date', () => {
     render(<AdjustBalanceDialog account={account} onClose={() => {}} />);
     fireEvent.change(screen.getByLabelText(/target balance/i), { target: { value: '8500' } });
