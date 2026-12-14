@@ -57,6 +57,10 @@
 
 - Q: How should user roles be differentiated for account management operations (e.g., view, edit, create)? → A: Role-agnostic
 
+### 2026-12-14
+
+- Q: Does RBAC (`viewer`/`operator`/`admin`) apply to account management endpoints, or does the 2026-03-11 "Role-agnostic" answer override it? → A: RBAC applies and is intentional. The 2026-03-11 answer is superseded: standard account CRUD (create/read/update/delete, search) requires `operator` or `admin`; `include_unapproved` on account listing requires `admin` (`src/sdd_cash_manager/api/accounts.py`, `src/sdd_cash_manager/lib/auth.py`). "Role-agnostic" was never implemented and does not reflect the deliberate security posture of the shipped API.
+
 ## Introduction
 
 This specification details the requirements for the Account Management feature of the sdd-cash-manager system. It outlines the functionalities for creating, managing, and reporting on financial accounts, including hierarchical structures and balance adjustments.
