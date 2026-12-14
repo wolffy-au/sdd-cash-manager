@@ -40,6 +40,12 @@ topics:
       - path: specs/003-adjust-balance/**/*.md
       - path: specs/005-add-reconcile-window/**/*.md
 
+  - name: web-workspace
+    title: Web Workspace
+    description: The React/Vite ledger workspace UI — account tree, register and reconcile window (spec 006).
+    sources:
+      - path: specs/006-ui-makeover/**/*.md
+
   - name: development-workflow
     title: Development Workflow and Tooling
     description: Toolchain, testing (including the API suite), gates, agents, branching and releases.
