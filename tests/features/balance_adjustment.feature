@@ -6,7 +6,7 @@ Feature: Manual balance adjustment
   # specs/003-adjust-balance/spec.md FR-001-FR-004, FR-006
 
   Background:
-    Given I am authenticated as a operator user
+    Given I am authenticated with the operator role
     And an account named "Adjustable Checking" with currency "USD", category "Asset" and product type "Checking"
 
   Scenario: Adjusting to a different target balance books a transaction
