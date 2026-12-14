@@ -103,6 +103,16 @@ These tasks verify the Non-Functional Requirements, now dependent on the core se
 - [x] T057 [Accuracy] Define the <0.001% accuracy target and validate it through `tests/api/test_transactions.py::test_reconcile_window_zero_difference_flow` as described in `specs/001-account-management/nfr_verification.md`.
 - [x] T058 [Reliability] Define the >99.9% uptime reliability goal and tie it to the health check/smoke-test guidance in `specs/001-account-management/nfr_verification.md`.
 
+## Phase 9: Convergence
+
+**Purpose**: Close gaps found between `spec.md` and the current codebase during `/speckit-converge` — work previously marked complete that does not actually satisfy its requirement, or spec/code contradictions.
+
+- [ ] T059 [Security] Switch JWT signing from HS256 to RS256 per spec.md's clarification (lines 32, 50, 273): generate an RSA keypair, update `src/sdd_cash_manager/core/config.py` (`jwt_algorithm` default and new public/private key settings) and `src/sdd_cash_manager/lib/auth.py` (`jwt.encode`/`jwt.decode` to use the private/public key respectively), and update all tests/fixtures that mint tokens via `settings.jwt_secret` — per spec.md Security NFR (contradicts)
+- [ ] T060 [Security] Replace the `Fernet`-based cipher in `src/sdd_cash_manager/lib/encryption.py` with AES-256-GCM (`cryptography.hazmat.primitives.ciphers.aead.AESGCM`), reusing the existing SHA-256-derived key from `settings.encryption_key` (already 32 bytes, sufficient for AES-256) with a per-encryption random nonce instead of splitting it through Fernet's AES-128/HMAC halves; preserve the `encrypt`/`decrypt` interface used by `src/sdd_cash_manager/services/account_service.py` (lines 157-176, 308, 368) and add a migration/compat note for already-Fernet-encrypted `notes` values — per spec.md Security NFR (lines 32, 51, 275) (contradicts)
+- [ ] T061 [Accuracy] Implement the spec's `available_balance` formula (`running_balance - pending_transactions + credit_limit`) as a new `AccountService.calculate_available_balance` method, exposed via `GET /accounts/{account_id}/available_balance?pending_transactions=`, with null/negative `credit_limit` defaulting to 0 with a warning log and negative `pending_transactions` rejected as malformed (400). Scoped down from a full schema rewrite: the existing `available_balance` column remains the running/ledger balance every posting mutates directly (unchanged across its ~20 existing call sites), since introducing a true separate running-balance column, pending/cleared status tracking on entries, and migrating all existing call sites and tests was judged too large and risky to do safely in this pass — tracked as follow-up work if literal field semantics are required later — per spec.md FR-004 and Edge Cases (Balance Calculations) (partial)
+- [ ] T062 [Security] Update the spec.md clarification log (2026-03-11 entry) to document RBAC on account management endpoints as the intentional, deliberate choice — not role-agnostic — explaining which operations are role-gated (e.g., `include_unapproved` restricted to `Role.ADMIN` per `src/sdd_cash_manager/api/accounts.py:1067`) and which are not; no code changes required, since `src/sdd_cash_manager/api/accounts.py:458-460` and `src/sdd_cash_manager/lib/auth.py:102-110` already implement the intended behavior — per spec.md clarification (line 58) (contradicts)
+- [ ] T063 [Reliability] Add row-level locking to the balance-mutating paths that currently bypass it: add a locked-fetch variant (or a `for_update: bool` parameter) to `AccountService.get_account` (`src/sdd_cash_manager/services/account_service.py:400-418`) using `with_for_update()` consistent with `update_account` (lines 474-479), switch `TransactionService`'s balance-mutating fetch (`src/sdd_cash_manager/services/transaction_service.py:146-147`) and `AdjustmentService.apply_manual_adjustment`'s fetch (`src/sdd_cash_manager/services/adjustment_service.py:51`) to use it, and add a concurrency test (parallel adjustment/transfer requests against the same account) asserting no lost update — per spec.md Concurrency Control section (lines 249-256) (partial)
+
 ## Dependencies and Ordering
 
 - **Setup Tasks (T001-T004)** must complete before **Foundational Tasks (T005-T007)**.
@@ -113,6 +123,7 @@ These tasks verify the Non-Functional Requirements, now dependent on the core se
 - **Polish Tasks (T030-T041)** depend on the completion of all User Story implementation tasks.
 - **Core Security & Reliability Enhancements (T042-T047)** depend on the completion of Polish Tasks (T030-T041) and are critical prerequisites for NFR Verification.
 - **NFR Verification Tasks (T048-T058)** depend on the completion of all User Story implementation, Polish, and Core Security & Reliability Enhancement tasks.
+- **Convergence Tasks (T059-T063)** depend on the completion of NFR Verification and close gaps surfaced by `/speckit-converge` between `spec.md` and the shipped implementation; T059-T061 and T063 are code changes, T062 is a spec-only documentation update.
 
 ## Parallel Opportunities
 
@@ -131,7 +142,7 @@ These tasks verify the Non-Functional Requirements, now dependent on the core se
 
 ## Summary
 
-- **Total Tasks**: 58
+- **Total Tasks**: 63
 - **Tasks per User Story**:
   - US1: 8 tasks
   - US3: 8 tasks
