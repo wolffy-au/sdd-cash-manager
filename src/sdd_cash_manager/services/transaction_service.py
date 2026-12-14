@@ -149,8 +149,17 @@ class TransactionService:
         account_service = self._ensure_account_service()
         # Lock both rows up front: this call loads the accounts whose
         # `available_balance` _persist_transaction below will read-modify-write.
-        debit_account = account_service.get_account(debit_account_id, session=session, for_update=True)
-        credit_account = account_service.get_account(credit_account_id, session=session, for_update=True)
+        # Always acquire the locks in a fixed (sorted-by-id) order, not the
+        # caller-supplied debit/credit order: two concurrent transfers moving
+        # opposite directions between the same two accounts would otherwise lock
+        # them in reverse order and deadlock under Postgres.
+        locked_accounts: dict[str, Account] = {}
+        for account_id in sorted({debit_account_id, credit_account_id}):
+            account = account_service.get_account(account_id, session=session, for_update=True)
+            if account is not None:
+                locked_accounts[account_id] = account
+        debit_account = locked_accounts.get(debit_account_id)
+        credit_account = locked_accounts.get(credit_account_id)
         if debit_account is None or credit_account is None:
             missing = [
                 identifier
