@@ -85,15 +85,15 @@ topics:
   transactions:
     title: Transaction Management
     page: wiki/transactions.md
-    built: '2026-11-29'
+    built: '2026-12-14'
     sources:
       files:
         specs/004-transaction-management/checklists/requirements.md:
           sha256: 5b13aa7bf607fd677ac16cd4d1b9fb22a4994f38a22d1621939d9e2bb651cb53
           lines: 34
         specs/004-transaction-management/contracts/transaction-management-api.md:
-          sha256: e29395fadd6c620b8f2fda299fe075e6537b47c74bf2224c328cb7dea35789a9
-          lines: 28
+          sha256: 68207312744db5996414dac23eba026c169c8e5ca9977740d2dbc96e057a4cab
+          lines: 36
         specs/004-transaction-management/data-model.md:
           sha256: 093057516b2c3e6903b36170379935541ba80d67546010058eb85d1420c171c6
           lines: 28
@@ -110,8 +110,8 @@ topics:
           sha256: f3aded499f6e90264270bd7723edcdb7f4ddf846e7e664417651455fede61eb5
           lines: 99
         specs/004-transaction-management/tasks.md:
-          sha256: 98cec32102b1f1b87b374a9e0b80f7c5b02424b6a06232aac1cefa33e05f7bf9
-          lines: 99
+          sha256: be1d3202b5a80fb36e59c6962ad2dfaa451e1fa3ad1aa2a1db23a87dcf4dc796
+          lines: 108
       urls: {}
   adjustments-and-reconciliation:
     title: Balance Adjustments and Reconciliation
