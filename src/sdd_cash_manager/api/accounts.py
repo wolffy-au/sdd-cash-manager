@@ -6,8 +6,6 @@ from typing import Annotated, TypedDict, cast
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, condecimal, constr, field_validator
 from sqlalchemy.orm import Session
 
@@ -559,17 +557,6 @@ def health_check():
     print("Health check endpoint hit!")
     return {"status": "ok"}
 
-
-def _handle_request_validation_error(request, exc):
-    return JSONResponse(
-        status_code=400,
-        content={"detail": exc.errors()},
-    )
-
-
-_exception_handler = getattr(router, "add_exception_handler", None)
-if _exception_handler is not None:
-    _exception_handler(RequestValidationError, _handle_request_validation_error)
 
 # --- Account Endpoints ---
 
