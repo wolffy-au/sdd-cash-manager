@@ -13,9 +13,8 @@ Feature: Account management
     Then the response status should be 200
     And the fetched account name should be "Primary Checking"
 
-  # The router-level handler in accounts.py documents 400 for this case, but
-  # FastAPI only honors exception handlers registered on the app, not a
-  # router, so a field_validator ValueError surfaces as FastAPI's default 422.
+  # Field-level validation failures return FastAPI's default 422, not 400
+  # (contracts/public_api.md §Error Handling).
   Scenario: Reject an account name containing disallowed characters
     Given I am authenticated as a operator user
     When I create an account named "Bad;Name" with currency "USD", category "Asset" and product type "Checking"

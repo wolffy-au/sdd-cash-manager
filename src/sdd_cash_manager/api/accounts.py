@@ -565,7 +565,8 @@ def health_check():
     "/",
     status_code=201,
     responses={
-        400: {"description": "Invalid account details or missing/invalid parent account reference."},
+        400: {"description": "Service-level rejection, e.g. a missing/invalid parent account reference."},
+        422: {"description": "Payload failed field validation (e.g. disallowed characters, unsupported currency)."},
         401: {"description": "Authentication required."},
         500: {"description": "Unexpected error while creating the account."},
     },
@@ -743,7 +744,8 @@ def get_account_entries(
 @router.put(
     "/{account_id}",
     responses={
-        400: {"description": "Invalid update payload or missing/invalid parent reference."},
+        400: {"description": "Service-level rejection, e.g. a missing/invalid parent reference."},
+        422: {"description": "Payload failed field validation (e.g. disallowed characters, unsupported currency)."},
         404: {"description": ACCOUNT_NOT_FOUND_DETAIL},
         500: {"description": "Unexpected error while updating the account."},
         401: {"description": "Authentication required."},
