@@ -45,7 +45,8 @@ You can override the defaults by exporting these variables before running the ap
 - `SDD_CASH_MANAGER_DATABASE_URL` – SQLAlchemy URL for the application's database (default: `sqlite:///./sdd_cash_manager.db`).
 - `SDD_CASH_MANAGER_DATABASE_ECHO` – Enable SQLAlchemy logging when debugging (default `false`).
 - `SDD_CASH_MANAGER_LOG_LEVEL` – Default log level consumed by the structured logger (`INFO`, `DEBUG`, etc.).
-- `SDD_CASH_MANAGER_JWT_SECRET` and `SDD_CASH_MANAGER_JWT_ALGORITHM` – Placeholders for the future JWT authentication layer.
+- `SDD_CASH_MANAGER_JWT_ALGORITHM` – JWT signing algorithm (default `RS256`).
+- `SDD_CASH_MANAGER_JWT_PRIVATE_KEY` and `SDD_CASH_MANAGER_JWT_PUBLIC_KEY` – PEM-encoded RSA keypair for signing/verifying tokens. When unset, an ephemeral per-process keypair is generated — fine for a single dev process, but tokens won't verify across restarts or multiple workers, so production deployments MUST set both explicitly.
 - `SDD_CASH_MANAGER_ENCRYPTION_KEY` – Symmetric key used when encrypting sensitive account metadata at rest.
 - `SDD_CASH_MANAGER_SECURITY_ENABLED` – Toggle JWT/RBAC enforcement (`false` by default for local development).
 
@@ -84,7 +85,7 @@ The dedicated API regression suite lives under `tests/api` and exercises the Fas
 
 2. **Set required environment variables**
    - `SDD_CASH_MANAGER_SECURITY_ENABLED=true` (enforces JWT auth during the suite).
-   - `SDD_CASH_MANAGER_JWT_SECRET` and `SDD_CASH_MANAGER_JWT_ALGORITHM=HS256` (match the fixtures’ expectations).
+   - Optionally set `SDD_CASH_MANAGER_JWT_PRIVATE_KEY`/`SDD_CASH_MANAGER_JWT_PUBLIC_KEY` (RS256 PEM keys); the suite otherwise falls back to an ephemeral in-process keypair.
    - Optionally adjust `SDD_CASH_MANAGER_DATABASE_URL` if you want to run against a specific database.
 
 3. **Run the API tests**
