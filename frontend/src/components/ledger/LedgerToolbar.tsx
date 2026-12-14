@@ -94,6 +94,8 @@ const Btn: React.FC<BtnProps> = ({ label, icon, onClick, disabled, active }) => 
     onClick={onClick}
     disabled={disabled}
     title={label}
+    aria-label={label}
+    aria-pressed={active}
   >
     {icon}
     <span>{label}</span>
@@ -148,7 +150,7 @@ type Props =
   | { tabType: 'register' | 'reconciliation' };
 
 const LedgerToolbar: React.FC<Props> = props => (
-  <div className="ledger-toolbar">
+  <div className="ledger-toolbar" role="toolbar" aria-label={props.tabType === 'accounts' ? 'Accounts toolbar' : 'Register toolbar'}>
     {props.tabType === 'accounts'
       ? <AccountsToolbar {...(props as AccountsProps)} />
       : <RegisterToolbar />}
