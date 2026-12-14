@@ -12,7 +12,10 @@ from sdd_cash_manager.schemas.reconciliation_schema import (
     TransactionSummary,
     UnreconciledTransactionsResponse,
 )
-from sdd_cash_manager.services.reconciliation_service import ReconciliationService
+from sdd_cash_manager.services.reconciliation_service import (
+    IneligibleTransactionError,
+    ReconciliationService,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/reconciliation", tags=["reconciliation"])
@@ -81,6 +84,8 @@ async def apply_reconciliation_transactions(
     try:
         _, response_payload = service.add_transactions_to_session(db, session_id, payload.transaction_ids)
         return DifferenceResponse(**response_payload)
+    except IneligibleTransactionError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except Exception as exc:

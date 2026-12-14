@@ -130,3 +130,11 @@ US1   US2   US3
 ### Parallel Team Strategy
 1. Developers A/B can split Schema/Service work per story while Developer C drafts matching integration tests and documentation updates.
 2. Once foundational models (T004–T007) exist, the API/router wires in earnest while tests are authored independently.
+
+---
+
+## Phase 7: Convergence
+
+- [X] T024 Guard `ReconciliationService.add_transactions_to_session` in `src/sdd_cash_manager/services/reconciliation_service.py` so selecting a transaction whose `processing_status` is `FAILED` (or not in the eligible PENDING/COMPLETED/POSTED set) is rejected with a helper message instead of being silently marked CLEARED/RECONCILED, and surface that rejection as a 4xx with the message from `POST /reconciliation/sessions/{session_id}/transactions` in `src/sdd_cash_manager/api/v1/endpoints/reconcile_window.py` per US1/AC2 (missing)
+- [X] T025 Add an integration test to `tests/api/test_transactions.py` that selects a FAILED-processing-status transaction via `POST /reconciliation/sessions/{session_id}/transactions` and asserts the request is rejected with the FAILED-item guidance message, and the transaction's `reconciliation_status` is unchanged, per US1/AC2 (missing)
+- [ ] T026 Reconcile the Security Practices (V) constitution-gate claim in `specs/005-add-reconcile-window/plan.md` ("authenticated access passes through the existing JWT guard") with `src/sdd_cash_manager/api/v1/endpoints/reconcile_window.py`, which defines no auth dependency on any of its three routes: either wire the existing JWT utilities (`src/sdd_cash_manager/lib/auth.py`) into the router or correct the plan's gate description to match the current, intentionally-unauthenticated state per plan: Constitution Check / Security Practices (V) (contradicts)
