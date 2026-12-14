@@ -1,0 +1,5 @@
+# Commits to skip with `git blame --ignore-revs-file .git-blame-ignore-revs`
+# (or `git config blame.ignoreRevsFile .git-blame-ignore-revs`).
+
+# style: apply ruff format
+ddf3f9a940049807ea69911f280cb1c5003eaf70
