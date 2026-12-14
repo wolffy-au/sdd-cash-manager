@@ -8,29 +8,16 @@ import AccountDialog from '../components/ledger/AccountDialog';
 import DeleteConfirmDialog from '../components/ledger/DeleteConfirmDialog';
 import FilterDialog from '../components/ledger/FilterDialog';
 import { useLedgerStore } from '../stores/ledgerStore';
-import { useAccounts, useUpdateAccount } from '../hooks/useAccounts';
+import { useAccountEntries, useAccounts, useUpdateAccount } from '../hooks/useAccounts';
 import { useFilterState } from '../hooks/useFilterState';
 import { filterTree } from '../lib/filterTree';
 import { AccountNode, LedgerRow } from '../types';
 
-/* ── Register rows remain sample data: the Scheduled Transactions / ledger-row
-   API is a separate, not-yet-built feature; see specs/006-ui-makeover/spec.md FR-011. ── */
-const sampleRows: LedgerRow[] = [
-  { id: 'r0',  date: '01/04/2026', num: '',    description: 'Opening Balance',     transfer: 'Equity:Opening Balances', reconciled: 'y', amount: 12000.00, balance: 12000.00 },
-  { id: 'r1',  date: '03/04/2026', num: '',    description: 'Woolworths',           transfer: 'Expenses:Groceries',      reconciled: 'y', amount: -87.45,  balance: 11912.55 },
-  { id: 'r2',  date: '05/04/2026', num: '101', description: 'Council Rates',        transfer: 'Expenses:Utilities',      reconciled: 'y', amount: -456.00, balance: 11456.55 },
-  { id: 'r3',  date: '08/04/2026', num: '',    description: 'Coles',                transfer: 'Expenses:Groceries',      reconciled: 'c', amount: -112.30, balance: 11344.25 },
-  { id: 'r4',  date: '10/04/2026', num: '',    description: 'Salary - Stephan',     transfer: 'Income:Salary',           reconciled: 'c', amount: 4250.00, balance: 15594.25 },
-  { id: 'r5',  date: '12/04/2026', num: '',    description: 'Shell Petrol',         transfer: 'Expenses:Auto:Fuel',      reconciled: 'n', amount: -95.40,  balance: 15498.85 },
-  { id: 'r6',  date: '15/04/2026', num: '',    description: 'Mechanic Invoice',     transfer: 'Expenses:Auto:Repair',    reconciled: 'n', amount: -680.00, balance: 14818.85 },
-  { id: 'r7',  date: '18/04/2026', num: '',    description: 'Restaurant Dinner',    transfer: 'Expenses:Dining',         reconciled: 'n', amount: -95.75,  balance: 14723.10 },
-  { id: 'r8',  date: '20/04/2026', num: '',    description: 'Salary - Stephan',     transfer: 'Income:Salary',           reconciled: 'n', amount: 4250.00, balance: 18973.10 },
-  { id: 'r9',  date: '22/04/2026', num: '',    description: 'Aldi',                 transfer: 'Expenses:Groceries',      reconciled: 'n', amount: -63.20,  balance: 18909.90 },
-  { id: 'r10', date: '25/04/2026', num: '',    description: 'Transfer to Savings',  transfer: 'Assets:Savings',          reconciled: 'n', amount: -2000.00, balance: 16909.90 },
-  { id: 'r11', date: '28/04/2026', num: '',    description: 'Credit Card Payment',  transfer: 'Liabilities:Credit Card', reconciled: 'n', amount: -500.00, balance: 16409.90 },
-];
-
-useLedgerStore.setState({ registerRows: sampleRows });
+/* Stable empty-array references so a query with no data yet doesn't hand back a
+   fresh array identity on every render — that would retrigger any effect keyed
+   on it, looping forever. */
+const EMPTY_TREE: AccountNode[] = [];
+const EMPTY_ROWS: LedgerRow[] = [];
 
 /* ── Helpers ────────────────────────────────────────────────── */
 const findNode = (nodes: AccountNode[], id: string): AccountNode | undefined => {
@@ -73,7 +60,7 @@ const LedgerFeature: React.FC = () => {
     openDeleteDialog,
     closeDeleteDialog
   } = useLedgerStore();
-  const { data: accountTree = [], isLoading, isError, refetch } = useAccounts();
+  const { data: accountTree = EMPTY_TREE, isLoading, isError, refetch } = useAccounts();
   const updateAccount = useUpdateAccount();
   const { filterState, setFilter } = useFilterState();
 
@@ -90,6 +77,21 @@ const LedgerFeature: React.FC = () => {
   );
 
   const canActOnSelected = !!selectedNode && !selectedNode.placeholder;
+
+  const activeRegisterAccountId = activeTab.type === 'register' ? activeTab.id.slice('reg-'.length) : undefined;
+  const {
+    data: entryRows = EMPTY_ROWS,
+    isLoading: entriesLoading,
+    isError: entriesError,
+    refetch: refetchEntries
+  } = useAccountEntries(activeRegisterAccountId);
+
+  /* registerRows stays Zustand-owned ephemeral UI state (FR-004); its content is
+     synced here from the active register tab's React Query result so commands
+     (e.g. selectRow) keep operating on the store as before. */
+  useEffect(() => {
+    useLedgerStore.setState({ registerRows: activeRegisterAccountId ? entryRows : [] });
+  }, [activeRegisterAccountId, entryRows]);
 
   const openRegister = (accountId: string, name: string) => {
     const id = `reg-${accountId}`;
@@ -176,7 +178,18 @@ const LedgerFeature: React.FC = () => {
             )}
             {!isLoading && !isError && activeTab.type === 'register' && (
               <div className="ledger__register-panel ledger__register-panel--full">
-                <Register rows={registerRows} onSelect={commands.selectRow} />
+                {entriesLoading && <div className="ledger__status ledger__status--loading">Loading register…</div>}
+                {entriesError && (
+                  <div className="ledger__status ledger__status--error">
+                    Could not load this account's transactions.{' '}
+                    <button type="button" onClick={() => refetchEntries()}>
+                      Retry
+                    </button>
+                  </div>
+                )}
+                {!entriesLoading && !entriesError && (
+                  <Register rows={registerRows} onSelect={commands.selectRow} />
+                )}
               </div>
             )}
           </>

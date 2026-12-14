@@ -31,6 +31,17 @@ export type AccountCreateRequest = {
 
 export type AccountUpdateRequest = Partial<AccountCreateRequest>;
 
+export type AccountEntryResponse = {
+  id: string;
+  date: string;
+  num: string | null;
+  description: string;
+  transfer: string | null;
+  reconciled: 'y' | 'c' | null;
+  amount: string;
+  balance: string;
+};
+
 const backend = axios.create({
   baseURL: 'http://127.0.0.1:8000',
   timeout: 15_000
@@ -64,4 +75,9 @@ export const updateAccount = async (id: string, payload: AccountUpdateRequest): 
 
 export const deleteAccount = async (id: string): Promise<void> => {
   await backend.delete(`/accounts/${id}`);
+};
+
+export const getAccountEntries = async (id: string): Promise<AccountEntryResponse[]> => {
+  const { data } = await backend.get<AccountEntryResponse[]>(`/accounts/${id}/entries`);
+  return data;
 };
