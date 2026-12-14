@@ -1,7 +1,7 @@
 ---
 title: Architecture Overview
 generated: 2026-12-14
-generator: claude-sonnet-5-5
+generator: claude-sonnet-5
 sources:
   - ARCHITECTURE.md
   - architecture/model/README.md
@@ -14,10 +14,10 @@ sources:
 ## What the system is
 
 sdd-cash-manager is a single-user, locally run cash management and reconciliation system: a FastAPI service over
-a SQL ledger, with a web workspace on the way (`ARCHITECTURE.md` intro). Its purpose is captured as one goal, accurate
-and reconciled personal books, realised through the outcome that accounts reconcile to statements at zero
-difference (`ARCHITECTURE.md` §1). See [Requirements and Principles](requirements-and-principles.md) for the
-requirements and constitution behind that goal.
+a SQL ledger, with a web workspace delivered by `specs/006-ui-makeover` (`ARCHITECTURE.md` intro). Its purpose is
+captured as one goal, accurate and reconciled personal books, realised through the outcome that accounts reconcile
+to statements at zero difference (`ARCHITECTURE.md` §1). See [Requirements and Principles](requirements-and-principles.md)
+for the requirements and constitution behind that goal, and [Web Workspace](web-workspace.md) for the UI itself.
 
 ## The model is the source of truth
 
@@ -32,8 +32,9 @@ the model (`architecture/model/README.md` intro, §Regenerate).
   which CI enforces (`architecture/model/README.md` §Regenerate; `ARCHITECTURE.md` intro).
 - Element ids are stable kebab-case strings hashed to deterministic UUIDs, so they must never be renumbered; id
   prefixes encode the element kind (`req-`, `cap-`, `ac-`, `do-`, …) (`architecture/model/README.md` §Schema).
-- `status: planned` marks content that is specified but not yet on `develop` — reports, QIF import and the web
-  workspace (`architecture/model/README.md` §Schema, §Model contents).
+- `status: planned` marks content that is specified but not yet on `develop` — reports and QIF import. The web
+  workspace carried this flag until it shipped; its elements have since dropped it
+  (`architecture/model/README.md` §Schema, §Model contents; `ARCHITECTURE.md` §7).
 - Views declare a standard ArchiMate viewpoint and the build fails on a concept the viewpoint doesn't allow
   (`architecture/model/README.md` §Schema).
 
@@ -125,8 +126,9 @@ migration tool and no CQRS, event sourcing or message bus (`ARCHITECTURE.md` §8
 
 ## Roadmap
 
-The baseline plateau is the API alone; the target adds the web workspace from `specs/006-ui-makeover`, after
-which its model elements lose `status: planned` and join the C4 container view (`ARCHITECTURE.md` §7).
+The API-only baseline (`plat-baseline-api`) is now historical: the web workspace from `specs/006-ui-makeover` has
+landed, and its model elements have dropped `status: planned` and joined the C4 container view (`ARCHITECTURE.md`
+§7). See [Web Workspace](web-workspace.md) for what shipped and what's still deferred.
 
 The delivery roadmap is imported from GitHub: each milestone becomes a plateau and each milestoned issue a work
 package, with sub-issues and blocked-by links as aggregation and triggering. The roadmap has three milestones: the
@@ -134,5 +136,5 @@ web workspace (006), GnuCash interoperability and engineering quality (`ARCHITEC
 `gh-roadmap/` layer sits alongside the hand-authored migration elements, and issues without a milestone are left
 out (`architecture/model/README.md` §GitHub roadmap layer).
 
-Not covered by current sources: deployment beyond the local host and devcontainer, and how the web workspace will
-be served once it lands.
+Not covered by current sources: deployment beyond the local host and devcontainer, and how the web workspace is
+served in production (it currently runs via `npm run dev` in development; see [Web Workspace](web-workspace.md)).

@@ -9,4 +9,5 @@
 - [Account Management](accounts.md) — Typed, hierarchical accounts, their balances, API and data model (spec 001).
 - [Transaction Management](transactions.md) — Double-entry transactions, QuickFill and duplicate consolidation (spec 004).
 - [Balance Adjustments and Reconciliation](adjustments-and-reconciliation.md) — Manual balance adjustments and the reconcile window (specs 003 and 005).
+- [Web Workspace](web-workspace.md) — The React/Vite ledger workspace UI — account tree, register and reconcile window (spec 006).
 - [Development Workflow and Tooling](development-workflow.md) — Toolchain, testing (including the API suite), gates, agents, branching and releases.

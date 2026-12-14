@@ -1,7 +1,7 @@
 ---
 title: Development Workflow and Tooling
 generated: 2026-12-14
-generator: claude-sonnet-5-5
+generator: claude-sonnet-5
 sources:
   - AGENTS.md
   - CONTRIBUTING.md
@@ -32,8 +32,9 @@ sources:
 - Web UI under `frontend/` (spec 006-ui-makeover): React 18 + TypeScript, Vite, Tailwind, TanStack Query and
   zustand; Vitest for units and Playwright end to end with the API mocked in `frontend/tests/ui/fixtures.ts`.
   `npm run test:ui` runs both, but the suite is not yet wired into CI or the gate scripts (`AGENTS.md` §Active
-  Technologies; `README.md` §Web UI). `README.md` calls the workspace partially implemented and runs it with
-  `npm run dev` against the API at `http://127.0.0.1:8000` (`README.md` §Web UI).
+  Technologies; `README.md` §Web UI). `README.md` calls the workspace delivered and runs it with `npm run dev`
+  against the API at `http://127.0.0.1:8000` (`README.md` §Web UI). See [Web Workspace](web-workspace.md) for what
+  shipped and what's still deferred.
 - Lint and types: `ruff`, `pyright`, `mypy`, `pymarkdownlnt`; tests: `pytest` and `behave` (`AGENTS.md` §Active
   Technologies).
 - The architecture-model tooling has its own Poetry environment under `architecture/`, reached through

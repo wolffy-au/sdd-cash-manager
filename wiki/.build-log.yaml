@@ -1,4 +1,4 @@
-generated: '2026-12-12'
+generated: '2026-12-14'
 generator: claude-sonnet-5
 topics:
   architecture:
@@ -8,7 +8,7 @@ topics:
     sources:
       files:
         ARCHITECTURE.md:
-          sha256: 3846f44160963bcfaae6b418450bcfbb3bd0a5d5ccc1902d5fde444c4d952721
+          sha256: c4dd56cbbbd530ea19f524b4b001c2d2087305ee4716ef7d77df8daa09eb1eeb
           lines: 201
         architecture/model/README.md:
           sha256: 5b7461e98efa6a362eb34edd52638b1d59f787fe734031f7d905ecbbd6c3b8b9
@@ -175,7 +175,7 @@ topics:
           sha256: 28601e9776b1d6dd1a31ac6eccc1715b506d0ee4aff02cadf690b51575a433fa
           lines: 107
         README.md:
-          sha256: 5789659707b2b6e92b330d35062f355f939badb39b28d92bd50c8e6aea56b72f
+          sha256: 0f5b5024d005fb4889f5e65f8c8ded59489be8d7677ff060215cfece57b631bc
           lines: 161
         RELEASE.md:
           sha256: 1777f02e93737295791f6fb26d1de783b97f632d8554024ec9b11ae6338babb3
@@ -213,4 +213,35 @@ topics:
         tests/api/README.md:
           sha256: 89be8b83980654a1c776284d43f0cc53775ed00ab73167218a5f648aa661621c
           lines: 15
+      urls: {}
+  web-workspace:
+    title: Web Workspace
+    page: wiki/web-workspace.md
+    built: '2026-12-14'
+    sources:
+      files:
+        specs/006-ui-makeover/checklists/requirements.md:
+          sha256: 14195bd024a3c7e52fe8f9b044fc38be4910658e2fda13ee50b31af1be0213f2
+          lines: 34
+        specs/006-ui-makeover/contracts/accounts.md:
+          sha256: 3d4c568d92fb7cecee234cf500128a1eeb4426b164b7d836fb2878d66e8b0032
+          lines: 166
+        specs/006-ui-makeover/data-model.md:
+          sha256: 5a5364ccb1f0c0ac3947925a467771779fd2c49476830e4b1f6d2f37330aea4e
+          lines: 138
+        specs/006-ui-makeover/plan.md:
+          sha256: 1579eff9eea8fe21cbc054c226e781c43449e5ae89f61f9175b8547cbfe28e37
+          lines: 119
+        specs/006-ui-makeover/quickstart.md:
+          sha256: 6455295e8c43d5fbfa6f26abbfa3d9fa8e61dc797d3abcbec464b71e088c47c0
+          lines: 23
+        specs/006-ui-makeover/research.md:
+          sha256: f0b10fd555025fa5eca75a94a2f7d0d978f3c7ab0db4e687572c8143059063e7
+          lines: 86
+        specs/006-ui-makeover/spec.md:
+          sha256: 6e1b97f0bfe49c5556e28a3e1f4688afac48a96f966de5cc76170d7e93744c32
+          lines: 268
+        specs/006-ui-makeover/tasks.md:
+          sha256: 72b4129181cf505a0303d10d19180348c8ee3736fbf6f81c41a6a0eec5e06764
+          lines: 285
       urls: {}
