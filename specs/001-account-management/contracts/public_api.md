@@ -99,7 +99,12 @@ The API is served from a base URL, typically `http://localhost:8000` or a deploy
 
 ## Error Handling
 
-* **`400 Bad Request`**: For invalid input, schema validation failures, malformed requests, or double-entry integrity violations (e.g., debits not equaling credits).
+* **`400 Bad Request`**: For service-level rejections, e.g. a missing/invalid parent account reference or double-entry
+  integrity violations (debits not equaling credits).
+* **`422 Unprocessable Entity`**: For request bodies that fail field-level (Pydantic) validation — disallowed
+  characters, unsupported currencies, out-of-range amounts. This is FastAPI's default for schema validation
+  failures and is not converted to 400; endpoints that accept a validated payload return this code rather than 400
+  for malformed input.
 * **`401 Unauthorized`**: If authentication fails.
 * **`403 Forbidden`**: If the authenticated user lacks permissions (RBAC).
 * **`404 Not Found`**: If a requested resource (e.g., account\_id, transaction\_id) does not exist.
