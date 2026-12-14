@@ -34,11 +34,15 @@ repos:
     hooks:
       # Run through `poetry run` rather than pinning a separate ruff-pre-commit
       # rev, so the hook and poetry.lock never disagree on ruff's version.
-      # (`ruff format` is not enabled yet: 44 files would reformat. Turn it on
-      # in its own formatting-only change.)
       - id: ruff
         name: ruff lint
         entry: poetry run ruff check --fix
+        language: system
+        types: [python]
+
+      - id: ruff-format
+        name: ruff format
+        entry: poetry run ruff format
         language: system
         types: [python]
 
