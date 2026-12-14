@@ -48,7 +48,9 @@ class ManualBalanceAdjustmentService:
         operation_start = perf_counter()
         operation_status = "FAILED"
         difference = Decimal("0.00")
-        account = self.account_service.get_account(account_id_str)
+        # Lock the account row: the balance it computes below is read-modify-written
+        # by the transaction/reconciliation postings created further down.
+        account = self.account_service.get_account(account_id_str, session=self.db, for_update=True)
         if not account:
             logger.error("Account %s not found for manual adjustment.", account_id_str)
             self._log_adjustment_event(

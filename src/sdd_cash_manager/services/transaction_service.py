@@ -147,8 +147,10 @@ class TransactionService:
     ) -> tuple[Account, Account]:
         """Load and validate both sides of the transaction plus optional currency."""
         account_service = self._ensure_account_service()
-        debit_account = account_service.get_account(debit_account_id)
-        credit_account = account_service.get_account(credit_account_id)
+        # Lock both rows up front: this call loads the accounts whose
+        # `available_balance` _persist_transaction below will read-modify-write.
+        debit_account = account_service.get_account(debit_account_id, session=session, for_update=True)
+        credit_account = account_service.get_account(credit_account_id, session=session, for_update=True)
         if debit_account is None or credit_account is None:
             missing = [
                 identifier
