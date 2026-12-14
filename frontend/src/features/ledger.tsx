@@ -5,10 +5,12 @@ import ReconciliationFeature from './reconciliation';
 import TabBar, { TabEntry } from '../components/common/TabBar';
 import LedgerToolbar from '../components/ledger/LedgerToolbar';
 import AccountDialog from '../components/ledger/AccountDialog';
+import AdjustBalanceDialog from '../components/ledger/AdjustBalanceDialog';
 import DeleteConfirmDialog from '../components/ledger/DeleteConfirmDialog';
 import FilterDialog from '../components/ledger/FilterDialog';
 import { useLedgerStore } from '../stores/ledgerStore';
 import { useAccountEntries, useAccounts, useUpdateAccount } from '../hooks/useAccounts';
+import { useCurrentRole } from '../hooks/useCurrentRole';
 import { useFilterState } from '../hooks/useFilterState';
 import { filterTree } from '../lib/filterTree';
 import { AccountNode, LedgerRow } from '../types';
@@ -53,16 +55,20 @@ const LedgerFeature: React.FC = () => {
     accountDialogInitial,
     filterDialogOpen,
     deleteDialogOpen,
+    adjustBalanceDialogOpen,
     openAccountDialog,
     closeAccountDialog,
     openFilterDialog,
     closeFilterDialog,
     openDeleteDialog,
-    closeDeleteDialog
+    closeDeleteDialog,
+    openAdjustBalanceDialog,
+    closeAdjustBalanceDialog
   } = useLedgerStore();
   const { data: accountTree = EMPTY_TREE, isLoading, isError, refetch } = useAccounts();
   const updateAccount = useUpdateAccount();
   const { filterState, setFilter } = useFilterState();
+  const { isOperator } = useCurrentRole();
 
   const [tabs, setTabs] = useState<TabData[]>([ACCOUNTS_TAB]);
   const [activeTabId, setActiveTabId] = useState<string>('accounts');
@@ -145,6 +151,8 @@ const LedgerFeature: React.FC = () => {
           onReconcile={openReconcile}
           reconcileActive={false}
           onFilter={() => openFilterDialog()}
+          onAdjustBalance={() => openAdjustBalanceDialog()}
+          canAdjustBalance={isOperator}
         />
       )}
       <TabBar tabs={tabs} activeId={activeTabId} onSelect={setActiveTabId} onClose={closeTab} />
@@ -214,6 +222,9 @@ const LedgerFeature: React.FC = () => {
       )}
       {filterDialogOpen && (
         <FilterDialog filterState={filterState} onApply={setFilter} onClose={closeFilterDialog} />
+      )}
+      {adjustBalanceDialogOpen && selectedNode && (
+        <AdjustBalanceDialog account={selectedNode} onClose={closeAdjustBalanceDialog} />
       )}
     </section>
   );

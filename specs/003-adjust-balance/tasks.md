@@ -127,3 +127,9 @@ Tasks marked with `[P]` within the same phase are candidates for parallel execut
 *   **MVP Scope**: User Story 1 (Manual Balance Reconciliation) forms the MVP.
 *   **Incremental Delivery**: Subsequent stories (US2, US3) build upon the MVP.
 *   **Cross-Cutting Concerns**: Polish and auditability tasks (Phase 6) should be addressed iteratively but finalized before release.
+
+## Phase 9: Convergence
+
+- [x] T064 Build the manual balance adjustment window in the frontend (target balance + effective date inputs, confirm action), wired to `POST /accounts/{account_id}/adjust-balance`, surfaced from the account detail page per FR-001, FR-002, US1/AC1 (missing)
+- [x] T065 Implement statement-range detection for the adjustment's effective date and surface a non-blocking toast when it falls outside the current statement range, once the adjustment window exists per edge case (missing)
+- [x] T066 In the adjustment window, disable (grey out) the adjustment control for users without `Role.OPERATOR`, keeping it visible, consistent with the existing backend 403 + audit-log enforcement per edge case (missing)

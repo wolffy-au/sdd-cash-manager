@@ -15,6 +15,7 @@ export type LedgerStoreState = {
   accountDialogInitial: AccountNode | null;
   filterDialogOpen: boolean;
   deleteDialogOpen: boolean;
+  adjustBalanceDialogOpen: boolean;
   commands: LedgerCommands;
   openAccountDialog: (mode: 'create' | 'edit', initial?: AccountNode | null) => void;
   closeAccountDialog: () => void;
@@ -22,6 +23,8 @@ export type LedgerStoreState = {
   closeFilterDialog: () => void;
   openDeleteDialog: () => void;
   closeDeleteDialog: () => void;
+  openAdjustBalanceDialog: () => void;
+  closeAdjustBalanceDialog: () => void;
 };
 
 export const useLedgerStore = create<LedgerStoreState>((set) => ({
@@ -33,6 +36,7 @@ export const useLedgerStore = create<LedgerStoreState>((set) => ({
   accountDialogInitial: null,
   filterDialogOpen: false,
   deleteDialogOpen: false,
+  adjustBalanceDialogOpen: false,
   commands: {
     expandAccount: (id) =>
       set(() => ({
@@ -51,5 +55,7 @@ export const useLedgerStore = create<LedgerStoreState>((set) => ({
   openFilterDialog: () => set({ filterDialogOpen: true }),
   closeFilterDialog: () => set({ filterDialogOpen: false }),
   openDeleteDialog: () => set({ deleteDialogOpen: true }),
-  closeDeleteDialog: () => set({ deleteDialogOpen: false })
+  closeDeleteDialog: () => set({ deleteDialogOpen: false }),
+  openAdjustBalanceDialog: () => set({ adjustBalanceDialogOpen: true }),
+  closeAdjustBalanceDialog: () => set({ adjustBalanceDialogOpen: false })
 }));

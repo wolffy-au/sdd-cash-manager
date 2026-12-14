@@ -4,6 +4,8 @@ import {
   AccountCreateRequest,
   AccountEntryResponse,
   AccountUpdateRequest,
+  AdjustmentRequest,
+  adjustBalance,
   createAccount,
   deleteAccount,
   getAccountEntries,
@@ -52,6 +54,14 @@ export const useUpdateAccount = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: AccountUpdateRequest }) => updateAccount(id, data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ACCOUNTS_QUERY_KEY })
+  });
+};
+
+export const useAdjustBalance = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ accountId, data }: { accountId: string; data: AdjustmentRequest }) => adjustBalance(accountId, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ACCOUNTS_QUERY_KEY })
   });
 };
