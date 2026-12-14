@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import Callable
 
 from sqlalchemy import delete, literal, or_, select
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session, selectinload
 
 from sdd_cash_manager.core.config import settings
@@ -761,12 +762,25 @@ class TransactionService:
 
         session, should_close = self._acquire_session()
         try:
-            transactions = self._fetch_recent_transactions(session, account_id)
-            groups = self._group_transactions(transactions)
-            self._persist_duplicate_candidates(session, groups, account_id, scope)
+            # The read (_fetch_recent_transactions) is a single snapshot query inside this
+            # transaction. A concurrent transaction write can still race the write-back of
+            # candidates below (e.g. two overlapping scans both inserting a new group), so
+            # retry once against a conflict before aborting, per the duplicate-cleanup
+            # concurrency edge case.
+            max_attempts = 2
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    transactions = self._fetch_recent_transactions(session, account_id)
+                    groups = self._group_transactions(transactions)
+                    self._persist_duplicate_candidates(session, groups, account_id, scope)
 
-            session.flush()
-            session.commit()
+                    session.flush()
+                    session.commit()
+                    break
+                except (IntegrityError, OperationalError) as conflict:
+                    session.rollback()
+                    if attempt >= max_attempts:
+                        raise RuntimeError("Duplicate scan aborted after a concurrent write conflict.") from conflict
 
             result_stmt = (
                 select(DuplicateCandidate)
@@ -779,6 +793,8 @@ class TransactionService:
                 .limit(limit)
             )
             return list(session.scalars(result_stmt).all())
+        except RuntimeError:
+            raise
         except Exception as exc:
             session.rollback()
             log_critical_application_error(
@@ -875,9 +891,18 @@ class TransactionService:
 
         session, should_close = self._acquire_session()
         try:
-            candidate = session.get(DuplicateCandidate, candidate_id)
+            # Lock the candidate row first: a concurrent merge/dismiss of the same candidate
+            # must fail cleanly instead of double-processing it or racing on its status.
+            candidate = session.execute(
+                select(DuplicateCandidate).filter_by(id=candidate_id).with_for_update()
+            ).scalar_one_or_none()
             if not candidate:
                 raise ValueError(f"Duplicate candidate {candidate_id} not found.")
+
+            if candidate.status != "review":
+                raise ValueError(
+                    f"Duplicate candidate {candidate_id} is already '{candidate.status}' and cannot be merged again."
+                )
 
             txn_ids = candidate.matching_transaction_ids or []
             if len(txn_ids) < 2:
@@ -885,6 +910,10 @@ class TransactionService:
 
             canonical_txn = txn_ids[0]
             removals = txn_ids[1:]
+
+            # Lock the affected account row too, so a concurrent transaction create/adjust
+            # against the same account can't interleave between the before/after snapshots.
+            session.execute(select(Account).filter_by(id=candidate.account_id).with_for_update())
 
             before_balance = account_service.calculate_running_balance(candidate.account_id)
 
@@ -909,8 +938,10 @@ class TransactionService:
 
             return candidate, canonical_txn, removals, before_balance, after_balance
         except (ValueError, RuntimeError):
+            session.rollback()
             raise
         except Exception as exc:
+            session.rollback()
             log_critical_application_error(
                 f"Failed to merge duplicate candidate {candidate_id}: {exc}",
                 metadata={"service": "TransactionService", "candidate_id": candidate_id},
@@ -927,7 +958,9 @@ class TransactionService:
 
         session, should_close = self._acquire_session()
         try:
-            candidate = session.get(DuplicateCandidate, candidate_id)
+            candidate = session.execute(
+                select(DuplicateCandidate).filter_by(id=candidate_id).with_for_update()
+            ).scalar_one_or_none()
             if not candidate:
                 raise ValueError(f"Duplicate candidate {candidate_id} not found.")
 
@@ -950,6 +983,7 @@ class TransactionService:
         except (ValueError, RuntimeError):
             raise
         except Exception as exc:
+            session.rollback()
             log_critical_application_error(
                 f"Failed to dismiss duplicate candidate {candidate_id}: {exc}",
                 metadata={"service": "TransactionService", "candidate_id": candidate_id},
