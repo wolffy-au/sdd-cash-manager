@@ -734,3 +734,42 @@ def test_account_operations_invalidate_hierarchy_cache():
     # Test Delete invalidates cache
     service.delete_account(child.id)
     assert not service._hierarchy_balance_cache  # Cache should be empty
+
+
+def test_calculate_available_balance_applies_formula():
+    service = AccountService()
+    account = Account(
+        name="Credit Card",
+        currency="USD",
+        accounting_category=AccountingCategory.LIABILITY,
+        available_balance=Decimal("100.00"),
+        credit_limit=Decimal("500.00"),
+    )
+    result = service.calculate_available_balance(account, pending_transactions=Decimal("30.00"))
+    assert result == Decimal("570.00")  # 100 - 30 + 500
+
+
+def test_calculate_available_balance_defaults_null_credit_limit_with_warning(caplog):
+    service = AccountService()
+    account = Account(
+        name="Checking",
+        currency="USD",
+        accounting_category=AccountingCategory.ASSET,
+        available_balance=Decimal("50.00"),
+    )
+    with caplog.at_level("WARNING"):
+        result = service.calculate_available_balance(account)
+    assert result == Decimal("50.00")
+    assert any("credit_limit" in message for message in caplog.messages)
+
+
+def test_calculate_available_balance_rejects_negative_pending_transactions():
+    service = AccountService()
+    account = Account(
+        name="Checking",
+        currency="USD",
+        accounting_category=AccountingCategory.ASSET,
+        available_balance=Decimal("50.00"),
+    )
+    with pytest.raises(ValueError):
+        service.calculate_available_balance(account, pending_transactions=Decimal("-5.00"))

@@ -5,7 +5,7 @@ from enum import Enum
 from typing import Annotated, TypedDict, cast
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, condecimal, constr, field_validator
 from sqlalchemy.orm import Session
 
@@ -668,6 +668,40 @@ def get_account_by_id(
         logger.warning("Account id=%s not found", account_id)
         raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND_DETAIL)
     return _account_response_from_model(account, account_service)
+
+
+class AvailableBalanceResponse(BaseModel):
+    """Result of the spec.md FR-004 available-balance formula."""
+
+    available_balance: Decimal
+
+
+@router.get(
+    "/{account_id}/available_balance",
+    responses={
+        400: {"description": "pending_transactions is malformed."},
+        401: {"description": "Authentication required."},
+        404: {"description": ACCOUNT_NOT_FOUND_DETAIL},
+    },
+)
+def get_available_balance(
+    account_id: UUID,
+    pending_transactions: Annotated[
+        Decimal | None,
+        Query(description="Amount of not-yet-cleared transactions to subtract from the running balance."),
+    ] = None,
+    account_service: AccountService = account_service_dependency,
+    _current_user: TokenPayload = _viewer_dependency,
+) -> AvailableBalanceResponse:
+    """Compute `running_balance - pending_transactions + credit_limit` for an account."""
+    account = account_service.get_account(str(account_id))
+    if account is None:
+        raise HTTPException(status_code=404, detail=ACCOUNT_NOT_FOUND_DETAIL)
+    try:
+        balance = account_service.calculate_available_balance(account, pending_transactions)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return AvailableBalanceResponse(available_balance=balance)
 
 
 _RECONCILED_LABELS = {

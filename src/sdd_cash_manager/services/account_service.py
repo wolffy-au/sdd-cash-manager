@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql import ColumnElement
 
 from sdd_cash_manager.lib.encryption import SensitiveDataCipher
+from sdd_cash_manager.lib.logging_config import get_logger
 from sdd_cash_manager.lib.security_events import log_account_merge, log_critical_application_error  # New import
 from sdd_cash_manager.lib.utils import quantize_currency
 from sdd_cash_manager.models.account import Account
@@ -53,6 +54,9 @@ class AccountQueryCriteria:
         if self.search_term:
             filters.append(func.lower(Account.name).contains(self.search_term.lower()))
         return filters
+
+
+_logger = get_logger(__name__)
 
 
 class AccountService:
@@ -441,6 +445,33 @@ class AccountService:
         finally:
             if should_close:
                 active_session.close()
+
+    def calculate_available_balance(self, account: Account, pending_transactions: Decimal | None = None) -> Decimal:
+        """Compute the spec formula: running_balance - pending_transactions + credit_limit.
+
+        `account.available_balance` holds the account's running (ledger) balance,
+        which every posting mutates directly. This method layers the credit-limit-
+        and pending-transaction-aware "available balance" on top of it, per
+        spec.md FR-004, without changing what `available_balance` stores: a null
+        or negative `credit_limit` defaults to 0 with a warning, and a negative
+        `pending_transactions` is rejected as malformed.
+        """
+        if pending_transactions is None:
+            pending_transactions = Decimal("0")
+        elif pending_transactions < 0:
+            raise ValueError("pending_transactions must not be negative")
+
+        credit_limit = account.credit_limit
+        if credit_limit is None or credit_limit < 0:
+            _logger.warning(
+                "Account %s has a null or negative credit_limit (%s); defaulting to 0 for "
+                "available balance calculation.",
+                account.id,
+                credit_limit,
+            )
+            credit_limit = Decimal("0")
+
+        return quantize_currency(account.available_balance - pending_transactions + credit_limit)
 
     def get_all_accounts(
         self, hidden: bool | None = None, placeholder: bool | None = None, search_term: str | None = None
