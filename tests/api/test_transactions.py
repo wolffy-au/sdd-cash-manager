@@ -281,6 +281,26 @@ async def test_reconcile_window_rejects_failed_transaction(
 
 
 @pytest.mark.asyncio
+async def test_reconciliation_routes_require_authentication(api_client: AsyncClient) -> None:
+    """Verify the reconcile-window routes reject requests without Authorization headers."""
+    session_payload = {
+        "statement_date": date.today().isoformat(),
+        "ending_balance": "0.00",
+    }
+    session_resp = await api_client.post("/reconciliation/sessions", json=session_payload)
+    assert_status(session_resp, 401)
+
+    unreconciled_resp = await api_client.get("/reconciliation/sessions/unreconciled")
+    assert_status(unreconciled_resp, 401)
+
+    transactions_resp = await api_client.post(
+        "/reconciliation/sessions/some-session-id/transactions",
+        json={"transaction_ids": []},
+    )
+    assert_status(transactions_resp, 401)
+
+
+@pytest.mark.asyncio
 async def test_unreconciled_transactions_endpoint_filters_by_cutoff_and_status(
     api_client: AsyncClient,
     authenticated_headers: dict[str, str],

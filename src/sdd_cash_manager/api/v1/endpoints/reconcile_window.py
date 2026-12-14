@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from sdd_cash_manager.database import get_db
+from sdd_cash_manager.lib.auth import Role, TokenPayload, require_role
 from sdd_cash_manager.schemas.reconciliation_schema import (
     DifferenceResponse,
     ReconciliationSessionRequest,
@@ -20,18 +21,22 @@ from sdd_cash_manager.services.reconciliation_service import (
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/reconciliation", tags=["reconciliation"])
 _get_db_dependency = Depends(get_db)
+_reconciliation_operator_dependency = Depends(require_role(Role.OPERATOR))
+_reconciliation_viewer_dependency = Depends(require_role(Role.VIEWER))
 
 
 @router.post("/sessions")
 async def create_reconciliation_session(
     payload: ReconciliationSessionRequest,
     db: Session = _get_db_dependency,
+    current_user: TokenPayload = _reconciliation_operator_dependency,
 ) -> ReconciliationSessionResponse:
     service = ReconciliationService(db)
     session_obj = service.create_reconciliation_session(
         db,
         statement_date=payload.statement_date,
         ending_balance=payload.ending_balance,
+        created_by=current_user.subject,
     )
     service.create_bank_statement_snapshot(
         db,
@@ -52,6 +57,7 @@ async def create_reconciliation_session(
 @router.get("/sessions/unreconciled")
 async def list_unreconciled_transactions(
     db: Session = _get_db_dependency,
+    _current_user: TokenPayload = _reconciliation_viewer_dependency,
 ) -> UnreconciledTransactionsResponse:
     service = ReconciliationService(db)
     cutoff = service.get_latest_statement_cutoff(db)
@@ -79,6 +85,7 @@ async def apply_reconciliation_transactions(
     session_id: str,
     payload: TransactionSelectionRequest,
     db: Session = _get_db_dependency,
+    _current_user: TokenPayload = _reconciliation_operator_dependency,
 ) -> DifferenceResponse:
     service = ReconciliationService(db)
     try:
