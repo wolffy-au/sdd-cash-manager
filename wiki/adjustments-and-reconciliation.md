@@ -1,6 +1,6 @@
 ---
 title: Balance Adjustments and Reconciliation
-generated: 2026-12-01
+generated: 2026-12-14
 generator: claude-sonnet-5
 sources:
   - specs/003-adjust-balance/spec.md
@@ -64,6 +64,11 @@ attempt emits a structured security event with user, account, target, difference
 (`specs/003-adjust-balance/research.md` §Operational Observability & Tracing). The spec status is `Implemented` with no outstanding work
 (`specs/003-adjust-balance/spec.md` header, §Outstanding work).
 
+The frontend window itself was a later convergence gap: a dedicated "Phase 9: Convergence" closed it by adding
+the adjustment dialog (target balance + effective date, wired to `POST /accounts/{account_id}/adjust-balance`),
+the non-blocking statement-range toast, and a control that stays visible but disabled for non-`Role.OPERATOR`
+users, mirroring the backend's enforcement (`specs/003-adjust-balance/tasks.md` §Phase 9: Convergence, T064–T066).
+
 Targets: median response under 200ms (p95 under 250ms) at about 100 concurrent adjustments, and a design load of
 about 500 adjustments a day (`specs/003-adjust-balance/research.md` §Performance Goals, §Scale & Scope).
 
@@ -126,5 +131,5 @@ quickstart's own verification path targets the focused suite
 `pytest tests/api/test_transactions.py -k reconcile_window -v`, which covers the zero-difference session, the
 filtered unreconciled payload, and the difference-insight metadata together (`specs/005-add-reconcile-window/quickstart.md`).
 
-Not covered by current sources: the UI for either window, which the 006 UI makeover is building and isn't on
-`develop` yet.
+Not covered by current sources: the reconcile window's UI, which the 006 UI makeover is building. (The manual
+adjustment window's UI is covered above — see Phase 9: Convergence.)
