@@ -290,6 +290,6 @@ Task: "Wire dialogs into features/ledger.tsx — T037"
 
 - [x] T047 Wire the register to real per-account data: add a `useAccountEntries(accountId)` React Query hook in `frontend/src/hooks/useAccounts.ts` (or a new file) calling `GET /accounts/{id}/entries`, and update `frontend/src/features/ledger.tsx` so each account's register tab renders that account's own rows instead of the shared hardcoded `sampleRows` constant, which is currently set once at module load and never varies by `selectedAccountId` — per FR-001 / US1 (missing)
 - [x] T048 Add `role="toolbar"` to the `<div className="ledger-toolbar">` wrapper in `frontend/src/components/ledger/LedgerToolbar.tsx`, and an explicit `aria-label`/`aria-pressed` to its `Btn` buttons (currently named only by visible text, with no pressed-state semantics for the active Reconcile button) — per FR-005 (partial)
-- [ ] T049 Add a timing assertion to the Playwright suite (e.g. `frontend/tests/ui/ledger.spec.ts`) that seeds ~250 mock register rows and asserts the register/reconcile panels render within the 1-second budget — per SC-003 (missing)
+- [x] T049 Add a timing assertion to the Playwright suite (e.g. `frontend/tests/ui/ledger.spec.ts`) that seeds ~250 mock register rows and asserts the register/reconcile panels render within the 1-second budget — per SC-003 (missing)
 
 ---
