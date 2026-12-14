@@ -135,8 +135,8 @@ topics:
           sha256: 8bd462d35c3fa5ba35fe5a651b53cf391d92dabd0356de56eff73ff798a0f1bf
           lines: 64
         specs/003-adjust-balance/spec.md:
-          sha256: 5a448b6adae6d2528a3e9f0752c519ac7d9b42793091b57dba4206935a6dfcbb
-          lines: 109
+          sha256: 7ddd64a7dbda89507ed04207b44c29cd7d8c7e700104178c337a4c87bad36571
+          lines: 110
         specs/003-adjust-balance/tasks.md:
           sha256: 5f6014f9415a562355f42d0b3a39ce448f72a97a81d05da63dd33d02cfa5c5bd
           lines: 135

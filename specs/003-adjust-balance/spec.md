@@ -103,7 +103,8 @@ As an auditor, I need this adjustment transaction to be visible in reconciliatio
 - **Reconciliation visibility** – Each adjustment invokes `ReconciliationService.create_reconciliation_entry_from_transaction`, ensuring reconciliation records backed by the adjustment metadata exist before the API response is returned.
 - **Authorization/audit logging** – The endpoint enforces `Role.OPERATOR` with `require_role`, injects the JWT `subject` into the payload, and records structured logs for every attempt so the UI can disable the control for unauthorized roles.
 - **Testing coverage** – Unit and integration suites now cover the adjustment/reconciliation services and API layers; the remaining risk areas are captured below.
+- **Frontend window** – The dedicated adjustment window (target balance + effective date, wired to `POST /accounts/{account_id}/adjust-balance`), the non-blocking statement-range toast, and the `Role.OPERATOR`-gated control were added in a later convergence pass (`tasks.md` Phase 9, T064–T066) after the backend-only implementation above was found to have no frontend.
 
 ## Outstanding work
 
-- **Status**: Completed. The feature now includes the reconciliation smoke tests, permission/ audit logging validations, zero-difference traceability checks, and the new `TECHNICAL.md` section describing running vs. cleared balances, so no additional implementation remains in this area.
+- **Status**: Completed, backend and frontend. The feature includes the reconciliation smoke tests, permission/audit logging validations, zero-difference traceability checks, the `TECHNICAL.md` section describing running vs. cleared balances, and the frontend adjustment window added in Phase 9, so no additional implementation remains in this area.
