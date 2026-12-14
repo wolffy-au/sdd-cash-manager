@@ -63,7 +63,8 @@ predates and conflicts with the PR-based `develop` → `main` flow described bel
 sync but never updates it; dependency bumps are deliberate (`AGENTS.md` §Commands).
 
 Configuration comes from `SDD_CASH_MANAGER_*` environment variables or a `.env` file: database URL and echo, log
-level, JWT secret and algorithm, encryption key, and the security toggle (`README.md` §Configuration).
+level, JWT algorithm (RS256 by default) with its RSA private/public key pair — falling back to an ephemeral
+per-process keypair when unset — encryption key, and the security toggle (`README.md` §Configuration).
 
 ## Git hooks
 
@@ -123,8 +124,9 @@ Spec 002 added httpx-based pytest modules covering account create/get/list, tran
 effects, and invalid-payload handling, run with JWT security enabled by default
 (`specs/002-add-api-pytests/spec.md` §User Scenarios, §Requirements FR-006). It must finish in under five minutes
 and document its environment variables (§Success Criteria). To run it, set `SDD_CASH_MANAGER_SECURITY_ENABLED=true`
-plus the JWT secret and algorithm, then `poetry run pytest tests/api` (`tests/api/README.md`; `README.md` §API Pytest
-Quickstart); `scripts/run_api_tests.sh` supplies defaults.
+(optionally with `SDD_CASH_MANAGER_JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY` for stable RS256 keys — the suite otherwise
+falls back to an ephemeral in-process keypair), then `poetry run pytest tests/api` (`tests/api/README.md`;
+`README.md` §API Pytest Quickstart); `scripts/run_api_tests.sh` supplies defaults.
 
 `tests/api/README.md` and `README.md` now agree with `specs/TECHNICAL.md` §API Testing Patterns: the `api_client`
 fixture runs the app in-process through `httpx.ASGITransport`, so no separate server is needed. It falls back to a
