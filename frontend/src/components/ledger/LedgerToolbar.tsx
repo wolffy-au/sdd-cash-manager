@@ -47,6 +47,14 @@ const IcoReconcile = () => (
   </svg>
 );
 
+const IcoAdjust = () => (
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="10" y1="2" x2="10" y2="18" />
+    <polyline points="6 6 10 2 14 6" />
+    <polyline points="6 14 10 18 14 14" />
+  </svg>
+);
+
 const IcoFilter = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
     <polygon points="2 3 18 3 12 11 12 17 8 17 8 11" />
@@ -88,12 +96,14 @@ type BtnProps = {
   active?: boolean;
 };
 
-const Btn: React.FC<BtnProps> = ({ label, icon, onClick, disabled, active }) => (
+type BtnTitleProps = BtnProps & { title?: string };
+
+const Btn: React.FC<BtnTitleProps> = ({ label, icon, onClick, disabled, active, title }) => (
   <button
     className={`toolbar-icon-btn${active ? ' toolbar-icon-btn--active' : ''}`}
     onClick={onClick}
     disabled={disabled}
-    title={label}
+    title={title ?? label}
     aria-label={label}
     aria-pressed={active}
   >
@@ -114,11 +124,14 @@ type AccountsProps = {
   onReconcile: () => void;
   reconcileActive: boolean;
   onFilter: () => void;
+  onAdjustBalance: () => void;
+  canAdjustBalance: boolean;
 };
 
 const AccountsToolbar: React.FC<AccountsProps> = ({
   canActOnSelected, onNew, onEdit, onDelete,
   onOpenRegister, onReconcile, reconcileActive, onFilter,
+  onAdjustBalance, canAdjustBalance,
 }) => (
   <>
     <Btn label="New" icon={<IcoNew />} onClick={onNew} />
@@ -128,6 +141,13 @@ const AccountsToolbar: React.FC<AccountsProps> = ({
     <Btn label="Open Register" icon={<IcoOpen />} onClick={onOpenRegister} disabled={!canActOnSelected} />
     <Sep />
     <Btn label="Reconcile" icon={<IcoReconcile />} onClick={onReconcile} disabled={!canActOnSelected} active={reconcileActive} />
+    <Btn
+      label="Adjust Balance"
+      icon={<IcoAdjust />}
+      onClick={onAdjustBalance}
+      disabled={!canActOnSelected || !canAdjustBalance}
+      title={canActOnSelected && !canAdjustBalance ? 'Requires operator role' : 'Adjust Balance'}
+    />
     <Sep />
     <Btn label="Filter" icon={<IcoFilter />} onClick={onFilter} />
   </>

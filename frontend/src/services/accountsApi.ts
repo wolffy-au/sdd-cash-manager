@@ -31,6 +31,23 @@ export type AccountCreateRequest = {
 
 export type AccountUpdateRequest = Partial<AccountCreateRequest>;
 
+export type AdjustmentRequest = {
+  target_balance: number;
+  effective_date: string;
+  submitted_by_user_id: string;
+};
+
+export type AdjustmentResponse = {
+  id: number;
+  account_id: string;
+  target_balance: string;
+  effective_date: string;
+  submitted_by_user_id: string;
+  adjustment_attempt_timestamp: string;
+  created_transaction_id: string | null;
+  status: 'PENDING' | 'COMPLETED' | 'ZERO_DIFFERENCE';
+};
+
 export type AccountEntryResponse = {
   id: string;
   date: string;
@@ -79,5 +96,10 @@ export const deleteAccount = async (id: string): Promise<void> => {
 
 export const getAccountEntries = async (id: string): Promise<AccountEntryResponse[]> => {
   const { data } = await backend.get<AccountEntryResponse[]>(`/accounts/${id}/entries`);
+  return data;
+};
+
+export const adjustBalance = async (accountId: string, payload: AdjustmentRequest): Promise<AdjustmentResponse> => {
+  const { data } = await backend.post<AdjustmentResponse>(`/accounts/${accountId}/adjust-balance`, payload);
   return data;
 };

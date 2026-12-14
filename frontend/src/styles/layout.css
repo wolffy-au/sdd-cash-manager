@@ -779,6 +779,23 @@ body {
   margin-top: 0.5rem;
 }
 
+/* ── Adjust balance dialog ────────────────────────────────────── */
+.adjust-balance-dialog__confirmation {
+  color: var(--balance-positive, #4ade80);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+/* ── Toast (non-blocking) ─────────────────────────────────────── */
+.toast {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: rgba(255, 193, 7, 0.12);
+  color: #ffd166;
+  font-size: 0.85rem;
+}
+
 .filter-dialog__actions button {
   border-radius: 999px;
   border: 1px solid var(--ctrl-bdr);
