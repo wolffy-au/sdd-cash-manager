@@ -116,7 +116,7 @@ topics:
   adjustments-and-reconciliation:
     title: Balance Adjustments and Reconciliation
     page: wiki/adjustments-and-reconciliation.md
-    built: '2026-12-01'
+    built: '2026-12-14'
     sources:
       files:
         specs/003-adjust-balance/checklists/requirements.md:
@@ -138,8 +138,8 @@ topics:
           sha256: 5a448b6adae6d2528a3e9f0752c519ac7d9b42793091b57dba4206935a6dfcbb
           lines: 109
         specs/003-adjust-balance/tasks.md:
-          sha256: 9e1dfe13750ed7772c3bb6f20c5e49abf22bbe642c715d58eac9eb7b5a9aad6d
-          lines: 129
+          sha256: 5f6014f9415a562355f42d0b3a39ce448f72a97a81d05da63dd33d02cfa5c5bd
+          lines: 135
         specs/005-add-reconcile-window/checklists/requirements.md:
           sha256: b0e0acdfbd36160402b48dfb8314b2bc916339c66edad2fdc6d3708eb5e667a2
           lines: 34
