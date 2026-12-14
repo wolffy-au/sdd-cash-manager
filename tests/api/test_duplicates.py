@@ -55,6 +55,15 @@ async def test_duplicate_candidate_merge(
     assert Decimal(str(merge_payload["before_balance"])) == Decimal(str(merge_payload["after_balance"]))
     assert merge_payload["removed_transaction_ids"], "Duplicate merge should report removed IDs"
 
+    refreshed_response = await api_client.get(
+        "/accounts/duplicates/",
+        params={"account_id": str(visible["id"])},
+        headers=authenticated_headers,
+    )
+    assert_status(refreshed_response, 200)
+    refreshed_ids = {c["candidate_id"] for c in refreshed_response.json()}
+    assert candidate["candidate_id"] not in refreshed_ids, "Merged candidate must not resurface in the default listing."
+
 
 @pytest.mark.asyncio
 async def test_duplicate_candidate_dismiss(

@@ -1,8 +1,9 @@
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Callable
+from typing import Any, Callable, cast
 
-from sqlalchemy import delete, literal, or_, select
+from sqlalchemy import delete, literal, or_, select, update
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session, selectinload
 
@@ -787,7 +788,7 @@ class TransactionService:
                 .where(
                     DuplicateCandidate.account_id == account_id,
                     DuplicateCandidate.scope == scope,
-                    DuplicateCandidate.status != "dismissed",
+                    DuplicateCandidate.status == "review",
                 )
                 .order_by(DuplicateCandidate.confidence.desc(), DuplicateCandidate.updated_at.desc())
                 .limit(limit)
@@ -891,18 +892,31 @@ class TransactionService:
 
         session, should_close = self._acquire_session()
         try:
-            # Lock the candidate row first: a concurrent merge/dismiss of the same candidate
-            # must fail cleanly instead of double-processing it or racing on its status.
-            candidate = session.execute(
-                select(DuplicateCandidate).filter_by(id=candidate_id).with_for_update()
-            ).scalar_one_or_none()
-            if not candidate:
-                raise ValueError(f"Duplicate candidate {candidate_id} not found.")
-
-            if candidate.status != "review":
+            # Atomically claim the candidate: only a row still "in review" transitions,
+            # so a concurrent merge/dismiss of the same id fails cleanly instead of
+            # double-processing it. `with_for_update()` compiles to a no-op on SQLite
+            # (this project's default backend), so the test-and-set has to be the
+            # UPDATE's WHERE clause itself rather than a separate row lock.
+            claim = cast(
+                "CursorResult[Any]",
+                session.execute(
+                    update(DuplicateCandidate)
+                    .where(DuplicateCandidate.id == candidate_id, DuplicateCandidate.status == "review")
+                    .values(status="merged")
+                ),
+            )
+            session.flush()
+            if claim.rowcount == 0:
+                existing = session.get(DuplicateCandidate, candidate_id)
+                if existing is None:
+                    raise ValueError(f"Duplicate candidate {candidate_id} not found.")
                 raise ValueError(
-                    f"Duplicate candidate {candidate_id} is already '{candidate.status}' and cannot be merged again."
+                    f"Duplicate candidate {candidate_id} is already '{existing.status}' and cannot be merged again."
                 )
+
+            candidate = session.get(DuplicateCandidate, candidate_id)
+            if candidate is None:
+                raise RuntimeError(f"Duplicate candidate {candidate_id} vanished after being claimed for merge.")
 
             txn_ids = candidate.matching_transaction_ids or []
             if len(txn_ids) < 2:
@@ -911,8 +925,9 @@ class TransactionService:
             canonical_txn = txn_ids[0]
             removals = txn_ids[1:]
 
-            # Lock the affected account row too, so a concurrent transaction create/adjust
-            # against the same account can't interleave between the before/after snapshots.
+            # Lock the affected account row too, where the backend supports it, so a
+            # concurrent transaction create/adjust against the same account can't
+            # interleave between the before/after snapshots.
             session.execute(select(Account).filter_by(id=candidate.account_id).with_for_update())
 
             before_balance = account_service.calculate_running_balance(candidate.account_id)
@@ -922,9 +937,9 @@ class TransactionService:
 
             candidate.matching_transaction_ids = [canonical_txn]
             candidate.confidence = Decimal("1.0")
-            candidate.status = "merged"
             candidate.touch()
-            session.flush()
+            session.commit()
+            session.refresh(candidate)
 
             after_balance = account_service.calculate_running_balance(candidate.account_id)
 
@@ -958,18 +973,27 @@ class TransactionService:
 
         session, should_close = self._acquire_session()
         try:
-            candidate = session.execute(
-                select(DuplicateCandidate).filter_by(id=candidate_id).with_for_update()
-            ).scalar_one_or_none()
-            if not candidate:
-                raise ValueError(f"Duplicate candidate {candidate_id} not found.")
-
-            if candidate.status == "merged":
+            # Same atomic test-and-set as merge: claim via the UPDATE's WHERE clause
+            # (not `with_for_update()`, a no-op on SQLite) so a dismiss racing a
+            # concurrent merge fails cleanly instead of overwriting "merged".
+            claim = cast(
+                "CursorResult[Any]",
+                session.execute(
+                    update(DuplicateCandidate)
+                    .where(DuplicateCandidate.id == candidate_id, DuplicateCandidate.status != "merged")
+                    .values(status="dismissed")
+                ),
+            )
+            session.flush()
+            if claim.rowcount == 0:
+                existing = session.get(DuplicateCandidate, candidate_id)
+                if existing is None:
+                    raise ValueError(f"Duplicate candidate {candidate_id} not found.")
                 raise ValueError(f"Duplicate candidate {candidate_id} has already been merged.")
 
-            candidate.status = "dismissed"
-            candidate.touch()
-            session.flush()
+            candidate = session.get(DuplicateCandidate, candidate_id)
+            if candidate is None:
+                raise RuntimeError(f"Duplicate candidate {candidate_id} vanished after being claimed for dismissal.")
             session.commit()
             session.refresh(candidate)
 
@@ -981,6 +1005,7 @@ class TransactionService:
 
             return candidate
         except (ValueError, RuntimeError):
+            session.rollback()
             raise
         except Exception as exc:
             session.rollback()
