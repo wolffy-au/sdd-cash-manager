@@ -73,7 +73,7 @@ jobs:
       #   run: python scripts/check_layer_boundaries.py
 
       - name: Behave BDD tests
-        run: poetry run behave tests/features/ || true
+        run: poetry run behave tests/features/
 
       - name: Run pytest
         run: poetry run pytest --cov --cov-branch --cov-report=xml --cov-fail-under=90
