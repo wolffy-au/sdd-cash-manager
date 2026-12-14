@@ -45,13 +45,20 @@ financial institutions is out of scope (§Out of Scope). Manual adjustment grew 
 `transaction_running_balance = previous_running_balance + transaction_amount`; `historical_running_balance =
 previous_running_balance`; `available_balance = running_balance - pending_transactions + credit_limit`
 (`specs/001-account-management/spec.md` §Clarifications 2026-03-07). A null or negative `credit_limit` defaults to 0 with a warning, and
-malformed `pending_transactions` must be rejected (`specs/001-account-management/spec.md` §Edge Cases).
+malformed `pending_transactions` must be rejected (`specs/001-account-management/spec.md` §Edge Cases). This
+formula is implemented as `AccountService.calculate_available_balance`, exposed via `GET
+/accounts/{account_id}/available_balance?pending_transactions=`, scoped down from a full schema change: the
+stored `available_balance` column stays the directly-mutated running/ledger balance it already was, rather than
+becoming a derived field (`specs/001-account-management/tasks.md` §Phase 9, T061).
 
 ### Key decisions from clarification
 
 - Banking product type is primary; accounting category defines its role (a credit card is always a liability).
 - Double entry is enforced for every new transaction from the outset.
-- Operations are role-agnostic for account management (2026-03-11).
+- RBAC (`viewer`/`operator`/`admin`) applies to account management endpoints; a 2026-12-14 clarification
+  supersedes the earlier 2026-03-11 "role-agnostic" answer, which the shipped API never actually implemented
+  (`specs/001-account-management/spec.md` §Clarifications 2026-12-14; see [Requirements and
+  Principles](requirements-and-principles.md)).
 
 (`specs/001-account-management/spec.md` §Clarifications)
 
@@ -95,7 +102,10 @@ API responses under 200ms (aim under 100ms); 50ms p95 per transaction; 1,000 tra
 reads under 200ms for 5 levels; financial accuracy within 0.001% and 0.01 of the smallest unit; 99.9% uptime with
 RTO under 4 hours and RPO of 1 hour; RS256 JWT with RBAC, AES-256 at rest, TLS 1.3 in transit
 (`specs/001-account-management/spec.md` §Non-Functional Requirements). The spec also requires atomic, isolated, durable operations with
-pessimistic or optimistic locking and deadlock handling (`specs/001-account-management/spec.md` §Concurrency Control).
+pessimistic or optimistic locking and deadlock handling (`specs/001-account-management/spec.md` §Concurrency Control). A `/speckit-converge`
+pass found the shipped JWT signing (HS256), encryption (Fernet/AES-128) and locking (only on `update_account`,
+not the transfer or manual-adjustment balance paths) fell short of these targets; Phase 9 (T059, T060, T063)
+closed each gap — see [Requirements and Principles](requirements-and-principles.md).
 
 The incident-response section gives a different recovery target for the desktop application — daily backups with
 a 5-minute RPO and no RTO (`specs/001-account-management/spec.md` §Security Incident Response) — than the 1-hour RPO and 4-hour RTO above.
@@ -122,11 +132,15 @@ scan findings before release and tests over every auth path and input rule (`spe
 ## Status
 
 The plan targets a single-project layout under `src/sdd_cash_manager/` with unit, integration and security test
-suites (`specs/001-account-management/plan.md` §Project Structure). All 58 tasks across 8 phases are checked off
-(`specs/001-account-management/tasks.md` §Summary), including two phases added after the initial build: Phase 7
+suites (`specs/001-account-management/plan.md` §Project Structure). All 63 tasks across 9 phases are checked off
+(`specs/001-account-management/tasks.md` §Summary), including three phases added after the initial build: Phase 7
 (T042–T047), which added pessimistic locking, durable transaction persistence, the formal threat model, security
-event logging and an OWASP Top 10 alignment review; and Phase 8 (T048–T058), the NFR verification pass described
-above (`specs/001-account-management/tasks.md` §Phase 7, §Phase 8). Both quality checklists are complete (`specs/001-account-management/checklists/requirements.md`,
+event logging and an OWASP Top 10 alignment review; Phase 8 (T048–T058), the NFR verification pass described
+above; and Phase 9 (T059–T063), a `/speckit-converge` pass closing five gaps between this spec and the shipped
+code — JWT HS256 vs the spec's RS256, Fernet (AES-128) vs AES-256 at rest, the unimplemented
+`available_balance` formula, RBAC vs the "role-agnostic" clarification (resolved by superseding the
+clarification, not the code), and missing row-level locking on two balance-mutation paths
+(`specs/001-account-management/tasks.md` §Phase 7, §Phase 8, §Phase 9). Both quality checklists are complete (`specs/001-account-management/checklists/requirements.md`,
 `specs/001-account-management/checklists/security_data_integrity.md`). The research document's decisions are still `TBD` for every item
 (`specs/001-account-management/research.md`).
 

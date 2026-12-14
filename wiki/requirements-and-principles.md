@@ -1,7 +1,7 @@
 ---
 title: Requirements and Principles
-generated: 2026-11-29
-generator: claude-opus-5-5
+generated: 2026-12-14
+generator: claude-sonnet-5
 sources:
   - specs/PROJECT_SPECIFICATION.md
   - specs/PROJECT_CONSTITUTION.md
@@ -92,12 +92,16 @@ from a governance product rather than specific to a cash manager.
 - **Input validation:** Pydantic payloads enforce lengths, allowed characters, ISO 4217 currencies, enums and
   decimal quantisation; `AccountService` re-validates; `lib/validation.py` centralises sanitisers (§Input Validation).
 - **Auth:** RBAC roles `viewer`, `operator` and `admin` via `require_role`, enforced only when
-  `SDD_CASH_MANAGER_SECURITY_ENABLED=true` (default `false` for dev and tests); JWTs signed with the configured
-  secret and algorithm (§Security Guards).
-- **Sensitive data:** account notes are Fernet-encrypted at rest with a key derived from
+  `SDD_CASH_MANAGER_SECURITY_ENABLED=true` (default `false` for dev and tests); JWTs are signed and verified with
+  an RS256 RSA keypair (`SDD_CASH_MANAGER_JWT_PRIVATE_KEY`/`JWT_PUBLIC_KEY`), falling back to an ephemeral
+  per-process keypair — which won't verify across restarts or multiple workers — when neither is set (§Security
+  Guards).
+- **Sensitive data:** account notes are AES-256-GCM-encrypted at rest with a key derived from
   `SDD_CASH_MANAGER_ENCRYPTION_KEY` and decrypted for API responses (§Sensitive Data Handling).
 - **Auditing:** security events for adjustments, reconciliations and duplicates go to structured, sanitised logs
   and `security.log`, with duration metadata (§Security Guards, §Manual Adjustment Auditing & Tracing).
 
-The specs ask for RS256 JWT, AES-256 at rest and TLS 1.3 in transit (see [Account Management](accounts.md)); the
-built controls use a configurable JWT algorithm and Fernet for notes. The sources don't reconcile the two.
+The specs ask for RS256 JWT, AES-256 at rest and TLS 1.3 in transit (see [Account Management](accounts.md)); a
+`/speckit-converge` pass (spec 001's Phase 9) found the built controls instead used a shared-secret HS256 and
+Fernet (AES-128), and brought both into line with the spec — see [Account
+Management](accounts.md) for the convergence record.

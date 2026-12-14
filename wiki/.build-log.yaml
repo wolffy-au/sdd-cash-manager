@@ -20,14 +20,14 @@ topics:
   requirements-and-principles:
     title: Requirements and Principles
     page: wiki/requirements-and-principles.md
-    built: '2026-11-29'
+    built: '2026-12-14'
     sources:
       files:
         .specify/memory/constitution.md:
           sha256: ad0b5e0e45bc60f7f13268a73ecdae3acf64595d459f76ad35c932db2e7f3df9
           lines: 88
         docs/security_validation.md:
-          sha256: feb5e38c5f3f82e688885e1221f8ae5d8b7f4f14683570b9d2deb28a78786769
+          sha256: 5751d6a594273cfc95a532c628c423c5e768bcdd726b7ee351b413200c75fae3
           lines: 38
         specs/NONFUNCTIONALS.md:
           sha256: 472ae22f2710266d96fb0af0172eed0578e7db826bed820926cf2da59f3720e8
@@ -70,11 +70,11 @@ topics:
           sha256: 86d2e5bd1d33c691dd29fdb6cf4569c43975f23663cea39c3d02b9ab102a9e1b
           lines: 79
         specs/001-account-management/spec.md:
-          sha256: 017ad466340f143a644c199cde83243b28829aa96acbcaa49bb513f934a9a6c8
-          lines: 281
+          sha256: 107586ff91e9232d621e149abc0de2a3d19267120bf1036906f3182267c38c45
+          lines: 285
         specs/001-account-management/tasks.md:
-          sha256: 1ec9daf17e523280a73508c3f093eca6f99766083471d9e1875320c7d44cf493
-          lines: 146
+          sha256: c604fb869ce312cb1b12dadd1026a712f57b17c46370078a659891e2875faa25
+          lines: 157
         specs/001-account-management/nfr_verification.md:
           sha256: de4bad7e3a7aebb79815bdefe4218be702c99ac62c12f34b58a5f0d1b5b8575d
           lines: 27
@@ -175,8 +175,8 @@ topics:
           sha256: 28601e9776b1d6dd1a31ac6eccc1715b506d0ee4aff02cadf690b51575a433fa
           lines: 107
         README.md:
-          sha256: 0f5b5024d005fb4889f5e65f8c8ded59489be8d7677ff060215cfece57b631bc
-          lines: 161
+          sha256: 4f78257dd185e516b0e76780e79e8c86ce1be17736357afedf1b63fcaae9bf92
+          lines: 162
         RELEASE.md:
           sha256: 1777f02e93737295791f6fb26d1de783b97f632d8554024ec9b11ae6338babb3
           lines: 182
@@ -211,7 +211,7 @@ topics:
           sha256: 4f1f01c432fcc0d2876b30ba6d90b8be55c4e99a7ded654c54021b2eb7680d79
           lines: 473
         tests/api/README.md:
-          sha256: 89be8b83980654a1c776284d43f0cc53775ed00ab73167218a5f648aa661621c
+          sha256: 3d8da0dd143b80a9d52d6f38852c79ce1c616ba329df7571c231ac84e0dbcf18
           lines: 15
       urls: {}
   web-workspace:
