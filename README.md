@@ -125,7 +125,7 @@ The API will be available at `http://127.0.0.1:8000`.
 
 A GnuCash-inspired web ledger workspace lives under `frontend/` (React, TypeScript,
 Vite, Tailwind, TanStack Query, zustand; see `specs/006-ui-makeover/`, status:
-partially implemented). It talks to the FastAPI backend at `http://127.0.0.1:8000`, so
+delivered). It talks to the FastAPI backend at `http://127.0.0.1:8000`, so
 start the API first:
 
 ```bash

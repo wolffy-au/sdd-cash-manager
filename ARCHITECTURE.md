@@ -1,7 +1,7 @@
 # sdd-cash-manager Architecture
 
 sdd-cash-manager is a single-user, locally run cash management and reconciliation system: a Python/FastAPI
-service over a SQL ledger, with a web workspace on the way (`specs/006-ui-makeover`). This document is the
+service over a SQL ledger, with a web workspace delivered by `specs/006-ui-makeover`. This document is the
 narrative; the canonical description is the ArchiMate model in [`architecture/model/`](architecture/model/README.md),
 and every diagram below is generated from it by frictionless-architect's `modelling-specification` package
 (`scripts/model.sh all`). Change the model, not the pictures — CI fails when they drift apart.
@@ -135,8 +135,8 @@ against the 90% coverage gate, the architecture-model check, SonarQube and CodeQ
 
 ## 7. Roadmap
 
-The baseline is the API alone; the target adds the web workspace delivered by `specs/006-ui-makeover`. When that
-lands, its model elements lose `status: planned` and join the C4 container view.
+The API-only baseline (`plat-baseline-api`) is now historical: the web workspace from `specs/006-ui-makeover` has
+landed, and its model elements have dropped `status: planned` and joined the C4 container view.
 
 ![Migration roadmap](architecture/model/diagrams/migration/roadmap.svg)
 
@@ -186,7 +186,7 @@ The delivery roadmap comes from GitHub: each milestone is imported as a plateau 
 - **Reconcile window** (`specs/005-add-reconcile-window/`): `/reconciliation/sessions`, `/sessions/unreconciled` and
   `/sessions/{session_id}/transactions`, with difference-insight metadata so the UI can confirm zero-difference
   reconciliation and guide the user through outstanding gaps.
-- **UI makeover** (`specs/006-ui-makeover/`, in progress): the GnuCash-inspired web ledger workspace.
+- **UI makeover** (`specs/006-ui-makeover/`, delivered): the GnuCash-inspired web ledger workspace.
 
 ## 10. Supporting quality infrastructure
 
