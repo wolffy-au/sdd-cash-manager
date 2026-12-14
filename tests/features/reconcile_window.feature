@@ -6,7 +6,7 @@ Feature: Reconcile window
   # specs/005-add-reconcile-window/spec.md FR-002-FR-005, User Story 1
 
   Background:
-    Given I am authenticated as a operator user
+    Given I am authenticated with the operator role
     And a source account named "Checking" with currency "USD", category "Asset" and product type "Checking" and balance "1000.00"
     And a target account named "Savings" with currency "USD", category "Asset" and product type "Savings" and balance "0.00"
     And I record a transaction from the source to the target account for "45.00" with action "Transfer"

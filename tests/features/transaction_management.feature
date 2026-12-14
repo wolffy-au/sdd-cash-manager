@@ -6,7 +6,7 @@ Feature: Transaction management
   # specs/004-transaction-management/spec.md User Story 1, FR-001
 
   Background:
-    Given I am authenticated as a operator user
+    Given I am authenticated with the operator role
     And a source account named "Source Account" with currency "USD", category "Asset" and product type "Checking" and balance "1000.00"
     And a target account named "Target Account" with currency "USD", category "Asset" and product type "Checking" and balance "0.00"
 

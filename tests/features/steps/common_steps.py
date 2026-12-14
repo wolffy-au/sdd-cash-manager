@@ -16,7 +16,7 @@ def _auth_headers(role: Role) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
 
-@step("I am authenticated as a {role_name} user")
+@step("I am authenticated with the {role_name} role")
 def step_authenticate_as(context, role_name: str) -> None:
     role = _ROLES_BY_NAME[role_name.strip().lower()]
     context.headers = _auth_headers(role)
