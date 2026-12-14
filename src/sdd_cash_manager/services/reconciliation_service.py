@@ -19,7 +19,25 @@ from sdd_cash_manager.models.reconciliation_session import (
 from sdd_cash_manager.models.transaction import Transaction
 
 
+class IneligibleTransactionError(ValueError):
+    """Raised when a selection includes a transaction that cannot be reconciled."""
+
+    def __init__(self, transaction_ids: list[str]):
+        self.transaction_ids = transaction_ids
+        super().__init__(
+            "Transaction(s) "
+            f"{', '.join(transaction_ids)} have a FAILED processing_status and cannot be "
+            "reconciled until they are retried or corrected."
+        )
+
+
 class ReconciliationService:
+    _ELIGIBLE_PROCESSING_STATUSES = (
+        ProcessingStatus.PENDING,
+        ProcessingStatus.COMPLETED,
+        ProcessingStatus.POSTED,
+    )
+
     def __init__(self, db: Session):
         self.db = db
 
@@ -137,6 +155,12 @@ class ReconciliationService:
             raise ValueError(f"ReconciliationSession {reconciliation_session_id} not found")
 
         transactions = session.query(Transaction).filter(Transaction.id.in_(transaction_ids)).all()
+        ineligible_ids = [
+            str(txn.id) for txn in transactions if txn.processing_status not in self._ELIGIBLE_PROCESSING_STATUSES
+        ]
+        if ineligible_ids:
+            raise IneligibleTransactionError(ineligible_ids)
+
         for transaction in transactions:
             if transaction not in session_obj.transactions:
                 session_obj.transactions.append(transaction)

@@ -219,6 +219,68 @@ async def test_reconcile_window_zero_difference_flow(
 
 
 @pytest.mark.asyncio
+async def test_reconcile_window_rejects_failed_transaction(
+    api_client: AsyncClient,
+    authenticated_headers: dict[str, str],
+    seeded_accounts: dict[str, dict[str, object]],
+) -> None:
+    """A FAILED-processing-status transaction must be rejected, not silently reconciled (US1/AC2)."""
+    source = seeded_accounts["visible"]
+    target = seeded_accounts["balancing"]
+    amount = Decimal("45.00")
+
+    payload = {
+        "transfer_from": source["id"],
+        "transfer_to": target["id"],
+        "action": "Recon Failed Test",
+        "amount": str(amount),
+        "currency": "USD",
+        "description": "Reconcile failed transaction",
+        "memo": "Reconcile flow",
+        "date": date.today().isoformat(),
+    }
+
+    creation_resp = await api_client.post("/transactions/", json=payload, headers=authenticated_headers)
+    assert_status(creation_resp, 201)
+    transaction_id = creation_resp.json()["transaction_id"]
+
+    with SessionLocal() as session:
+        txn = session.get(Transaction, transaction_id)
+        assert txn is not None
+        txn.processing_status = ProcessingStatus.FAILED
+        txn.reconciliation_status = ReconciliationStatus.UNCLEARED
+        session.add(txn)
+        session.commit()
+
+    session_payload = {
+        "statement_date": date.today().isoformat(),
+        "ending_balance": str(amount),
+    }
+    session_resp = await api_client.post(
+        "/reconciliation/sessions",
+        json=session_payload,
+        headers=authenticated_headers,
+    )
+    assert_status(session_resp, 200)
+    session_body = session_resp.json()
+
+    update_resp = await api_client.post(
+        f"/reconciliation/sessions/{session_body['id']}/transactions",
+        json={"transaction_ids": [transaction_id]},
+        headers=authenticated_headers,
+    )
+    assert_status(update_resp, 422)
+    detail = update_resp.json()["detail"]
+    assert transaction_id in detail
+    assert "FAILED" in detail
+
+    with SessionLocal() as session:
+        txn = session.get(Transaction, transaction_id)
+        assert txn is not None
+        assert txn.reconciliation_status == ReconciliationStatus.UNCLEARED
+
+
+@pytest.mark.asyncio
 async def test_unreconciled_transactions_endpoint_filters_by_cutoff_and_status(
     api_client: AsyncClient,
     authenticated_headers: dict[str, str],
