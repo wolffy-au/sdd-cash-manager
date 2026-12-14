@@ -1,7 +1,7 @@
 ---
 title: Transaction Management
-generated: 2026-11-29
-generator: claude-opus-5-5
+generated: 2026-12-14
+generator: claude-sonnet-5
 sources:
   - specs/004-transaction-management/spec.md
   - specs/004-transaction-management/data-model.md
@@ -50,8 +50,12 @@ spec 001 rather than rebuilding them (§Assumptions; see [Account Management](ac
 
 Transactions against archived or deleted accounts are rejected; QuickFill prefers exact currency and action
 matches and otherwise shows nothing; duplicates that differ only in metadata go to manual review; merges that would
-exceed the 5-level hierarchy are reparented or rejected; cleanup works on a snapshot and retries or aborts on
-conflict (`specs/004-transaction-management/spec.md` §Edge Cases).
+exceed the 5-level hierarchy are reparented or rejected; cleanup works on a snapshot and retries once (then aborts)
+on a write conflict (`specs/004-transaction-management/spec.md` §Edge Cases). Concretely, `scan_duplicate_candidates`
+retries once against an `IntegrityError`/`OperationalError` before raising, and `merge_duplicate_candidate` /
+`dismiss_duplicate_candidate` take a row lock (`with_for_update`) on the candidate — and, for merge, the affected
+account — re-checking its status after the lock so a second concurrent request fails cleanly instead of
+double-processing it (`specs/004-transaction-management/tasks.md` T025).
 
 ## Data model
 
@@ -62,7 +66,9 @@ conflict (`specs/004-transaction-management/spec.md` §Edge Cases).
   frequency, history count and last use; only approved templates surface (§QuickFillTemplate, §Validation &
   Guardrails).
 - **DuplicateCandidate** — the matching transaction ids, amount, date, description, confidence and scope; stays in
-  `review` until consolidated or dismissed (§DuplicateCandidate).
+  `review` until consolidated or dismissed (§DuplicateCandidate), with a unique constraint on
+  (account, scope, amount, date, description) so two concurrent scans cannot insert the same group twice
+  (`specs/004-transaction-management/tasks.md` T025).
 - **AccountMergePlan** — source, target, reparenting map, affected entries, audit notes and a `pending` →
   `validated` → `executed`/`rejected` status, logging before and after balances (§AccountMergePlan).
 
@@ -73,8 +79,10 @@ conflict (`specs/004-transaction-management/spec.md` §Edge Cases).
 | `POST /transactions/` | Record a transfer; 201 with the transaction and its debit and credit entries |
 | `GET /quickfill/` | Best template for `action`, `currency` and a partial `query`; never changes balances |
 | `POST /quickfill/templates/{template_id}/approve` | Approve a template so it surfaces to users |
+| `POST /quickfill/templates/{template_id}/discard` | Discard a template so it stops surfacing, even unapproved; 404 if missing |
 | `GET /duplicates/` | Candidates by `scope` (`account` or `group`) with a recommended action |
 | `POST /duplicates/merge` | Consolidate a candidate; returns before and after balance snapshots |
+| `POST /duplicates/{candidate_id}/dismiss` | Decline a candidate without touching its transactions; 404 if missing, 400 if already merged |
 | `POST /accounts/merge` | Merge accounts; 400 if the hierarchy depth limit would be exceeded |
 
 (`specs/004-transaction-management/contracts/transaction-management-api.md`; `specs/004-transaction-management/quickstart.md` §1–§4). All endpoints require the standard JWT, and
@@ -96,4 +104,8 @@ manual edits for repeat entries by at least 40%, measured by a 1,000-transaction
 duplicate scans of 1,000 transactions finish in under 3 seconds; SC-004 that merges either succeed with audit
 logging or change nothing (`specs/004-transaction-management/spec.md` §Success Criteria, §Clarifications). The plan targets QuickFill latency of
 about 200ms and keeps coverage at or above 90% (`specs/004-transaction-management/plan.md` §Technical Context). The spec header still says
-`Draft` (`specs/004-transaction-management/spec.md` header), but all 20 tasks in `specs/004-transaction-management/tasks.md` are checked off.
+`Draft` (`specs/004-transaction-management/spec.md` header), but every task in `specs/004-transaction-management/tasks.md` is checked off,
+including a Phase 7 convergence pass (T022–T025) that added the discard/dismiss endpoints above, standalone
+benchmarks demonstrating SC-002 (99.9% measured reduction) and SC-003 (well under 3 seconds), and the
+concurrency safeguards described under Edge cases (`specs/004-transaction-management/tasks.md` §Phase 7:
+Convergence).
