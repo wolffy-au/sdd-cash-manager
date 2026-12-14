@@ -1,7 +1,7 @@
 ---
 title: Architecture Overview
-generated: 2026-11-29
-generator: claude-opus-5-5
+generated: 2026-12-14
+generator: claude-sonnet-5-5
 sources:
   - ARCHITECTURE.md
   - architecture/model/README.md
@@ -14,7 +14,7 @@ sources:
 ## What the system is
 
 sdd-cash-manager is a single-user, locally run cash management and reconciliation system: a FastAPI service over
-a SQL ledger, with a web workspace planned (`ARCHITECTURE.md` intro). Its purpose is captured as one goal, accurate
+a SQL ledger, with a web workspace on the way (`ARCHITECTURE.md` intro). Its purpose is captured as one goal, accurate
 and reconciled personal books, realised through the outcome that accounts reconcile to statements at zero
 difference (`ARCHITECTURE.md` §1). See [Requirements and Principles](requirements-and-principles.md) for the
 requirements and constitution behind that goal.
@@ -76,6 +76,11 @@ tracking history; the routers trigger `lib.security_events` logging for sensitiv
 transaction creation and status updates (`docs/core_business_logic.md` §Double-Entry Transactions & Balance
 Adjustments).
 
+`GET /accounts/{id}/entries` returns an account's register: each transaction's signed leg against the account,
+oldest first, with a running balance and the counterparty account's name
+(`docs/core_business_logic.md` §Double-Entry Transactions & Balance Adjustments). The web ledger's register tab
+still renders static sample rows and has yet to be wired to it (`docs/core_business_logic.md` §Next Steps).
+
 ### Bounded contexts
 
 The services fall into three bounded contexts — accounts, transactions (including adjustments) and reconciliation
@@ -95,9 +100,20 @@ draws one box per context (`ARCHITECTURE.md` §4; `architecture/model/README.md`
 Detail on each area: [Account Management](accounts.md), [Transaction Management](transactions.md),
 [Balance Adjustments and Reconciliation](adjustments-and-reconciliation.md).
 
+## Technology, CI and quality infrastructure
+
+The API runs under Uvicorn on the account holder's machine or the devcontainer, with the ledger database beside it
+(`ARCHITECTURE.md` §6). CI is the other technology node: pre-commit hooks, pyright and mypy, behave, pytest against
+a 90% coverage gate, the architecture-model stale-diagram check, SonarQube and CodeQL. Snyk is local-only, run from
+`scripts/pre_push_checks.sh` (open-source scans of the root and `architecture/` locks plus Snyk Code), because CI
+scans used up the account's test quota (`ARCHITECTURE.md` §6, §10). Local gates are `scripts/pre_commit_checks.sh`
+and `scripts/pre_push_checks.sh`; the maintenance agents in `.claude/agents/` run weekly via `scripts/*_weekly.sh`
+and before PRs through the `pr-preflight` skill (`ARCHITECTURE.md` §10). See
+[Development Workflow and Tooling](development-workflow.md).
+
 ## Patterns and omissions
 
-The architecture uses a layered architecture, FastAPI dependency injection, a service layer, ORM data mapping,
+The architecture uses a layered architecture (direction checked by `scripts/check_layer_boundaries.py`), FastAPI dependency injection, a service layer, ORM data mapping,
 unit-of-work sessions, Pydantic DTOs, REST resource controllers, JWT/RBAC, cross-cutting `lib/` modules, defensive
 sanitisation, enum adapters, error-to-HTTP mapping, 12-factor configuration, value normalisation, in-process API
 testing, spec-driven governance and model-driven architecture docs (`ARCHITECTURE.md` §8). It has no database
