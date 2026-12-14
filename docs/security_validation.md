@@ -21,7 +21,7 @@ This document records the end-to-end validation and security controls applied to
 
 ## Sensitive Data Handling
 
-- Account `notes` are encrypted before being persisted when `AccountService` operates against a database-backed session (`_use_db`). Encryption uses Fernet with a SHA-256-derived key from `SDD_CASH_MANAGER_ENCRYPTION_KEY` (see `src/sdd_cash_manager/lib/encryption.py`). API responses decrypt notes via `AccountService.decrypt_notes` so clients still see plaintext.
+- Account `notes` are encrypted before being persisted when `AccountService` operates against a database-backed session (`_use_db`). Encryption uses AES-256-GCM with a SHA-256-derived key from `SDD_CASH_MANAGER_ENCRYPTION_KEY` (see `src/sdd_cash_manager/lib/encryption.py`). API responses decrypt notes via `AccountService.decrypt_notes` so clients still see plaintext.
 - The database layer logs session lifecycle events (opening/closing) and table creation, making it easier to correlate suspicious activity with specific services.
 
 ## Observability & Benchmarks
