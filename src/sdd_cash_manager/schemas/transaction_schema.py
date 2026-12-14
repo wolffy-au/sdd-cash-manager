@@ -130,6 +130,7 @@ class QuickFillTemplateResponse(BaseModel):
     last_used_at: datetime | None = None
     is_approved: bool
     approved_at: datetime | None = None
+    discarded_at: datetime | None = None
 
 
 class DuplicateCandidateResponse(BaseModel):
