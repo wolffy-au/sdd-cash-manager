@@ -63,18 +63,49 @@ export const sampleAccounts = [
   }
 ];
 
+export const sampleEntries = [
+  { id: 'entry-1', date: '2026-03-01', num: null, description: 'Opening Balance', transfer: 'Equity:Opening Balances', reconciled: 'y', amount: '100.00', balance: '100.00' },
+  { id: 'entry-2', date: '2026-03-05', num: null, description: 'Groceries', transfer: 'Expenses:Groceries', reconciled: null, amount: '-20.00', balance: '80.00' }
+];
+
+/** Generates `count` synthetic register rows, running balances included, for perf tests (SC-003). */
+export const manyEntries = (count: number) => {
+  const rows = [];
+  let balance = 0;
+  for (let i = 0; i < count; i++) {
+    const amount = i % 2 === 0 ? 50 : -25;
+    balance += amount;
+    rows.push({
+      id: `entry-${i}`,
+      date: '2026-03-01',
+      num: null,
+      description: `Transaction ${i}`,
+      transfer: 'Expenses:Groceries',
+      reconciled: i % 3 === 0 ? 'y' : null,
+      amount: amount.toFixed(2),
+      balance: balance.toFixed(2)
+    });
+  }
+  return rows;
+};
+
 /**
  * Intercepts the accounts API so Playwright specs don't need a live backend.
  * POST/PUT/DELETE change the mock's account list, so it works on its own copy
  * of `initialAccounts`: each test starts from the same data whatever ran before.
  */
-export const mockAccountsApi = async (page: Page, initialAccounts = sampleAccounts) => {
+export const mockAccountsApi = async (page: Page, initialAccounts = sampleAccounts, entries = sampleEntries) => {
   const accounts = structuredClone(initialAccounts);
   let nextId = 100;
   await page.route('**/accounts/**', async (route) => {
     const request = route.request();
     const method = request.method();
+    const url = request.url();
 
+    if (method === 'GET' && url.endsWith('/entries')) {
+      await route.fulfill({ json: entries });
+      return;
+    }
     if (method === 'GET') {
       await route.fulfill({ json: accounts });
       return;

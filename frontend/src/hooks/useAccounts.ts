@@ -1,6 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { buildAccountTree } from '../lib/buildAccountTree';
-import { AccountCreateRequest, AccountUpdateRequest, createAccount, deleteAccount, getAccounts, updateAccount } from '../services/accountsApi';
+import {
+  AccountCreateRequest,
+  AccountEntryResponse,
+  AccountUpdateRequest,
+  createAccount,
+  deleteAccount,
+  getAccountEntries,
+  getAccounts,
+  updateAccount
+} from '../services/accountsApi';
+import { LedgerRow } from '../types';
 
 const ACCOUNTS_QUERY_KEY = ['accounts'];
 
@@ -8,6 +18,26 @@ export const useAccounts = () =>
   useQuery({
     queryKey: ACCOUNTS_QUERY_KEY,
     queryFn: async () => buildAccountTree(await getAccounts())
+  });
+
+/* Backend sends uncleared entries as reconciled: null; the register column
+   renders a blank cell for that case, keyed internally as 'n'. */
+export const toLedgerRow = (entry: AccountEntryResponse): LedgerRow => ({
+  id: entry.id,
+  date: entry.date,
+  num: entry.num ?? undefined,
+  description: entry.description,
+  transfer: entry.transfer ?? undefined,
+  reconciled: entry.reconciled ?? 'n',
+  amount: Number(entry.amount),
+  balance: Number(entry.balance)
+});
+
+export const useAccountEntries = (accountId: string | undefined) =>
+  useQuery({
+    queryKey: ['accounts', accountId, 'entries'],
+    queryFn: async () => (await getAccountEntries(accountId!)).map(toLedgerRow),
+    enabled: !!accountId
   });
 
 export const useCreateAccount = () => {
