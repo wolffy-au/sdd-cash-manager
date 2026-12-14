@@ -10,10 +10,12 @@
   props:
     gh-number: '2'
 - type: Deliverable
-  id: del-web-workspace-006-1-unreleased
-  name: Web workspace (006) (unreleased)
+  id: del-release-v0-6-0
+  name: v0.6.0
   props:
-    gh-number: '1'
+    gh-published: '2026-12-14T08:37:53Z'
+    gh-tag: v0.6.0
+    gh-url: https://github.com/wolffy-au/sdd-cash-manager/releases/tag/v0.6.0
 - type: Plateau
   id: plat-engineering-quality-3
   name: Engineering quality
@@ -43,14 +45,16 @@
   name: GH-46 Add real behave scenarios and make the CI behave step blocking
   props:
     gh-number: '46'
-    gh-state: open
+    gh-state: closed
+    gh-state-reason: completed
     gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/46
 - type: WorkPackage
   id: wp-enable-ruff-format-pre-commit-hook-and-gh-45
   name: GH-45 Enable ruff format pre-commit hook and reformat the codebase
   props:
     gh-number: '45'
-    gh-state: open
+    gh-state: closed
+    gh-state-reason: completed
     gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/45
 - type: WorkPackage
   id: wp-feat-gnucash-xml-import-export-for-gh-48

@@ -6,7 +6,10 @@
   source: del-gnucash-interoperability-2-unreleased
   target: plat-gnucash-interoperability-2
 - type: Realization
-  source: del-web-workspace-006-1-unreleased
+  source: del-release-v0-6-0
+  target: plat-engineering-quality-3
+- type: Realization
+  source: del-release-v0-6-0
   target: plat-web-workspace-006-1
 - type: Realization
   source: wp-add-real-behave-scenarios-and-make-the-gh-46
@@ -19,10 +22,10 @@
   target: del-gnucash-interoperability-2-unreleased
 - type: Realization
   source: wp-merge-006-ui-makeover-web-ui-into-gh-52
-  target: del-web-workspace-006-1-unreleased
+  target: del-release-v0-6-0
 - type: Realization
   source: wp-remove-template-leftovers-from-specs-gh-47
-  target: del-engineering-quality-3-unreleased
+  target: del-release-v0-6-0
 - type: Realization
   source: wp-research-survey-reusable-gnucash-related-gh-49
   target: del-gnucash-interoperability-2-unreleased

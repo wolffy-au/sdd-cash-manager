@@ -5,6 +5,7 @@
   diagram: migration/plat-engineering-quality-3
   members:
   - del-engineering-quality-3-unreleased
+  - del-release-v0-6-0
   - plat-engineering-quality-3
   - wp-add-real-behave-scenarios-and-make-the-gh-46
   - wp-enable-ruff-format-pre-commit-hook-and-gh-45
@@ -25,6 +26,6 @@
   viewpoint: implementation_migration
   diagram: migration/plat-web-workspace-006-1
   members:
-  - del-web-workspace-006-1-unreleased
+  - del-release-v0-6-0
   - plat-web-workspace-006-1
   - wp-merge-006-ui-makeover-web-ui-into-gh-52
