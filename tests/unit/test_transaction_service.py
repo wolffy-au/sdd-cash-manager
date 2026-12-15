@@ -204,6 +204,22 @@ def test_create_transaction_validation_errors(transaction_service, setup_account
         )
 
 
+def test_create_transaction_missing_account_raises_error(transaction_service, setup_accounts):
+    acc1, _acc2, _ = setup_accounts
+    now = datetime.now(timezone.utc)
+
+    with pytest.raises(RuntimeError, match="due to unexpected error"):
+        transaction_service.create_transaction(
+            effective_date=now,
+            booking_date=now,
+            description="Missing credit account",
+            amount=Decimal("10.00"),
+            debit_account_id=acc1.id,
+            credit_account_id="non-existent-id",
+            action_type="Test",
+        )
+
+
 def test_ensure_double_entry_raises_when_unbalanced(transaction_service):
     entries = [
         Entry(transaction_id=None, account_id="acc-1", debit_amount=Decimal("100.00"), credit_amount=Decimal("0.0")),
