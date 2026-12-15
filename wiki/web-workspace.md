@@ -1,6 +1,6 @@
 ---
 title: Web Workspace
-generated: 2026-12-14
+generated: 2026-12-15
 generator: claude-sonnet-5
 sources:
   - specs/006-ui-makeover/spec.md
@@ -20,7 +20,7 @@ sources:
 
 The web workspace is a GnuCash-inspired ledger UI under `frontend/` — React 18, Vite,
 Tailwind, Zustand and TanStack Query — delivered by spec `006-ui-makeover`
-(`specs/006-ui-makeover/spec.md` intro). All 17 tasks across both phases are checked off
+(`specs/006-ui-makeover/spec.md` intro). All 49 tasks across 13 phases (including two later Convergence phases) are checked off
 in `specs/006-ui-makeover/tasks.md`, and the architecture model (`architecture/model/elements.yaml`) marks it
 delivered rather than planned. `specs/006-ui-makeover/spec.md`'s own header still reads
 **Status: Partially Implemented** — a holdover from before the remaining-work items below
@@ -42,7 +42,10 @@ Server state and UI state are deliberately split (`specs/006-ui-makeover/spec.md
 - A separate `reconciliationStore` manages the reconciliation view model: statement
   balance, unreconciled list, selected IDs and a `difference` object
   (`amount`, `remaining_uncleared`, `difference_status`) the guidance panel reads
-  (`specs/006-ui-makeover/data-model.md` §Reconciliation ViewModel).
+  (`specs/006-ui-makeover/data-model.md` §Reconciliation ViewModel). Phase 12 (T045) wired its commands
+  (`fetchSessions`, `fetchUnreconciled`, `applySelection`) to the real `apiClient.ts` calls, passing the
+  user-entered statement balance through from `SessionControls` and removing the hardcoded
+  `sampleDifference`/`sampleTransactions` fallback (`specs/006-ui-makeover/tasks.md` §Phase 12: Convergence).
 
 ## App shell and the tab model
 
@@ -63,6 +66,15 @@ reconciliation were both replaced by this tab model (`specs/006-ui-makeover/spec
 which would have persisted a split-pane divider position, is explicitly superseded —
 there is no split pane (`specs/006-ui-makeover/spec.md` §Requirements FR-006).
 
+## Accessibility and performance (convergence work)
+
+Two Convergence phases closed gaps between the spec and the code (`specs/006-ui-makeover/tasks.md` §Phase 12,
+§Phase 13). Beyond the register and reconciliation wiring above, they made `TabBar.tsx` tabs keyboard-operable
+(`tabIndex`, Enter/Space to activate, Left/Right arrow roving per the WAI-ARIA Tabs pattern; T046, FR-005),
+gave the ledger toolbar `role="toolbar"` with explicit `aria-label`/`aria-pressed` on its buttons (T048,
+FR-005), and added a Playwright timing assertion that seeds about 250 mock register rows and checks the
+register/reconcile panels render within the 1-second budget (T049, SC-003).
+
 ## Account tree and register
 
 `AccountTree.tsx` renders a flat-row table (Name, Type, Account Code, Total) with
@@ -80,10 +92,11 @@ or, for a placeholder/group row, its `accounting_category`; `code` is `account_n
 `available_balance` (`specs/006-ui-makeover/data-model.md` §AccountNode, §Validation rules).
 
 `GET /accounts/{id}/entries` was added for the register (`specs/006-ui-makeover/contracts/accounts.md` §GET
-/accounts/{account_id}/entries) but the register still renders static sample rows and
-has not been wired to it yet (`docs/core_business_logic.md` §Next Steps, cited from
-[Architecture Overview](architecture.md)) — the one concrete gap between a shipped backend
-endpoint and the frontend consuming it.
+/accounts/{account_id}/entries). Phase 13 (T047) wires the register to it: a `useAccountEntries(accountId)`
+React Query hook feeds each account's register tab its own rows instead of a shared hardcoded `sampleRows`
+constant that never varied with `selectedAccountId` (`specs/006-ui-makeover/tasks.md` §Phase 13: Convergence). The
+architecture page still cites `docs/core_business_logic.md` §Next Steps as saying the register renders static
+sample rows (see [Architecture Overview](architecture.md)); the task list is the more recent source.
 
 ## Account CRUD: the New/Edit, Delete and Filter dialogs
 

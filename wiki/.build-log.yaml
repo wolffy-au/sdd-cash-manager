@@ -217,7 +217,7 @@ topics:
   web-workspace:
     title: Web Workspace
     page: wiki/web-workspace.md
-    built: '2026-12-14'
+    built: '2026-12-15'
     sources:
       files:
         specs/006-ui-makeover/checklists/requirements.md:
@@ -242,6 +242,6 @@ topics:
           sha256: 6e1b97f0bfe49c5556e28a3e1f4688afac48a96f966de5cc76170d7e93744c32
           lines: 268
         specs/006-ui-makeover/tasks.md:
-          sha256: 72b4129181cf505a0303d10d19180348c8ee3736fbf6f81c41a6a0eec5e06764
-          lines: 285
+          sha256: 2e1babaa5668a86fe49e87b32a6783ca3e48d8c27fc49321ef0676715196e233
+          lines: 295
       urls: {}
