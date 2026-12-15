@@ -5,7 +5,7 @@ from typing import cast
 from unittest.mock import MagicMock
 
 import pytest
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, insert, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -801,6 +801,47 @@ def test_duplicate_candidate_group_unique_constraint(db_session, setup_accounts)
     with pytest.raises(IntegrityError):
         db_session.commit()
     db_session.rollback()
+
+
+def test_persist_duplicate_candidates_reuses_row_for_description_less_group(
+    db_session, setup_accounts, transaction_service
+):
+    """A description-less duplicate group must reuse its candidate row on rescan, not grow one per scan.
+
+    `_group_transactions` normalizes a missing description to `""`, but `_persist_duplicate_candidates`
+    stores `None` (`normalized_description or None`). The lookup has to match against that same `None`,
+    not the pre-normalization `""`, or every rescan creates a fresh candidate for the same group instead
+    of updating the existing one.
+    """
+    acc1, acc2, _ = setup_accounts
+    now = datetime.now(timezone.utc)
+    # Transaction.__init__ rejects an empty description, but the DB column has no such
+    # constraint; a Core-level insert (as a bulk import might do) can still land one, and
+    # that's the scenario this bug applies to.
+    for index in range(2):
+        db_session.execute(
+            insert(Transaction).values(
+                id=f"desc-less-txn-{index}",
+                effective_date=now,
+                booking_date=now,
+                description="",
+                notes=None,
+                amount=Decimal("17.50"),
+                debit_account_id=acc1.id,
+                credit_account_id=acc2.id,
+                action_type="Transfer",
+                processing_status=ProcessingStatus.POSTED,
+                reconciliation_status=ReconciliationStatus.PENDING_RECONCILIATION,
+            )
+        )
+    db_session.commit()
+
+    first_scan = transaction_service.scan_duplicate_candidates(account_id=acc1.id, scope="account")
+    assert len(first_scan) == 1
+
+    second_scan = transaction_service.scan_duplicate_candidates(account_id=acc1.id, scope="account")
+    assert len(second_scan) == 1
+    assert second_scan[0].id == first_scan[0].id
 
 
 def test_discard_quickfill_template_without_db_session_raises():

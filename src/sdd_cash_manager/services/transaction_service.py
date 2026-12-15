@@ -860,7 +860,7 @@ class TransactionService:
                     DuplicateCandidate.scope == scope,
                     DuplicateCandidate.amount == amount,
                     DuplicateCandidate.date == txn_date,
-                    DuplicateCandidate.description == normalized_description,
+                    DuplicateCandidate.description == (normalized_description or None),
                 )
             ).one_or_none()
 

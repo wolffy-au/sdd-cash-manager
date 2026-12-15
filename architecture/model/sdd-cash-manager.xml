@@ -597,7 +597,7 @@
     </element>
     <element identifier="id-c7da9543adcc54a4a05f4f3d8a606101" xsi:type="ApplicationService">
       <name>Transaction Entry Service</name>
-      <documentation>Double-entry transactions, QuickFill suggestions and per-account register entries (/transactions, /quickfill, /accounts/{id}/entries).</documentation>
+      <documentation>Double-entry transactions, QuickFill suggestions and discard, duplicate detection and dismissal, and per-account register entries (/transactions, /quickfill, /quickfill/templates/{id}/discard, /duplicates/{id}/dismiss, /accounts/{id}/entries).</documentation>
       <properties>
         <property propertyDefinitionRef="propid-3">
           <value>ignore</value>
@@ -681,7 +681,7 @@
     </element>
     <element identifier="id-feffb2aab9445bb7bc3d85c0bc0bdcd5" xsi:type="DataObject">
       <name>QuickFill Template</name>
-      <documentation>models/quickfill_template.py — remembered transaction patterns.</documentation>
+      <documentation>models/quickfill_template.py — remembered transaction patterns, approved or discarded.</documentation>
       <properties>
         <property propertyDefinitionRef="propid-3">
           <value>ignore</value>
@@ -693,7 +693,7 @@
     </element>
     <element identifier="id-6b5464b75cc351f394ddbca2c4cbfdc2" xsi:type="DataObject">
       <name>Consolidation Candidates</name>
-      <documentation>models/duplicate_candidate.py and account_merge_plan.py — proposed duplicate removals and account merges.</documentation>
+      <documentation>models/duplicate_candidate.py and account_merge_plan.py — proposed duplicate removals and account merges, each reviewable, merged or dismissed.</documentation>
       <properties>
         <property propertyDefinitionRef="propid-3">
           <value>ignore</value>

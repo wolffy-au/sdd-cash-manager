@@ -481,8 +481,11 @@
   id: as-transaction-entry
   context: transactions
   name: Transaction Entry Service
-  desc: Double-entry transactions, QuickFill suggestions and per-account register
-    entries (/transactions, /quickfill, /accounts/{id}/entries).
+  desc: >-
+    Double-entry transactions, QuickFill suggestions and discard, duplicate
+    detection and dismissal, and per-account register entries (/transactions,
+    /quickfill, /quickfill/templates/{id}/discard, /duplicates/{id}/dismiss,
+    /accounts/{id}/entries).
   props:
     c4: ignore
 
@@ -544,7 +547,8 @@
   id: do-quickfill-template
   context: transactions
   name: QuickFill Template
-  desc: models/quickfill_template.py — remembered transaction patterns.
+  desc: models/quickfill_template.py — remembered transaction patterns, approved
+    or discarded.
   props:
     c4: ignore
 
@@ -554,7 +558,8 @@
   name: Consolidation Candidates
   desc: >-
     models/duplicate_candidate.py and account_merge_plan.py — proposed
-    duplicate removals and account merges.
+    duplicate removals and account merges, each reviewable, merged or
+    dismissed.
   props:
     c4: ignore
 
