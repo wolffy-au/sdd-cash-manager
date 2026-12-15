@@ -165,7 +165,7 @@ topics:
   development-workflow:
     title: Development Workflow and Tooling
     page: wiki/development-workflow.md
-    built: '2026-12-14'
+    built: '2026-12-15'
     sources:
       files:
         AGENTS.md:
@@ -174,6 +174,12 @@ topics:
         CONTRIBUTING.md:
           sha256: 28601e9776b1d6dd1a31ac6eccc1715b506d0ee4aff02cadf690b51575a433fa
           lines: 107
+        CODE_OF_CONDUCT.md:
+          sha256: c135627b08b25735d88156b519d9daacf42c3ce3e7ec08b6b4bc56b1a5c19df7
+          lines: 128
+        CHANGELOG.md:
+          sha256: 4b58bb92f2bd2e4edb7a3a004c8499627c6823e59714f542cba7b01b6910b998
+          lines: 129
         README.md:
           sha256: 4f78257dd185e516b0e76780e79e8c86ce1be17736357afedf1b63fcaae9bf92
           lines: 162

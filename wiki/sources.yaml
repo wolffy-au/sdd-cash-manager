@@ -54,6 +54,8 @@ topics:
       - path: CONTRIBUTING.md
       - path: RELEASE.md
       - path: SECURITY.md
+      - path: CODE_OF_CONDUCT.md
+      - path: CHANGELOG.md
       - path: README.md
       - path: specs/TECHNICAL.md
       - path: specs/002-add-api-pytests/**/*.md
