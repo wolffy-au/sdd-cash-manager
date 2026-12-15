@@ -758,54 +758,15 @@ class TransactionService:
         self, *, account_id: str, scope: str = "account", limit: int = 25
     ) -> list[DuplicateCandidate]:
         """Scan recent transactions and persist candidates for manual review (account scope only)."""
-        if scope not in {"account", "account_group"}:
-            raise ValueError("scope must be either 'account' or 'account_group'.")
-
-        if scope == "account_group":
-            raise NotImplementedError("Account group duplicate scanning is not supported yet.")
-
-        if scope == "account" and not account_id:
-            raise ValueError("account_id is required for account-scoped duplicate scans.")
-
-        if not self._use_db:
-            raise RuntimeError("Duplicate scanning requires an active database session.")
+        self._validate_duplicate_scan_request(account_id, scope)
 
         if limit <= 0:
             limit = 25
 
         session, should_close = self._acquire_session()
         try:
-            # The read (_fetch_recent_transactions) is a single snapshot query inside this
-            # transaction. A concurrent transaction write can still race the write-back of
-            # candidates below (e.g. two overlapping scans both inserting a new group), so
-            # retry once against a conflict before aborting, per the duplicate-cleanup
-            # concurrency edge case.
-            max_attempts = 2
-            for attempt in range(1, max_attempts + 1):
-                try:
-                    transactions = self._fetch_recent_transactions(session, account_id)
-                    groups = self._group_transactions(transactions)
-                    self._persist_duplicate_candidates(session, groups, account_id, scope)
-
-                    session.flush()
-                    session.commit()
-                    break
-                except (IntegrityError, OperationalError) as conflict:
-                    session.rollback()
-                    if attempt >= max_attempts:
-                        raise RuntimeError("Duplicate scan aborted after a concurrent write conflict.") from conflict
-
-            result_stmt = (
-                select(DuplicateCandidate)
-                .where(
-                    DuplicateCandidate.account_id == account_id,
-                    DuplicateCandidate.scope == scope,
-                    DuplicateCandidate.status == "review",
-                )
-                .order_by(DuplicateCandidate.confidence.desc(), DuplicateCandidate.updated_at.desc())
-                .limit(limit)
-            )
-            return list(session.scalars(result_stmt).all())
+            self._persist_candidates_with_retry(session, account_id, scope)
+            return self._review_candidates(session, account_id, scope, limit)
         except RuntimeError:
             raise
         except Exception as exc:
@@ -818,6 +779,57 @@ class TransactionService:
         finally:
             if should_close and session is not None:
                 session.close()
+
+    def _validate_duplicate_scan_request(self, account_id: str, scope: str) -> None:
+        """Reject unsupported or incomplete duplicate-scan requests before opening a session."""
+        if scope not in {"account", "account_group"}:
+            raise ValueError("scope must be either 'account' or 'account_group'.")
+
+        if scope == "account_group":
+            raise NotImplementedError("Account group duplicate scanning is not supported yet.")
+
+        if not account_id:
+            raise ValueError("account_id is required for account-scoped duplicate scans.")
+
+        if not self._use_db:
+            raise RuntimeError("Duplicate scanning requires an active database session.")
+
+    def _persist_candidates_with_retry(self, session: Session, account_id: str, scope: str) -> None:
+        """Group recent transactions and persist candidates, retrying once on a write conflict."""
+        # The read (_fetch_recent_transactions) is a single snapshot query inside this
+        # transaction. A concurrent transaction write can still race the write-back of
+        # candidates (e.g. two overlapping scans both inserting a new group), so
+        # retry once against a conflict before aborting, per the duplicate-cleanup
+        # concurrency edge case.
+        max_attempts = 2
+        for attempt in range(1, max_attempts + 1):
+            try:
+                transactions = self._fetch_recent_transactions(session, account_id)
+                groups = self._group_transactions(transactions)
+                self._persist_duplicate_candidates(session, groups, account_id, scope)
+
+                session.flush()
+                session.commit()
+                return
+            except (IntegrityError, OperationalError) as conflict:
+                session.rollback()
+                if attempt >= max_attempts:
+                    raise RuntimeError("Duplicate scan aborted after a concurrent write conflict.") from conflict
+
+    @staticmethod
+    def _review_candidates(session: Session, account_id: str, scope: str, limit: int) -> list[DuplicateCandidate]:
+        """Return the highest-confidence candidates still awaiting review."""
+        result_stmt = (
+            select(DuplicateCandidate)
+            .where(
+                DuplicateCandidate.account_id == account_id,
+                DuplicateCandidate.scope == scope,
+                DuplicateCandidate.status == "review",
+            )
+            .order_by(DuplicateCandidate.confidence.desc(), DuplicateCandidate.updated_at.desc())
+            .limit(limit)
+        )
+        return list(session.scalars(result_stmt).all())
 
     def _fetch_recent_transactions(self, session: Session, account_id: str) -> list[Transaction]:
         txn_query = (
