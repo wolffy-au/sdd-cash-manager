@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Dict, Literal, Optional
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import (  # Import field_validator
@@ -65,7 +65,7 @@ class ManualBalanceAdjustment(ManualBalanceAdjustmentBase):
     id: int
     account_id: UUID
     adjustment_attempt_timestamp: datetime
-    created_transaction_id: Optional[UUID] = None
+    created_transaction_id: UUID | None = None
     status: Literal["PENDING", "COMPLETED", "ZERO_DIFFERENCE"]
 
     # Update Config class to use model_config for Pydantic V2 compatibility
@@ -85,7 +85,7 @@ class AdjustmentTransactionBase(BaseModel):
         ..., description="Type of adjustment transaction."
     )
     description: str = Field(..., min_length=1, description="A brief description of the transaction.")
-    reconciliation_metadata: Optional[Dict[str, Any]] = Field(None, description="Metadata for reconciliation purposes.")
+    reconciliation_metadata: dict[str, Any] | None = Field(None, description="Metadata for reconciliation purposes.")
 
 
 class AdjustmentTransactionCreate(AdjustmentTransactionBase):

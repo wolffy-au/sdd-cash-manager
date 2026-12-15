@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal  # New import
-from typing import Annotated, Dict, List
+from typing import Annotated
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, condecimal, constr, field_validator
@@ -97,7 +97,7 @@ class TransactionResponse(BaseModel):
     reconciliation_status: str
     notes: str | None = None
     memo: str | None = None
-    entries: List[TransactionEntryResponse]
+    entries: list[TransactionEntryResponse]
 
 
 class AccountLedgerRowResponse(BaseModel):
@@ -139,7 +139,7 @@ class DuplicateCandidateResponse(BaseModel):
     candidate_id: str
     account_id: str
     scope: str
-    matching_transaction_ids: List[str]
+    matching_transaction_ids: list[str]
     amount: Decimal
     date: date
     description: str | None = None
@@ -159,7 +159,7 @@ class DuplicateMergeResponse(BaseModel):
 
     candidate_id: str
     canonical_transaction_id: str
-    removed_transaction_ids: List[str]
+    removed_transaction_ids: list[str]
     before_balance: Decimal
     after_balance: Decimal
     status: str
@@ -170,10 +170,10 @@ class AccountMergePlanRequest(BaseModel):
 
     source_account_id: str
     target_account_id: str
-    reparenting_map: Dict[str, str]
+    reparenting_map: dict[str, str]
     audit_notes: str | None = None
     initiated_by: str | None = None
-    metadata: Dict[str, str] | None = None
+    metadata: dict[str, str] | None = None
 
 
 class AccountMergePlanResponse(BaseModel):
@@ -182,13 +182,13 @@ class AccountMergePlanResponse(BaseModel):
     plan_id: str
     source_account_id: str
     target_account_id: str
-    reparenting_map: Dict[str, str]
+    reparenting_map: dict[str, str]
     affected_entries_count: int
     status: str
     depth_validation_error: str | None = None
     audit_notes: str | None = None
     initiated_by: str | None = None
-    metadata: Dict[str, str] | None = None
+    metadata: dict[str, str] | None = None
     created_at: datetime
     updated_at: datetime
     executed_at: datetime | None = None

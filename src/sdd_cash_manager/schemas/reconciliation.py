@@ -1,6 +1,5 @@
 from datetime import date
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
@@ -28,6 +27,6 @@ class ReconciliationViewEntryUpdate(ReconciliationViewEntryBase):
 
 class ReconciliationViewEntry(ReconciliationViewEntryBase):
     entry_id: UUID
-    original_transaction_id: Optional[UUID] = None
+    original_transaction_id: UUID | None = None
 
     model_config = ConfigDict(from_attributes=True)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Pattern
+from re import Pattern
 
 CONTROL_CHAR_PATTERN: Pattern[str] = re.compile(r"[\x00-\x1F\x7F]")
 NAME_ALLOWED_PATTERN: Pattern[str] = re.compile(r"^[A-Za-z0-9\s\.,\-\_\(\)\&']+$")

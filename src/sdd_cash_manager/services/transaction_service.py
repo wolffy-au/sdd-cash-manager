@@ -1,6 +1,7 @@
+from collections.abc import Callable
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Any, Callable, cast
+from typing import Any, cast
 
 from sqlalchemy import delete, literal, or_, select, update
 from sqlalchemy.engine import CursorResult

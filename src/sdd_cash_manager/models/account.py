@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 from decimal import Decimal  # New import
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, Index, Numeric, String  # Changed Float to Numeric
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -40,10 +40,10 @@ class Account(Base):
     placeholder: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     # Relationships
-    entries: Mapped[List["Entry"]] = relationship(back_populates="account")
-    reconciliation_view_entries: Mapped[List[ReconciliationViewEntry]] = relationship(back_populates="account")
-    manual_balance_adjustments: Mapped[List["ManualBalanceAdjustment"]] = relationship(back_populates="account")
-    adjustment_transactions: Mapped[List["AdjustmentTransaction"]] = relationship(back_populates="account")
+    entries: Mapped[list["Entry"]] = relationship(back_populates="account")
+    reconciliation_view_entries: Mapped[list[ReconciliationViewEntry]] = relationship(back_populates="account")
+    manual_balance_adjustments: Mapped[list["ManualBalanceAdjustment"]] = relationship(back_populates="account")
+    adjustment_transactions: Mapped[list["AdjustmentTransaction"]] = relationship(back_populates="account")
 
     def __init__(
         self,

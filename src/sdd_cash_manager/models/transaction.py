@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any, List
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -100,14 +100,14 @@ class Transaction(Base):
     )
 
     # Relationships
-    entries: Mapped[List["Entry"]] = relationship(back_populates="transaction", cascade="all, delete-orphan")
+    entries: Mapped[list["Entry"]] = relationship(back_populates="transaction", cascade="all, delete-orphan")
     debit_account: Mapped["Account"] = relationship(
         "Account", foreign_keys=[debit_account_id], post_update=True
     )  # Explicit foreign_keys, string literal
     credit_account: Mapped["Account"] = relationship(
         "Account", foreign_keys=[credit_account_id], post_update=True
     )  # Explicit foreign_keys, string literal
-    reconciliation_sessions: Mapped[List["ReconciliationSession"]] = relationship(
+    reconciliation_sessions: Mapped[list["ReconciliationSession"]] = relationship(
         "ReconciliationSession",
         secondary="reconciliation_session_transactions",
         back_populates="transactions",
