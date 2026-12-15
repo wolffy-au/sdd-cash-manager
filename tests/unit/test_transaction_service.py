@@ -785,3 +785,141 @@ def test_duplicate_candidate_group_unique_constraint(db_session, setup_accounts)
     with pytest.raises(IntegrityError):
         db_session.commit()
     db_session.rollback()
+
+
+def test_discard_quickfill_template_without_db_session_raises():
+    service = TransactionService()
+    with pytest.raises(RuntimeError, match="QuickFill discard requires an active database session."):
+        service.discard_quickfill_template("template-id")
+
+
+def test_discard_quickfill_template_unexpected_error_wraps_runtime_error(
+    transaction_service, db_session, setup_accounts, monkeypatch
+):
+    """An unexpected failure while discarding must roll back and surface as a RuntimeError."""
+    acc1, acc2, _ = setup_accounts
+    _seed_duplicate_pair(transaction_service, acc1, acc2)
+    template = db_session.scalars(select(QuickFillTemplate)).first()
+    assert template is not None
+
+    monkeypatch.setattr(
+        "sdd_cash_manager.services.transaction_service.log_quickfill_template_discarded",
+        MagicMock(side_effect=TypeError("boom")),
+    )
+    monkeypatch.setattr(
+        "sdd_cash_manager.services.transaction_service.log_critical_application_error", lambda *a, **k: None
+    )
+    with pytest.raises(RuntimeError, match="Failed to discard QuickFill template due to unexpected error."):
+        transaction_service.discard_quickfill_template(template.id)
+
+
+def test_merge_duplicate_candidate_without_db_session_raises():
+    service = TransactionService()
+    service.set_account_service(MagicMock())
+    with pytest.raises(RuntimeError, match="Duplicate merge requires a database session."):
+        service.merge_duplicate_candidate("candidate-id")
+
+
+def test_merge_duplicate_candidate_missing_raises_not_found(transaction_service):
+    with pytest.raises(ValueError, match="not found"):
+        transaction_service.merge_duplicate_candidate("does-not-exist")
+
+
+def test_merge_duplicate_candidate_single_transaction_raises(db_session, setup_accounts, transaction_service):
+    acc1, _, _ = setup_accounts
+    candidate = DuplicateCandidate(
+        account_id=acc1.id,
+        scope="account",
+        matching_transaction_ids=["only-one"],
+        amount=Decimal("5.00"),
+        date=datetime.now(timezone.utc).date(),
+        description="Single entry group",
+        confidence=Decimal("1.0"),
+        recommended_action="merge",
+        status="review",
+    )
+    db_session.add(candidate)
+    db_session.commit()
+
+    with pytest.raises(ValueError, match="Candidate must reference multiple transactions to merge."):
+        transaction_service.merge_duplicate_candidate(candidate.id)
+
+
+def test_merge_duplicate_candidate_unexpected_error_wraps_runtime_error(
+    transaction_service, setup_accounts, monkeypatch
+):
+    """An unexpected failure after the candidate is claimed must roll back and surface as a RuntimeError."""
+    acc1, acc2, _ = setup_accounts
+    _seed_duplicate_pair(transaction_service, acc1, acc2)
+    candidates = transaction_service.scan_duplicate_candidates(account_id=acc1.id, scope="account")
+    candidate_id = candidates[0].id
+
+    monkeypatch.setattr(
+        "sdd_cash_manager.services.transaction_service.log_duplicate_merge",
+        MagicMock(side_effect=TypeError("boom")),
+    )
+    monkeypatch.setattr(
+        "sdd_cash_manager.services.transaction_service.log_critical_application_error", lambda *a, **k: None
+    )
+    with pytest.raises(RuntimeError, match="Failed to merge duplicate candidate due to unexpected error."):
+        transaction_service.merge_duplicate_candidate(candidate_id, merged_by="someone")
+
+
+def test_dismiss_duplicate_candidate_without_db_session_raises():
+    service = TransactionService()
+    with pytest.raises(RuntimeError, match="Duplicate dismissal requires a database session."):
+        service.dismiss_duplicate_candidate("candidate-id")
+
+
+def test_dismiss_duplicate_candidate_unexpected_error_wraps_runtime_error(
+    transaction_service, setup_accounts, monkeypatch
+):
+    """An unexpected failure after the candidate is claimed must roll back and surface as a RuntimeError."""
+    acc1, acc2, _ = setup_accounts
+    _seed_duplicate_pair(transaction_service, acc1, acc2)
+    candidates = transaction_service.scan_duplicate_candidates(account_id=acc1.id, scope="account")
+    candidate_id = candidates[0].id
+
+    monkeypatch.setattr(
+        "sdd_cash_manager.services.transaction_service.log_duplicate_candidate_dismissed",
+        MagicMock(side_effect=TypeError("boom")),
+    )
+    monkeypatch.setattr(
+        "sdd_cash_manager.services.transaction_service.log_critical_application_error", lambda *a, **k: None
+    )
+    with pytest.raises(RuntimeError, match="Failed to dismiss duplicate candidate due to unexpected error."):
+        transaction_service.dismiss_duplicate_candidate(candidate_id, dismissed_by="someone")
+
+
+def test_scan_duplicate_candidates_aborts_after_repeated_conflict(
+    transaction_service, db_session, setup_accounts, monkeypatch
+):
+    """Two straight write conflicts must abort the scan rather than retry forever."""
+    acc1, acc2, _ = setup_accounts
+    _seed_duplicate_pair(transaction_service, acc1, acc2)
+
+    def _raise_conflict():
+        raise IntegrityError("stmt", {}, Exception("conflict"))
+
+    monkeypatch.setattr(db_session, "commit", _raise_conflict)
+    with pytest.raises(RuntimeError, match="Duplicate scan aborted after a concurrent write conflict."):
+        transaction_service.scan_duplicate_candidates(account_id=acc1.id, scope="account")
+
+
+def test_scan_duplicate_candidates_unexpected_error_wraps_runtime_error(
+    transaction_service, setup_accounts, monkeypatch
+):
+    """A non-conflict failure during the scan must roll back and surface as a RuntimeError."""
+    acc1, acc2, _ = setup_accounts
+    _seed_duplicate_pair(transaction_service, acc1, acc2)
+
+    monkeypatch.setattr(
+        transaction_service,
+        "_fetch_recent_transactions",
+        MagicMock(side_effect=TypeError("boom")),
+    )
+    monkeypatch.setattr(
+        "sdd_cash_manager.services.transaction_service.log_critical_application_error", lambda *a, **k: None
+    )
+    with pytest.raises(RuntimeError, match="Failed to scan duplicate candidates due to unexpected error."):
+        transaction_service.scan_duplicate_candidates(account_id=acc1.id, scope="account")
