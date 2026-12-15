@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import List
 
 from pydantic import BaseModel, ConfigDict
 
@@ -25,7 +24,7 @@ class ReconciliationSessionResponse(BaseModel):
 
 
 class TransactionSelectionRequest(BaseModel):
-    transaction_ids: List[str]
+    transaction_ids: list[str]
 
     model_config = ConfigDict(extra="forbid")
 
@@ -47,6 +46,6 @@ class TransactionSummary(BaseModel):
 
 
 class UnreconciledTransactionsResponse(BaseModel):
-    transactions: List[TransactionSummary]
+    transactions: list[TransactionSummary]
 
     model_config = ConfigDict(extra="forbid")

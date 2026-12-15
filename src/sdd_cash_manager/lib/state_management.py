@@ -7,7 +7,7 @@ entities, including lifecycle management, state transitions, and tracking of uns
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 
 class AccountLifecycleState(str, Enum):
@@ -313,7 +313,7 @@ class StateManager:
         self._state_store[entry_id] = state
         return state
 
-    def get_state(self, entity_id: str) -> Optional[EntityState]:
+    def get_state(self, entity_id: str) -> EntityState | None:
         """Retrieve the state of an entity.
 
         Args:
