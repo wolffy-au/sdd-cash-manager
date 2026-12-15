@@ -1,6 +1,6 @@
 ---
 title: Balance Adjustments and Reconciliation
-generated: 2026-12-14
+generated: 2026-12-15
 generator: claude-sonnet-5
 sources:
   - specs/003-adjust-balance/spec.md
@@ -124,12 +124,26 @@ session — are listed without resolutions (`specs/005-add-reconcile-window/spec
 
 ### Status
 
-All 23 tasks across 6 phases are complete, including the three user stories (match statement balance; surface the
-correct transaction set; surface discrepancy insights) and the polish phase that refreshed `quickstart.md` and ran
-`scripts/run_api_tests.sh` against the new endpoints (`specs/005-add-reconcile-window/tasks.md` §Phase 6). The
+All 26 tasks across 7 phases are complete. Phases 1–6 (23 tasks) delivered the three user stories (match statement
+balance; surface the correct transaction set; surface discrepancy insights) and the polish phase that refreshed
+`quickstart.md` and ran `scripts/run_api_tests.sh` against the new endpoints (`specs/005-add-reconcile-window/tasks.md` §Phase 6). The
 quickstart's own verification path targets the focused suite
 `pytest tests/api/test_transactions.py -k reconcile_window -v`, which covers the zero-difference session, the
 filtered unreconciled payload, and the difference-insight metadata together (`specs/005-add-reconcile-window/quickstart.md`).
+
+A later "Phase 7: Convergence" (T024–T026) closed gaps found against the spec
+(`specs/005-add-reconcile-window/tasks.md` §Phase 7: Convergence):
+
+- **FAILED-item guard (T024–T025).** Selecting a transaction whose `processing_status` is `FAILED`, or is outside
+  the eligible PENDING/COMPLETED/POSTED set, is now rejected by `ReconciliationService.add_transactions_to_session`
+  with a guidance message, surfaced as a 4xx from `POST /reconciliation/sessions/{session_id}/transactions`, rather
+  than being silently marked CLEARED/RECONCILED (US1/AC2). An integration test asserts the rejection and that the
+  transaction's `reconciliation_status` is unchanged.
+- **Auth claim (T026).** The plan's Security Practices (V) gate says access passes through the existing JWT guard,
+  but the reconcile-window router defines no auth dependency on any of its three routes. The task is to either wire
+  in `src/sdd_cash_manager/lib/auth.py` or correct the plan to describe the current, intentionally unauthenticated
+  state. The task list marks it done but does not say which was chosen, so the sources don't settle whether the
+  routes are authenticated; this also sits at odds with the JWT enforcement described for T011 in Phase 3.
 
 Not covered by current sources: the reconcile window's UI, which the 006 UI makeover is building. (The manual
 adjustment window's UI is covered above — see Phase 9: Convergence.)
