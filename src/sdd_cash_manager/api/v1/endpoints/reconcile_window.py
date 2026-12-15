@@ -31,6 +31,7 @@ async def create_reconciliation_session(
     db: Session = _get_db_dependency,
     current_user: TokenPayload = _reconciliation_operator_dependency,
 ) -> ReconciliationSessionResponse:
+    """Create a reconciliation session and its bank statement snapshot."""
     service = ReconciliationService(db)
     session_obj = service.create_reconciliation_session(
         db,
@@ -59,6 +60,7 @@ async def list_unreconciled_transactions(
     db: Session = _get_db_dependency,
     _current_user: TokenPayload = _reconciliation_viewer_dependency,
 ) -> UnreconciledTransactionsResponse:
+    """List transactions not yet reconciled as of the latest statement cutoff."""
     service = ReconciliationService(db)
     cutoff = service.get_latest_statement_cutoff(db)
     transactions = service.get_unreconciled_transactions(db, cutoff)
@@ -87,6 +89,7 @@ async def apply_reconciliation_transactions(
     db: Session = _get_db_dependency,
     _current_user: TokenPayload = _reconciliation_operator_dependency,
 ) -> DifferenceResponse:
+    """Add the selected transactions to a reconciliation session and return the new difference."""
     service = ReconciliationService(db)
     try:
         _, response_payload = service.add_transactions_to_session(db, session_id, payload.transaction_ids)

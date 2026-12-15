@@ -980,6 +980,7 @@ def adjust_account_balance_alias(
     transaction_service: TransactionService = transaction_service_dependency,
     _current_user: TokenPayload = _operator_dependency,
 ) -> BalanceAdjustmentResponse:
+    """Alias for the account balance adjustment endpoint, kept for the account-scoped URL."""
     return adjust_account_balance(
         account_id=account_id,
         request_data=request_data,
