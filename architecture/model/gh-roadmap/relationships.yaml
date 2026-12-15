@@ -69,6 +69,9 @@
   source: wp-feat-report-items-skipped-during-import-gh-83
   target: wp-feat-gnucash-xml-import-export-for-gh-48
 - type: Triggering
+  source: wp-feat-support-n-way-split-transactions-gh-80
+  target: wp-feat-gnucash-xml-import-export-for-gh-48
+- type: Triggering
   source: wp-merge-006-ui-makeover-web-ui-into-gh-52
   target: wp-add-real-behave-scenarios-and-make-the-gh-46
 - type: Triggering
