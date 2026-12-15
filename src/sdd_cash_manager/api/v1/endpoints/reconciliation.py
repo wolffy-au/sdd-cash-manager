@@ -1,4 +1,4 @@
-from typing import List
+import logging
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -8,6 +8,7 @@ from sdd_cash_manager.database import get_db
 from sdd_cash_manager.schemas.reconciliation import ReconciliationViewEntry as ReconciliationViewEntrySchema
 from sdd_cash_manager.services.reconciliation_service import ReconciliationService
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 _get_db_dependency = Depends(get_db)
 
@@ -19,7 +20,7 @@ _get_db_dependency = Depends(get_db)
 async def get_reconciliation_view(
     account_id: UUID,
     db: Session = _get_db_dependency,
-) -> List[ReconciliationViewEntrySchema]:
+) -> list[ReconciliationViewEntrySchema]:
     """
     Retrieve reconciliation entries for a specific account.
 
@@ -31,7 +32,7 @@ async def get_reconciliation_view(
         reconciliation_models = reconciliation_service.get_reconciliation_entries_for_account(account_id)
         return [ReconciliationViewEntrySchema.model_validate(model) for model in reconciliation_models]
     except Exception as e:
-        print(f"Error fetching reconciliation view for account {account_id}: {e}")
+        logger.exception("Error fetching reconciliation view for account %s", account_id)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="An internal error occurred while fetching reconciliation data.",
