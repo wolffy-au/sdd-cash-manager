@@ -213,9 +213,6 @@ async def test_api_error_responses_no_sensitive_data(mock_dependencies):
 # The `mock_dependencies` fixture and constants are defined above.
 # All necessary modules (uuid, pytest, httpx, pydantic, sqlalchemy, etc.) are imported.
 # Ensure the models imported from sdd_cash_manager are correct.
-# If `Account` model is also needed in tests, add:
-# from sdd_cash_manager.models.account import Account
-# from sdd_cash_manager.models.enums import AccountingCategory, BankingProductType
 
 # Note:
 # This test file is structured assuming a FastAPI application and the use of `httpx.AsyncClient`
