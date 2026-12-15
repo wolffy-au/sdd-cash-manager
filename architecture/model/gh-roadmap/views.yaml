@@ -9,6 +9,8 @@
   - plat-engineering-quality-3
   - wp-add-real-behave-scenarios-and-make-the-gh-46
   - wp-enable-ruff-format-pre-commit-hook-and-gh-45
+  - wp-persist-the-rs256-jwt-keypair-across-gh-78
+  - wp-populate-accountnode-lastreconciledate-gh-79
   - wp-remove-template-leftovers-from-specs-gh-47
 - id: view-plat-gnucash-interoperability-2
   name: 'Roadmap: GnuCash interoperability'
@@ -17,7 +19,11 @@
   members:
   - del-gnucash-interoperability-2-unreleased
   - plat-gnucash-interoperability-2
+  - wp-feat-decide-commodity-multi-currency-gh-82
   - wp-feat-gnucash-xml-import-export-for-gh-48
+  - wp-feat-map-gnucash-account-types-to-gh-81
+  - wp-feat-report-items-skipped-during-import-gh-83
+  - wp-feat-support-n-way-split-transactions-gh-80
   - wp-research-survey-reusable-gnucash-related-gh-49
   - wp-user-story-ai-assisted-import-of-bank-gh-50
   - wp-user-story-flag-categorization-anomalies-gh-51

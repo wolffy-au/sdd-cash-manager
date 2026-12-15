@@ -18,11 +18,29 @@
   source: wp-enable-ruff-format-pre-commit-hook-and-gh-45
   target: del-engineering-quality-3-unreleased
 - type: Realization
+  source: wp-feat-decide-commodity-multi-currency-gh-82
+  target: del-gnucash-interoperability-2-unreleased
+- type: Realization
   source: wp-feat-gnucash-xml-import-export-for-gh-48
+  target: del-gnucash-interoperability-2-unreleased
+- type: Realization
+  source: wp-feat-map-gnucash-account-types-to-gh-81
+  target: del-gnucash-interoperability-2-unreleased
+- type: Realization
+  source: wp-feat-report-items-skipped-during-import-gh-83
+  target: del-gnucash-interoperability-2-unreleased
+- type: Realization
+  source: wp-feat-support-n-way-split-transactions-gh-80
   target: del-gnucash-interoperability-2-unreleased
 - type: Realization
   source: wp-merge-006-ui-makeover-web-ui-into-gh-52
   target: del-release-v0-6-0
+- type: Realization
+  source: wp-persist-the-rs256-jwt-keypair-across-gh-78
+  target: del-engineering-quality-3-unreleased
+- type: Realization
+  source: wp-populate-accountnode-lastreconciledate-gh-79
+  target: del-engineering-quality-3-unreleased
 - type: Realization
   source: wp-remove-template-leftovers-from-specs-gh-47
   target: del-release-v0-6-0
@@ -39,8 +57,17 @@
   source: plat-web-workspace-006-1
   target: plat-engineering-quality-3
 - type: Triggering
+  source: wp-feat-decide-commodity-multi-currency-gh-82
+  target: wp-feat-gnucash-xml-import-export-for-gh-48
+- type: Triggering
   source: wp-feat-gnucash-xml-import-export-for-gh-48
   target: wp-user-story-flag-categorization-anomalies-gh-51
+- type: Triggering
+  source: wp-feat-map-gnucash-account-types-to-gh-81
+  target: wp-feat-gnucash-xml-import-export-for-gh-48
+- type: Triggering
+  source: wp-feat-report-items-skipped-during-import-gh-83
+  target: wp-feat-gnucash-xml-import-export-for-gh-48
 - type: Triggering
   source: wp-merge-006-ui-makeover-web-ui-into-gh-52
   target: wp-add-real-behave-scenarios-and-make-the-gh-46

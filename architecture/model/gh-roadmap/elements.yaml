@@ -57,12 +57,40 @@
     gh-state-reason: completed
     gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/45
 - type: WorkPackage
+  id: wp-feat-decide-commodity-multi-currency-gh-82
+  name: 'GH-82 feat: decide commodity/multi-currency scope for GnuCash interop'
+  props:
+    gh-number: '82'
+    gh-state: open
+    gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/82
+- type: WorkPackage
   id: wp-feat-gnucash-xml-import-export-for-gh-48
   name: 'GH-48 feat: GnuCash XML import/export for accounts and transactions'
   props:
     gh-number: '48'
     gh-state: open
     gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/48
+- type: WorkPackage
+  id: wp-feat-map-gnucash-account-types-to-gh-81
+  name: 'GH-81 feat: map GnuCash account types to AccountingCategory/BankingProductType'
+  props:
+    gh-number: '81'
+    gh-state: open
+    gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/81
+- type: WorkPackage
+  id: wp-feat-report-items-skipped-during-import-gh-83
+  name: 'GH-83 feat: report items skipped during import instead of dropping them silently'
+  props:
+    gh-number: '83'
+    gh-state: open
+    gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/83
+- type: WorkPackage
+  id: wp-feat-support-n-way-split-transactions-gh-80
+  name: 'GH-80 feat: support N-way split transactions (align with GnuCash splits model)'
+  props:
+    gh-number: '80'
+    gh-state: open
+    gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/80
 - type: WorkPackage
   id: wp-merge-006-ui-makeover-web-ui-into-gh-52
   name: GH-52 Merge 006-ui-makeover (web UI) into develop
@@ -71,6 +99,20 @@
     gh-state: closed
     gh-state-reason: completed
     gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/52
+- type: WorkPackage
+  id: wp-persist-the-rs256-jwt-keypair-across-gh-78
+  name: GH-78 Persist the RS256 JWT keypair across workers/restarts
+  props:
+    gh-number: '78'
+    gh-state: open
+    gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/78
+- type: WorkPackage
+  id: wp-populate-accountnode-lastreconciledate-gh-79
+  name: GH-79 Populate AccountNode.lastReconcileDate so the statement-range warning can fire
+  props:
+    gh-number: '79'
+    gh-state: open
+    gh-url: https://github.com/wolffy-au/sdd-cash-manager/issues/79
 - type: WorkPackage
   id: wp-remove-template-leftovers-from-specs-gh-47
   name: GH-47 Remove template leftovers from specs/TECHNICAL.md
