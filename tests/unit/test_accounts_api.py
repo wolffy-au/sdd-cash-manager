@@ -23,6 +23,7 @@ from sdd_cash_manager.api.accounts import (
     adjust_account_balance,
     create_account,
     get_accounts,
+    get_available_balance,
     update_account,
 )
 from sdd_cash_manager.services.account_service import AccountService
@@ -402,3 +403,57 @@ def test_discard_quickfill_template_runtime_error():
     with pytest.raises(HTTPException) as excinfo:
         accounts.discard_quickfill_template("template-id", transaction_service=transaction_service)
     assert excinfo.value.status_code == 500
+
+
+class _AvailableBalanceStub:
+    def __init__(self, account=None, result=None, exc=None):
+        self._account = account
+        self._result = result
+        self._exc = exc
+
+    def get_account(self, account_id):
+        return self._account
+
+    def calculate_available_balance(self, account, pending_transactions=None):
+        if self._exc is not None:
+            raise self._exc
+        return self._result
+
+
+def test_get_available_balance_returns_computed_value():
+    account_id = uuid4()
+    account_service = cast(
+        AccountService,
+        _AvailableBalanceStub(account=SimpleNamespace(id=account_id), result=Decimal("570.00")),
+    )
+    response = get_available_balance(
+        account_id,
+        pending_transactions=Decimal("30.00"),
+        account_service=account_service,
+    )
+    assert response.available_balance == Decimal("570.00")
+
+
+def test_get_available_balance_raises_404_for_missing_account():
+    account_service = cast(AccountService, _AvailableBalanceStub(account=None))
+    with pytest.raises(HTTPException) as excinfo:
+        get_available_balance(uuid4(), account_service=account_service)
+    assert excinfo.value.status_code == 404
+
+
+def test_get_available_balance_raises_400_for_malformed_pending_transactions():
+    account_id = uuid4()
+    account_service = cast(
+        AccountService,
+        _AvailableBalanceStub(
+            account=SimpleNamespace(id=account_id),
+            exc=ValueError("pending_transactions must not be negative"),
+        ),
+    )
+    with pytest.raises(HTTPException) as excinfo:
+        get_available_balance(
+            account_id,
+            pending_transactions=Decimal("-5.00"),
+            account_service=account_service,
+        )
+    assert excinfo.value.status_code == 400
