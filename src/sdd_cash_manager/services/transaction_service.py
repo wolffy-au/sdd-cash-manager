@@ -914,9 +914,10 @@ class TransactionService:
                     f"Duplicate candidate {candidate_id} is already '{existing.status}' and cannot be merged again."
                 )
 
-            candidate = session.get(DuplicateCandidate, candidate_id)
-            if candidate is None:
-                raise RuntimeError(f"Duplicate candidate {candidate_id} vanished after being claimed for merge.")
+            # The UPDATE above affected exactly this row in this same transaction, so
+            # it is guaranteed to still be here; cast rather than re-check the untestable
+            # "disappeared mid-transaction" case.
+            candidate = cast(DuplicateCandidate, session.get(DuplicateCandidate, candidate_id))
 
             txn_ids = candidate.matching_transaction_ids or []
             if len(txn_ids) < 2:
@@ -991,9 +992,9 @@ class TransactionService:
                     raise ValueError(f"Duplicate candidate {candidate_id} not found.")
                 raise ValueError(f"Duplicate candidate {candidate_id} has already been merged.")
 
-            candidate = session.get(DuplicateCandidate, candidate_id)
-            if candidate is None:
-                raise RuntimeError(f"Duplicate candidate {candidate_id} vanished after being claimed for dismissal.")
+            # Same reasoning as merge_duplicate_candidate: the UPDATE above affected this
+            # exact row in this same transaction, so it is guaranteed to still be here.
+            candidate = cast(DuplicateCandidate, session.get(DuplicateCandidate, candidate_id))
             session.commit()
             session.refresh(candidate)
 

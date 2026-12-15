@@ -392,3 +392,13 @@ def test_adjust_account_balance_generic_error():
             transaction_service=transaction_service,
         )
     assert excinfo.value.status_code == 500
+
+
+def test_discard_quickfill_template_runtime_error():
+    transaction_service = cast(
+        TransactionService,
+        SimpleNamespace(discard_quickfill_template=lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom"))),
+    )
+    with pytest.raises(HTTPException) as excinfo:
+        accounts.discard_quickfill_template("template-id", transaction_service=transaction_service)
+    assert excinfo.value.status_code == 500
