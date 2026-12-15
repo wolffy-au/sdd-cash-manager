@@ -32,6 +32,10 @@ def _generate_ephemeral_rsa_keypair() -> tuple[str, str]:
     (e.g. Gunicorn with several Uvicorn workers) — production deployments
     MUST set SDD_CASH_MANAGER_JWT_PRIVATE_KEY/JWT_PUBLIC_KEY explicitly.
     """
+    # Accepted risk (Snyk Code 48eec8d9, "non-post-quantum cryptography", LOW):
+    # RS256 is deliberate (T059). JWT/PyJWT have no standardised post-quantum
+    # signature algorithm, and access tokens are short-lived, so "harvest now,
+    # break later" does not apply. Re-review when a PQ JOSE alg is standardised.
     private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     private_pem = private_key.private_bytes(
         encoding=serialization.Encoding.PEM,
