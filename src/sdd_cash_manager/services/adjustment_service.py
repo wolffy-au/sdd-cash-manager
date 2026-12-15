@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from sdd_cash_manager.lib.security_events import SecurityEvent, log_security_event
 from sdd_cash_manager.lib.utils import quantize_currency
+from sdd_cash_manager.models.account import Account
 from sdd_cash_manager.models.adjustment import AdjustmentTransaction, ManualBalanceAdjustment
 from sdd_cash_manager.models.enums import BankingProductType
 from sdd_cash_manager.schemas.adjustment import ManualBalanceAdjustmentCreate
@@ -46,7 +47,6 @@ class ManualBalanceAdjustmentService:
 
         account_id_str = str(account_id)
         operation_start = perf_counter()
-        operation_status = "FAILED"
         difference = Decimal("0.00")
         # Lock the account row: the balance it computes below is read-modify-written
         # by the transaction/reconciliation postings created further down.
@@ -87,80 +87,19 @@ class ManualBalanceAdjustmentService:
         self.db.flush()
 
         if difference == Decimal("0"):
-            adjustment.status = "ZERO_DIFFERENCE"
-            adjustment.created_transaction_id = None
-            logger.info("Zero-difference adjustment recorded for account %s", account_id_str)
-            self.reconciliation_service.create_reconciliation_entry_for_manual_adjustment(
-                manual_adjustment=adjustment,
-                auto_commit=False,
-            )
-            self.db.commit()
-            operation_status = adjustment.status
-            self._log_adjustment_event(
-                account_id_str,
-                adjustment_data,
-                difference,
-                operation_status,
-                (perf_counter() - operation_start) * 1000,
-            )
-            return adjustment
+            return self._record_zero_difference(adjustment, adjustment_data, difference, operation_start)
 
         try:
-            currency = getattr(account, "currency", "USD")
-            self.transaction_service.ensure_balancing_account_exists(currency)
-            transaction_description = f"Manual adjustment to {adjustment_data.target_balance}"
-            effective_datetime = datetime.combine(adjustment_data.effective_date, time.min, tzinfo=timezone.utc)
-
-            debit_account_id, credit_account_id = self._determine_entry_sides(account_id_str, difference)
-            created_transaction = self.transaction_service.create_transaction(
-                effective_date=effective_datetime,
-                booking_date=datetime.now(timezone.utc),
-                description=transaction_description,
-                amount=difference.copy_abs(),
-                debit_account_id=debit_account_id,
-                credit_account_id=credit_account_id,
-                action_type=MANUAL_ADJUSTMENT_ACTION,
-            )
-
-            account.available_balance = quantize_currency(adjustment_data.target_balance)
-            self.db.add(account)
-
-            transaction_type = self._transaction_type_for_difference(difference)
-
-            adjustment_transaction = AdjustmentTransaction(
-                transaction_id=created_transaction.id,
-                account_id=account_id_str,
-                effective_date=adjustment_data.effective_date,
-                amount=created_transaction.amount,
-                transaction_type=transaction_type,
-                description=created_transaction.description,
-                reconciliation_metadata={
-                    "processing_status": created_transaction.processing_status,
-                    "reconciliation_status": created_transaction.reconciliation_status,
-                },
-                created_at=datetime.now(timezone.utc),
-            )
-            self.db.add(adjustment_transaction)
-            self.db.flush()
-
-            adjustment.created_transaction_id = adjustment_transaction.transaction_id
-            adjustment.status = "COMPLETED"
-
-            self.reconciliation_service.create_reconciliation_entry_from_transaction(
-                account_id=UUID(account_id_str),
-                transaction=adjustment_transaction,
-                auto_commit=False,
-            )
+            self._post_adjustment_transaction(account, account_id_str, adjustment, adjustment_data, difference)
 
             self.db.commit()
             adjustment.status = "COMPLETED"
-            operation_status = "COMPLETED"
             duration_ms = (perf_counter() - operation_start) * 1000
             self._log_adjustment_event(
                 account_id_str,
                 adjustment_data,
                 difference,
-                operation_status,
+                "COMPLETED",
                 duration_ms,
             )
             logger.info(
@@ -171,31 +110,124 @@ class ManualBalanceAdjustmentService:
             )
             return adjustment
         except SQLAlchemyError as exc:
-            self.db.rollback()
-            logger.exception("SQLAlchemy error while creating adjustment for account %s: %s", account_id_str, exc)
-            duration_ms = (perf_counter() - operation_start) * 1000
-            self._log_adjustment_event(
+            self._rollback_and_log_failure(
+                "SQLAlchemy error while creating adjustment for account %s: %s",
                 account_id_str,
                 adjustment_data,
                 difference,
-                "FAILED",
-                duration_ms,
-                error_message=str(exc),
+                operation_start,
+                exc,
             )
             raise RuntimeError("Failed to create adjustment transaction") from exc
         except Exception as exc:
-            self.db.rollback()
-            logger.exception("Unexpected error while creating adjustment for account %s: %s", account_id_str, exc)
-            duration_ms = (perf_counter() - operation_start) * 1000
-            self._log_adjustment_event(
+            self._rollback_and_log_failure(
+                "Unexpected error while creating adjustment for account %s: %s",
                 account_id_str,
                 adjustment_data,
                 difference,
-                "FAILED",
-                duration_ms,
-                error_message=str(exc),
+                operation_start,
+                exc,
             )
             raise RuntimeError("An unexpected error occurred during adjustment creation") from exc
+
+    def _record_zero_difference(
+        self,
+        adjustment: ManualBalanceAdjustment,
+        adjustment_data: ManualBalanceAdjustmentCreate,
+        difference: Decimal,
+        operation_start: float,
+    ) -> ManualBalanceAdjustment:
+        """Record an adjustment whose target already matches the balance; no ledger posting is made."""
+        adjustment.status = "ZERO_DIFFERENCE"
+        adjustment.created_transaction_id = None
+        logger.info("Zero-difference adjustment recorded for account %s", adjustment.account_id)
+        self.reconciliation_service.create_reconciliation_entry_for_manual_adjustment(
+            manual_adjustment=adjustment,
+            auto_commit=False,
+        )
+        self.db.commit()
+        self._log_adjustment_event(
+            adjustment.account_id,
+            adjustment_data,
+            difference,
+            adjustment.status,
+            (perf_counter() - operation_start) * 1000,
+        )
+        return adjustment
+
+    def _post_adjustment_transaction(
+        self,
+        account: Account,
+        account_id_str: str,
+        adjustment: ManualBalanceAdjustment,
+        adjustment_data: ManualBalanceAdjustmentCreate,
+        difference: Decimal,
+    ) -> None:
+        """Create the ledger transaction, adjustment record and reconciliation entry (caller commits)."""
+        currency = getattr(account, "currency", "USD")
+        self.transaction_service.ensure_balancing_account_exists(currency)
+        transaction_description = f"Manual adjustment to {adjustment_data.target_balance}"
+        effective_datetime = datetime.combine(adjustment_data.effective_date, time.min, tzinfo=timezone.utc)
+
+        debit_account_id, credit_account_id = self._determine_entry_sides(account_id_str, difference)
+        created_transaction = self.transaction_service.create_transaction(
+            effective_date=effective_datetime,
+            booking_date=datetime.now(timezone.utc),
+            description=transaction_description,
+            amount=difference.copy_abs(),
+            debit_account_id=debit_account_id,
+            credit_account_id=credit_account_id,
+            action_type=MANUAL_ADJUSTMENT_ACTION,
+        )
+
+        account.available_balance = quantize_currency(adjustment_data.target_balance)
+        self.db.add(account)
+
+        adjustment_transaction = AdjustmentTransaction(
+            transaction_id=created_transaction.id,
+            account_id=account_id_str,
+            effective_date=adjustment_data.effective_date,
+            amount=created_transaction.amount,
+            transaction_type=self._transaction_type_for_difference(difference),
+            description=created_transaction.description,
+            reconciliation_metadata={
+                "processing_status": created_transaction.processing_status,
+                "reconciliation_status": created_transaction.reconciliation_status,
+            },
+            created_at=datetime.now(timezone.utc),
+        )
+        self.db.add(adjustment_transaction)
+        self.db.flush()
+
+        adjustment.created_transaction_id = adjustment_transaction.transaction_id
+        adjustment.status = "COMPLETED"
+
+        self.reconciliation_service.create_reconciliation_entry_from_transaction(
+            account_id=UUID(account_id_str),
+            transaction=adjustment_transaction,
+            auto_commit=False,
+        )
+
+    def _rollback_and_log_failure(
+        self,
+        log_message: str,
+        account_id: str,
+        adjustment_data: ManualBalanceAdjustmentCreate,
+        difference: Decimal,
+        operation_start: float,
+        exc: Exception,
+    ) -> None:
+        """Roll back the session, then log and audit a failed adjustment (call from an except block)."""
+        self.db.rollback()
+        logger.exception(log_message, account_id, exc)
+        self._log_adjustment_event(
+            account_id,
+            adjustment_data,
+            difference,
+            "FAILED",
+            (perf_counter() - operation_start) * 1000,
+            error_message=str(exc),
+        )
 
     def _log_adjustment_event(
         self,
