@@ -980,3 +980,33 @@ def test_scan_duplicate_candidates_unexpected_error_wraps_runtime_error(
     )
     with pytest.raises(RuntimeError, match="Failed to scan duplicate candidates due to unexpected error."):
         transaction_service.scan_duplicate_candidates(account_id=acc1.id, scope="account")
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "error", "message"),
+    [
+        ({"account_id": "acc", "scope": "bogus"}, ValueError, "scope must be either"),
+        ({"account_id": "acc", "scope": "account_group"}, NotImplementedError, "not supported yet"),
+        ({"account_id": "", "scope": "account"}, ValueError, "account_id is required"),
+    ],
+)
+def test_scan_duplicate_candidates_rejects_invalid_requests(transaction_service, kwargs, error, message):
+    """Unsupported or incomplete scan requests are rejected before any work is done."""
+    with pytest.raises(error, match=message):
+        transaction_service.scan_duplicate_candidates(**kwargs)
+
+
+def test_scan_duplicate_candidates_without_db_session_raises():
+    service = TransactionService()
+    with pytest.raises(RuntimeError, match="Duplicate scanning requires an active database session."):
+        service.scan_duplicate_candidates(account_id="acc")
+
+
+def test_scan_duplicate_candidates_closes_factory_session(db_session, monkeypatch):
+    """A session created by the factory is closed once the scan finishes."""
+    close = MagicMock()
+    monkeypatch.setattr(db_session, "close", close)
+    service = TransactionService(session_factory=lambda: db_session)
+
+    assert service.scan_duplicate_candidates(account_id="acc", limit=0) == []
+    close.assert_called_once_with()
