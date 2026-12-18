@@ -12,7 +12,7 @@ virtualenv/
 dist/
 build/
 *.log
-.env*
+.env
 
 # FastAPI/SQLAlchemy specific
 *.sqlite3
